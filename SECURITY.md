@@ -8,4 +8,4 @@ You will get a first answer within three days. We fix the problem in private, pu
 
 ## Supported versions
 
-There is no release yet. Before 1.0, only the newest version gets security fixes. The plan from 1.0 on is in [ROADMAP.md](ROADMAP.md#9-releases-and-support).
+Before 1.0, only the newest version gets security fixes. The plan from 1.0 on is in [ROADMAP.md](ROADMAP.md#9-releases-and-support).
