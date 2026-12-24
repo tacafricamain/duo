@@ -18,3 +18,6 @@ parameters:
         - identifier: argument.type
           message: '#whereRaw\(\) expects#'
           path: prototypes/src/Tables/Table.php
+        # Its users come from the workbench too, and the prototypes have their own.
+        - identifiers: [instanceof.alwaysFalse, function.impossibleType]
+          path: prototypes/src/Demo/ClientsTable.php

@@ -1,12 +1,20 @@
 # Duo documentation
 
-Duo is an admin framework for Laravel, in the making. Today it gives you the **design system**: more than 60 ready-made parts for admin screens, in light and dark, on a desktop and on a phone. The panel engine, which builds whole screens from a few lines of PHP, comes next.
+Duo is an admin framework for Laravel, in the making. Today it gives you a **panel** with a menu, a dashboard and everything for signing in, and more than 60 ready-made parts for the screens you put in it. Forms and tables that you describe in PHP come next.
 
 **Start here**
 
 1. [What Duo offers](what-duo-offers.md): what works today, what is coming, and whether it suits you
-2. [Installation](installation.md): add it to a Laravel app in two commands
+2. [Installation](installation.md): from an empty Laravel app to a dashboard you can sign in to
 3. [Your first screen](first-screen.md): build a working task list, step by step
+
+**Panels**
+
+- [Panels](panels/panels.md): address, look, your own CSS and JavaScript, error pages
+- [Pages, dashboards and widgets](panels/pages.md)
+- [Navigation](panels/navigation.md): the menu, the account menu, breadcrumbs
+- [Users and signing in](panels/users.md): who may enter, registration, passwords, profile
+- [Commands and going live](panels/deploying.md)
 
 **Guides**
 
@@ -20,7 +28,7 @@ Duo is an admin framework for Laravel, in the making. Today it gives you the **d
 
 | Page | Has |
 |---|---|
-| [Layout](components/layout.md) | App shell, navigation, account menu, pages, cards, sections, focus and sign-in screens |
+| [Layout](components/layout.md) | App shell, navigation, account menu, logo, pages, cards, sections, focus and sign-in screens |
 | [Buttons](components/buttons.md) | Button, icon button, floating button, link, group |
 | [Status](components/status.md) | Chip, badge, avatar, date badge, meter, callout, banner, loading, empty state |
 | [Forms](components/forms.md) | Text, select, dates, checkboxes, radios, switches, chips, slider, search |
@@ -34,4 +42,4 @@ Duo is an admin framework for Laravel, in the making. Today it gives you the **d
 - [Why it is built this way](decisions/README.md)
 - [Contributing](../CONTRIBUTING.md)
 
-Every example in these pages is run by the test suite, and a test fails if a component or a setting isn't described here.
+The test suite checks every example in these pages, and fails if a component, or a setting of one or of a panel, isn't described here.

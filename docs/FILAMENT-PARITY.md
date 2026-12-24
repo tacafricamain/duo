@@ -12,31 +12,33 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | Panel provider, several panels, `id`, `path`, `domain`, `domains`, `homeUrl` | same | 2.1 | 1.0 |
-| [ ] | `discoverResources`, `discoverPages`, `discoverWidgets`, `discoverClusters`, `discoverLivewireComponents` | same | 2.2 | 1.0 |
-| [ ] | `cacheComponents` and `filament:optimize` | `duo:optimize` | 2.2 | 1.0 |
-| [ ] | `middleware`, `authMiddleware`, `persistentMiddleware`, `authGuard`, `authPasswordBroker` | same | 2.1 | 1.0 |
-| [ ] | `routes`, `authenticatedRoutes`, `tenantRoutes`, `authenticatedTenantRoutes` | same | 2.3, 9.1 | 1.0 |
+| [x] | Panel provider, several panels, `id`, `path`, `domain`, `domains`, `homeUrl` | same | 2.1 | 1.0 |
+| [x] | `discoverPages`, `discoverWidgets`, `discoverClusters`, `discoverLivewireComponents` | same | 2.2 | 1.0 |
+| [ ] | `discoverResources` | same | 6.1 | 1.0 |
+| [x] | `cacheComponents` and `filament:optimize` | `duo:optimize` | 2.2 | 1.0 |
+| [x] | `middleware`, `authMiddleware`, `persistentMiddleware`, `authGuard`, `authPasswordBroker` | same, with `persistent: true` for the third | 2.1 | 1.0 |
+| [x] | `routes`, `authenticatedRoutes` | same | 2.3 | 1.0 |
+| [ ] | `tenantRoutes`, `authenticatedTenantRoutes` | same | 9.1 | 1.0 |
 | [ ] | Custom addresses for account pages (`loginRouteSlug`, `registrationRouteSlug`, `passwordResetRoutePrefix`, `emailVerificationRoutePrefix`, `multiFactorAuthenticationRoutePrefix`, `tenantRoutePrefix` and similar) | One `paths([...])` method | 2.3, 2.11 | 1.0 |
 | [ ] | Replace built-in parts (`livewireComponents`, `sidebarLivewireComponent`, `topbarLivewireComponent`, `databaseNotificationsLivewireComponent`) | same | 2.5, 2.9 | 1.0 |
-| [ ] | `brandName`, `brandLogo`, `brandLogoHeight`, `darkModeBrandLogo`, `favicon` | same | 2.8 | 1.0 |
-| [ ] | `colors` (palette per role) | `seed()` for the whole palette, `colors()` to override one role | 1.2, 2.8 | 1.0 |
+| [x] | `brandName`, `brandLogo`, `brandLogoHeight`, `darkModeBrandLogo`, `favicon` | same | 2.8 | 1.0 |
+| [x] | `colors` (palette per role) | `seed()` for the whole palette, `colors()` to override one role | 1.2, 2.8 | 1.0 |
 | [ ] | `font`, `monoFont`, `serifFont` | same | 2.8 | 1.0 |
 | [ ] | `icons` (replace interface icons) | same | 1.4 | 1.0 |
-| [ ] | `darkMode`, `defaultThemeMode`, `themeSwitcher` | same | 2.7 | 1.0 |
+| [x] | `darkMode`, `defaultThemeMode`, `themeSwitcher` | `darkMode`, `defaultTheme`, `themeSwitcher` | 2.7 | 1.0 |
 | [ ] | `theme`, `viteTheme`, `make:filament-theme` | Tokens need no build; `make:duo-theme` for a full stylesheet | 1.1, 1.5 | 1.0 |
 | [ ] | `maxContentWidth`, `simplePageMaxContentWidth` | same | 2.14 | 1.0 |
 | [ ] | `topbar`, `topNavigation` | same | 2.4 | 1.0 |
-| [ ] | `sidebarWidth`, `sidebarCollapsibleOnDesktop`, `sidebarFullyCollapsibleOnDesktop`, `collapsedSidebarWidth` | Drawer, rail and hidden modes | 2.5 | 1.0 |
-| [ ] | `spa`, `spaUrlExceptions` | On by default, same exceptions | 2.6 | 1.0 |
+| [x] | `sidebarWidth`, `sidebarCollapsibleOnDesktop`, `sidebarFullyCollapsibleOnDesktop`, `collapsedSidebarWidth` | `sidebar()` with rail, hidden and fixed modes. Widths are tokens | 2.5 | 1.0 |
+| [x] | `spa`, `spaUrlExceptions` | On by default, same exceptions | 2.6 | 1.0 |
 | [ ] | `unsavedChangesAlerts` | same | 3.22 | 1.0 |
 | [ ] | `databaseTransactions` | same | 4.5, 6.3 | 1.0 |
-| [ ] | `errorNotifications`, `registerErrorNotification`, `disabledErrorNotification`, `hiddenErrorNotification` | same | 2.17 | 1.0 |
+| [x] | `errorNotifications`, `registerErrorNotification`, `disabledErrorNotification`, `hiddenErrorNotification` | same | 2.17 | 1.0 |
 | [ ] | `strictAuthorization` | Always strict; can be relaxed | 6.1 | 1.0 |
 | [ ] | `readOnlyRelationManagersOnResourceViewPagesByDefault` | same | 8.3 | 1.0 |
 | [ ] | `resourceCreatePageRedirect`, `resourceEditPageRedirect` | same | 6.3 | 1.0 |
 | [ ] | `renderHook` | same | 2.9, 11.3 | 1.0 |
-| [ ] | `assets`, `FilamentAsset` registration, lazy scripts | `DuoAsset` | 2.9 | 1.0 |
+| [x] | `assets`, `FilamentAsset` registration, lazy scripts | `Asset` | 2.9 | 1.0 |
 | [ ] | `broadcasting` | same | 4.15 | 1.0 |
 | [ ] | `plugin`, `plugins` | same | 11.1 | 1.0 |
 | [ ] | `defaultAvatarProvider` | Initials drawn locally, no outside service | 1.7 | 1.0 |
@@ -46,12 +48,12 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | `navigationGroups`, `navigationItems`, `navigation` builder, icons, badges, parent items, `collapsibleNavigationGroups` | same | 2.4 | 1.0 |
-| [ ] | Clusters | same | 2.16 | 1.0 |
+| [x] | `navigationGroups`, `navigationItems`, `navigation` builder, icons, badges, parent items, `collapsibleNavigationGroups` | same | 2.4 | 1.0 |
+| [x] | Clusters | same | 2.16 | 1.0 |
 | [ ] | `subNavigationPosition` and record sub-navigation | same | 2.16, 6.6 | 1.0 |
-| [ ] | `breadcrumbs` | same | 2.14 | 1.0 |
-| [ ] | `userMenu`, `userMenuItems` | Account menu | 2.12 | 1.0 |
-| [ ] | Custom pages, header actions, authorization | same | 2.14 | 1.0 |
+| [x] | `breadcrumbs` | same | 2.14 | 1.0 |
+| [x] | `userMenu`, `userMenuItems` | Account menu | 2.12 | 1.0 |
+| [x] | Custom pages, header actions, authorization | same | 2.14 | 1.0 |
 | [ ] | Dashboard, several dashboards, dashboard filters | same | 2.15, 8.10, 8.11 | 1.0 |
 | [ ] | `globalSearch`, `globalSearchKeyBindings`, `globalSearchDebounce`, `globalSearchFieldSuffix`, `globalSearchResourceOptIn`, result details and actions | Command palette | 8.15 | 1.0 |
 
@@ -59,9 +61,9 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | `login`, `registration`, `passwordReset`, `emailVerification`, `emailChangeVerification` | same | 2.10, 2.11 | 1.0 |
+| [x] | `login`, `registration`, `passwordReset`, `emailVerification`, `emailChangeVerification` | same | 2.10, 2.11 | 1.0 |
 | [ ] | `profile`, `simpleProfilePage` | same | 2.12 | 1.0 |
-| [ ] | `FilamentUser` contract, `canAccessPanel` | `DuoUser` | 2.13 | 1.0 |
+| [x] | `FilamentUser` contract, `canAccessPanel` | `DuoUser` | 2.13 | 1.0 |
 | [ ] | `revealablePasswords` | same | 3.12 | 1.0 |
 | [ ] | `multiFactorAuthentication`: app and email codes, recovery codes, required mode | same | 9.7 | 1.0 |
 | [ ] | `tenant`, slug and domain routing, `tenantSwitcher`, `searchableTenantMenu`, `tenantMenuItems` | same | 9.1 | 1.0 |
@@ -203,13 +205,13 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | `filament:install`, `make:filament-panel`, `make:filament-user`, `make:filament-page` | `duo:install`, `make:duo-*` | 2.18 | 1.0 |
+| [x] | `filament:install`, `make:filament-panel`, `make:filament-user`, `make:filament-page` | `duo:install`, `make:duo-*` | 2.18 | 1.0 |
 | [ ] | `make:filament-resource` with `--generate`, `--simple`, `--view`, `--soft-deletes` | same options | 6.7 | 1.0 |
 | [ ] | Generators for relation managers, clusters, widgets, themes, forms, tables, fields, columns, entries, exporters, importers, rich editor blocks | same | With each feature | 1.0 |
 | [ ] | `filament:upgrade` | `duo:upgrade` | 12.8 | 1.0 |
 | [ ] | `filament:about`, `filament:check-translations` | `duo:doctor`, translation check | 2.18, 11.13 | 1.0 |
 | [ ] | File generation customisation, publishable stubs | same | 6.7 | 1.0 |
-| [ ] | Modular architecture (domain-driven apps) | Discovery paths per module | 2.2 | 1.0 |
+| [x] | Modular architecture (domain-driven apps) | Discovery paths per module | 2.2 | 1.0 |
 | [ ] | Enums with labels, colours, icons and descriptions | same contracts | 3.14, 5.8 | 1.0 |
 | [x] | Database compatibility | Four databases in CI | 0.5 | 1.0 |
 | [ ] | Deployment guide | Also covers cPanel | 10.14 | 1.0 |

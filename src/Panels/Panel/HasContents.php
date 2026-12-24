@@ -1,0 +1,139 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Duo\Panels\Panel;
+
+use Duo\Panels\Discovery\Discovery;
+use Duo\Panels\Discovery\Manifest;
+use Duo\Panels\Pages\Page;
+use Duo\Widgets\Widget;
+use Illuminate\Support\Str;
+use Livewire\Component;
+
+/**
+ * The pages and widgets of a panel: listed by hand, or found in a folder.
+ *
+ * @phpstan-type Contents array{pages: list<class-string<Page>>, widgets: list<class-string<Widget>>, components: list<class-string<Component>>}
+ */
+trait HasContents
+{
+    /** @var list<class-string<Page>> */
+    private array $pages = [];
+
+    /** @var list<class-string<Widget>> */
+    private array $widgets = [];
+
+    /** @var list<class-string<Component>> */
+    private array $components = [];
+
+    /** @var list<array{kind: 'pages'|'widgets'|'components', extends: class-string, name: string, in: ?string, for: ?string}> */
+    private array $folders = [];
+
+    /** @var Contents|null */
+    private ?array $contents = null;
+
+    /** @param  list<class-string<Page>>  $pages */
+    public function pages(array $pages): self
+    {
+        $this->pages = [...$this->pages, ...$pages];
+
+        return $this;
+    }
+
+    /** @param  list<class-string<Widget>>  $widgets */
+    public function widgets(array $widgets): self
+    {
+        $this->widgets = [...$this->widgets, ...$widgets];
+
+        return $this;
+    }
+
+    /** @param  list<class-string<Component>>  $components Livewire components that aren't in app/Livewire */
+    public function livewireComponents(array $components): self
+    {
+        $this->components = [...$this->components, ...$components];
+
+        return $this;
+    }
+
+    /** Finds pages in app/Duo/Admin/Pages, or in a folder of yours. Clusters may be among them. */
+    public function discoverPages(?string $in = null, ?string $for = null): self
+    {
+        return $this->discover('pages', Page::class, 'Pages', $in, $for);
+    }
+
+    /** Finds clusters and the pages in them, in app/Duo/Admin/Clusters. */
+    public function discoverClusters(?string $in = null, ?string $for = null): self
+    {
+        return $this->discover('pages', Page::class, 'Clusters', $in, $for);
+    }
+
+    public function discoverWidgets(?string $in = null, ?string $for = null): self
+    {
+        return $this->discover('widgets', Widget::class, 'Widgets', $in, $for);
+    }
+
+    public function discoverLivewireComponents(?string $in = null, ?string $for = null): self
+    {
+        return $this->discover('components', Component::class, 'Livewire', $in, $for);
+    }
+
+    /** @return list<class-string<Page>> */
+    public function getPages(): array
+    {
+        return $this->contents()['pages'];
+    }
+
+    /** @return list<class-string<Widget>> */
+    public function getWidgets(): array
+    {
+        return $this->contents()['widgets'];
+    }
+
+    /** @return list<class-string<Component>> */
+    public function getLivewireComponents(): array
+    {
+        return $this->contents()['components'];
+    }
+
+    /** @return Contents Looks in the folders, also when there is a saved list. */
+    public function findContents(): array
+    {
+        $found = ['pages' => $this->pages, 'widgets' => $this->widgets, 'components' => $this->components];
+
+        $panel = Str::studly($this->id);
+
+        foreach ($this->folders as ['kind' => $kind, 'extends' => $extends, 'name' => $name, 'in' => $in, 'for' => $for]) {
+            $in ??= app_path("Duo/{$panel}/{$name}");
+            $for ??= app()->getNamespace()."Duo\\{$panel}\\{$name}";
+            $found[$kind] = [...$found[$kind], ...Discovery::classes($in, $for, $extends)];
+        }
+
+        /** @var Contents */
+        return array_map(fn (array $classes): array => array_values(array_unique($classes)), $found);
+    }
+
+    /** @return Contents */
+    private function contents(): array
+    {
+        if ($this->contents === null) {
+            /** @var Contents|null $saved */
+            $saved = app(Manifest::class)->contents($this->id);
+            $this->contents = $saved ?? $this->findContents();
+        }
+
+        return $this->contents;
+    }
+
+    /**
+     * @param  'pages'|'widgets'|'components'  $kind
+     * @param  class-string  $extends
+     */
+    private function discover(string $kind, string $extends, string $name, ?string $in, ?string $for): self
+    {
+        $this->folders[] = compact('kind', 'extends', 'name', 'in', 'for');
+
+        return $this;
+    }
+}

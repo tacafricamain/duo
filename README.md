@@ -2,38 +2,36 @@
 
 An admin framework for Laravel. Describe your resources, forms and tables in PHP and get a complete panel, then take over any screen with your own Blade file and keep the engine underneath.
 
-> **Early days.** The design system works today: more than 60 Blade components for admin screens. The panel engine that will build whole screens from PHP is next. Names may change before 1.0.
+> **Early days.** Panels work today, with a menu, a dashboard and everything for signing in, and so do more than 60 Blade components for the screens inside. Forms and tables described in PHP are next. Names may change before 1.0.
 
 ## Use it now
 
 ```bash
 composer config repositories.duo vcs https://github.com/tacafricamain/duo
 composer require "duo/duo:0.0.*"
+php artisan duo:install
+php artisan make:duo-user
 ```
 
-```blade
-<x-duo::shell title="Clients" brand="My app">
-    <x-slot:nav>
-        <x-duo::nav-group>
-            <x-duo::nav-item href="/clients" icon="group">Clients</x-duo::nav-item>
-        </x-duo::nav-group>
-    </x-slot:nav>
+Open `/admin` and sign in. Then add a page with `php artisan make:duo-page Clients`, and put this in its view:
 
-    <x-duo::page title="Clients">
-        <x-duo::list>
-            <x-duo::list-row name="Ngozi Okafor" href="/clients/1">
-                Ngozi Okafor
-                <x-slot:secondary>0803 555 1200</x-slot:secondary>
-                <x-slot:status><x-duo::chip tone="success" size="sm">Active</x-duo::chip></x-slot:status>
-            </x-duo::list-row>
-        </x-duo::list>
-    </x-duo::page>
-</x-duo::shell>
+```blade
+<x-duo::page :title="$heading">
+    <x-slot:actions><x-duo::button icon="add">Add client</x-duo::button></x-slot:actions>
+
+    <x-duo::list>
+        <x-duo::list-row name="Ngozi Okafor" href="/admin/clients/1">
+            Ngozi Okafor
+            <x-slot:secondary>0803 555 1200</x-slot:secondary>
+            <x-slot:status><x-duo::chip tone="success" size="sm">Active</x-duo::chip></x-slot:status>
+        </x-duo::list-row>
+    </x-duo::list>
+</x-duo::page>
 ```
 
 That is a finished screen: light and dark, on a phone and with a keyboard, in your brand colour, with no Node or build step.
 
-**[Read the documentation](docs/README.md)**, starting with [what Duo offers today](docs/what-duo-offers.md) and [your first screen](docs/first-screen.md).
+**[Read the documentation](docs/README.md)**, starting with [what Duo offers today](docs/what-duo-offers.md) and [panels](docs/panels/panels.md). The components also work [without a panel](docs/installation.md#without-a-panel).
 
 ## The plan
 

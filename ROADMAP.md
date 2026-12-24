@@ -66,7 +66,7 @@ This comes from production experience. On real client panels, restyling a panel 
 |---|---|---|---|
 | [0. Foundations](#phase-0-foundations) | Name settled, repo and CI running, riskiest ideas proven in a prototype | S | none |
 | [1. Design system](#phase-1-design-system) | Every UI component as Blade, with a live gallery, light and dark | L | `0.0.x` previews |
-| [2. Panel shell and sign-in](#phase-2-panel-shell-and-sign-in) | Install, sign in, see a dashboard with navigation | L | |
+| [2. Panel shell and sign-in](#phase-2-panel-shell-and-sign-in) | Install, sign in, see a dashboard with navigation | L | `0.0.x` previews |
 | [3. Schemas and core forms](#phase-3-schemas-and-core-forms) | Layouts, state, validation and the everyday fields | XL | |
 | [4. Actions, dialogs, notifications](#phase-4-actions-dialogs-and-notifications) | Buttons that open dialogs, run code and report back | L | |
 | [5. Tables and lists](#phase-5-tables-and-lists) | Search, sort, filter, paginate, bulk actions, phone lists | XL | |
@@ -347,8 +347,8 @@ Search, filters, policies, tenant scoping and dialogs still come from `ClientRes
 
 | Command | What it does |
 |---|---|
-| `duo:install` | Creates the panel provider, publishes assets, checks requirements, offers to create a user |
-| `duo:doctor` | Checks PHP, extensions, storage link, queue, cron, assets and permissions, and says how to fix each |
+| `duo:install` | Creates the panel provider, publishes assets, says how to create a user |
+| `duo:doctor` | Checks assets, panels, users, passwords and email, and says how to fix each. Storage link, queue and cron join with the parts that need them |
 | `duo:add {extra}` | Installs an extra: its packages, migration and panel registration |
 | `duo:eject {class} {part}` | Copies a screen's Blade into the app |
 | `duo:convert` | Converts Filament resources to Duo (Phase 11) |
@@ -428,30 +428,30 @@ All four worked. Results, measurements and what changed: [docs/PROTOTYPE-FINDING
 **Goal:** `duo:install` gives you a place to sign in to.
 
 **Panel**
-- [ ] 2.1 `Panel` object and `PanelProvider`. Several panels per app, each with its own path, domain, guard and middleware.
-- [ ] 2.2 Class discovery for resources, pages, widgets and clusters, with a production cache.
-- [ ] 2.3 Routing with predictable names, safe with `route:cache` and Octane.
-- [ ] 2.4 Navigation: groups, icons, order, badges, parent items, conditions, top navigation, custom builder.
-- [ ] 2.5 Shell wired to Phase 1 components. Drawer state is remembered without a flash on load.
-- [ ] 2.6 Page navigation without full reloads (`wire:navigate`), opt-out per link.
-- [ ] 2.7 Theme switch: light, dark, system.
-- [ ] 2.8 Branding: name, logo for light and dark, favicon, seed colour, font, density.
-- [ ] 2.9 Asset registration for scripts and styles, and render hooks at named places in the shell.
+- [x] 2.1 `Panel` object and `PanelProvider`. Several panels per app, each with its own path, domain, guard and middleware.
+- [x] 2.2 Class discovery for pages, widgets and clusters, with a production cache. Resources join in 6.1, when they exist.
+- [x] 2.3 Routing with predictable names, safe with `route:cache` and Octane.
+- [x] 2.4 Navigation: groups, icons, order, badges, parent items, conditions, top navigation, custom builder.
+- [x] 2.5 Shell wired to Phase 1 components. Drawer state is remembered without a flash on load.
+- [x] 2.6 Page navigation without full reloads (`wire:navigate`), opt-out per link.
+- [x] 2.7 Theme switch: light, dark, system.
+- [x] 2.8 Branding: name, logo for light and dark, favicon, seed colour, font, density.
+- [x] 2.9 Asset registration for scripts and styles, and render hooks at named places in the shell.
 
 **Accounts**
-- [ ] 2.10 Sign in, sign out, "keep me signed in", rate limits, no account enumeration.
-- [ ] 2.11 Registration, password reset, email verification, email change with notice to the old address. Each can be switched on and replaced.
-- [ ] 2.12 Profile page. The user menu can be extended.
-- [ ] 2.13 `canAccessPanel()` contract. In production, access is refused until the app implements it.
+- [x] 2.10 Sign in, sign out, "keep me signed in", rate limits, no account enumeration.
+- [x] 2.11 Registration, password reset, email verification, email change with notice to the old address. Each can be switched on and replaced.
+- [x] 2.12 Profile page. The user menu can be extended.
+- [x] 2.13 `canAccessPanel()` contract. In production, access is refused until the app implements it.
 
 **Pages**
-- [ ] 2.14 Custom pages with title, breadcrumbs, header actions, authorization and width. Pages can be a class with a view.
-- [ ] 2.15 Dashboard page with a responsive widget grid.
-- [ ] 2.16 Clusters and sub-navigation at the start, end or top.
-- [ ] 2.17 Error pages in the panel's design: 403, 404, 419, 500 and offline.
+- [x] 2.14 Custom pages with title, breadcrumbs, header actions, authorization and width. Pages can be a class with a view.
+- [x] 2.15 Dashboard page with a responsive widget grid.
+- [x] 2.16 Clusters and sub-navigation at the start, end or top.
+- [x] 2.17 Error pages in the panel's design: 403, 404, 419, 500 and offline.
 
 **Commands**
-- [ ] 2.18 `duo:install`, `make:duo-panel`, `make:duo-user`, `make:duo-page`, `duo:doctor`.
+- [x] 2.18 `duo:install`, `make:duo-panel`, `make:duo-user`, `make:duo-page`, `make:duo-cluster`, `make:duo-widget`, `duo:doctor`.
 
 **Done when:** on a fresh app, three commands lead to a signed-in dashboard on a phone and a laptop, with no Node installed.
 

@@ -14,6 +14,11 @@ Route::get('/gallery/{page}', fn (string $page) => view("workbench::gallery.{$pa
     ->whereIn('page', ['buttons', 'status', 'fields', 'choices', 'pickers', 'containers', 'overlays', 'icons']);
 
 Route::get('/examples/clients', fn () => view('workbench::examples.clients', ['clients' => Clients::page()]));
+// A logo for light and one for dark mode.
+foreach (['logo' => '#0b57d0', 'logo-dark' => '#a8c7fa'] as $name => $color) {
+    Route::get("/examples/{$name}.svg", fn () => response("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 96 32\"><rect width=\"32\" height=\"32\" rx=\"8\" fill=\"{$color}\"/><rect x=\"40\" y=\"10\" width=\"56\" height=\"12\" rx=\"6\" fill=\"{$color}\"/></svg>", headers: ['Content-Type' => 'image/svg+xml']));
+}
+
 Route::view('/examples/client', 'workbench::examples.client');
 Route::view('/examples/focus', 'workbench::examples.focus');
 Route::view('/examples/sign-in', 'workbench::examples.sign-in');

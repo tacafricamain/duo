@@ -18,10 +18,20 @@ export function restore(): void {
     try {
         for (const [key, name] of [['duo-theme', 'duoTheme'], ['duo-nav', 'duoNav']] as const) {
             const value = localStorage.getItem(key);
-            if (value) root.dataset[name] = value;
+            if (value && !(name === 'duoTheme' && 'duoForced' in root.dataset)) root.dataset[name] = value;
         }
+
+        restoreFolds();
     } catch {
         // See above.
+    }
+}
+
+/** Groups of the navigation that someone folded or unfolded. The one with the current page is always open. */
+function restoreFolds(): void {
+    for (const fold of document.querySelectorAll<HTMLElement>('.duo-nav-fold')) {
+        const saved = localStorage.getItem(fold.id);
+        if (saved) fold.setAttribute('aria-expanded', String(saved === 'open' || !!fold.nextElementSibling!.querySelector('[aria-current]')));
     }
 }
 
@@ -76,6 +86,14 @@ document.addEventListener('click', (event) => {
         }
     } else if (near(event, '[data-duo-nav-close], .duo-nav-item')) {
         drawer(false);
+    }
+
+    const fold = near(event, '.duo-nav-fold');
+
+    if (fold) {
+        const open = fold.getAttribute('aria-expanded') !== 'true';
+        fold.setAttribute('aria-expanded', String(open));
+        save(fold.id, open ? 'open' : 'folded');
     }
 
     const reveal = near(event, '[data-duo-reveal]');

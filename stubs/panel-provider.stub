@@ -1,0 +1,27 @@
+<?php
+
+namespace {{ namespace }};
+
+use Duo\Panels\Pages\Dashboard;
+use Duo\Panels\Panel;
+use Duo\Panels\PanelProvider;
+use Duo\Panels\Widgets\Welcome;
+
+class {{ class }} extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel{{ default }}
+            ->id('{{ id }}')
+            ->path('{{ id }}')
+            ->login()
+            ->passwordReset()
+            ->profile()
+            ->seed('#0b57d0')
+            ->pages([Dashboard::class])
+            ->widgets([Welcome::class])
+            ->discoverPages()
+            ->discoverWidgets()
+            ->bottomBar([Dashboard::class]);
+    }
+}

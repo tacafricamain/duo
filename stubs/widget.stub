@@ -1,0 +1,15 @@
+<?php
+
+namespace {{ namespace }};
+
+use Duo\Widgets\Widget;
+
+class {{ class }} extends Widget
+{
+    protected static string $view = '{{ view }}';
+
+    public static function canView(): bool
+    {
+        return true; // Who may see this widget?
+    }
+}

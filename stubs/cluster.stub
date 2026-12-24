@@ -1,0 +1,13 @@
+<?php
+
+namespace {{ namespace }};
+
+use Duo\Panels\Pages\Cluster;
+use Duo\Support\Symbol;
+
+class {{ class }} extends Cluster
+{
+    protected static string $title = '{{ title }}';
+
+    protected static Symbol $icon = Symbol::Settings;
+}

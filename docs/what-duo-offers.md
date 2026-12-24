@@ -2,9 +2,17 @@
 
 ## In short
 
-Duo will do what Filament does: you describe your resources, forms and tables in PHP and get a complete admin panel. It isn't there yet. What you can use **today** is the design system underneath, in any Laravel 13 app. You write your screens as normal Blade or Livewire, and Duo makes them look and behave like a finished product.
+Duo will do what Filament does: you describe your resources, forms and tables in PHP and get a complete admin panel. It isn't all there yet. What you can use **today** is the panel itself, with sign-in, menu and dashboard, and the design system. You write the screens inside it as normal Blade or Livewire, and Duo makes them look and behave like a finished product.
 
 ## What works today
+
+**A panel in three commands.** Install, make a user, sign in. You get a dashboard, a menu that builds itself from your pages, and an account menu. An app can have several panels, each with its own address, users and look. [More](panels/panels.md)
+
+**Everything for signing in.** Sign-in, registration, forgotten passwords, confirming email addresses, a profile page. It limits attempts, never tells a stranger who has an account, and keeps everyone out until you say who may enter. [More](panels/users.md)
+
+**Pages from one command.** `make:duo-page` gives you a class and a view. Who may open it, where it is in the menu and how wide it gets are one line each. [More](panels/pages.md)
+
+**Quick, also on a bad connection.** Links change the page without a reload. When the connection drops, what someone typed is still there.
 
 **A complete look from one colour.** Give it your brand colour. Duo works out every other colour for light and dark, and makes sure that text can be read on all of them.
 
@@ -28,16 +36,16 @@ Duo will do what Filament does: you describe your resources, forms and tables in
 
 | | Comes in |
 |---|---|
-| `duo:install`, panels, sign-in, password reset, two-factor | Phase 2 |
 | Forms described in PHP, with file uploads and repeaters | Phase 3 |
 | Actions: a button with a confirmation or form, in one class | Phase 4 |
 | Tables described in PHP, with filters, sorting and bulk actions | Phase 5 |
 | Resources: list, create, edit and view from one class | Phase 6 |
-| Rich text editor, import and export, charts, tenants, plugins | Phases 7 to 11 |
+| Signing in with a second step, tenants | Phase 9 |
+| Rich text editor, import and export, charts, plugins | Phases 7 to 11 |
 
 The [roadmap](../ROADMAP.md) has the details, and the [parity list](FILAMENT-PARITY.md) goes through Filament feature by feature.
 
-So today **you still write** the routes, sign-in logic, queries, validation and permissions, as in any Laravel app. Duo has the screens for them, not the logic.
+So today **you still write** the queries, forms, validation and tables of your screens, as in any Livewire app. Duo has the parts for them, not the logic.
 
 ## Does it suit you?
 

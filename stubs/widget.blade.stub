@@ -1,0 +1,5 @@
+<div>
+    <x-duo::card title="{{ title }}">
+        <p>Change this widget in its view.</p>
+    </x-duo::card>
+</div>

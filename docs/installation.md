@@ -18,6 +18,21 @@ composer config repositories.duo vcs https://github.com/tacafricamain/duo
 composer require "duo/duo:0.0.*"
 ```
 
+Then make your panel, and someone who can sign in to it:
+
+```bash
+php artisan duo:install
+php artisan make:duo-user
+```
+
+Open `/admin` on your site and sign in. That's all. What to do next is in [Panels](panels/panels.md).
+
+> Before your site goes live, say [who may enter](panels/users.md#who-may-enter). Until then your panel is closed everywhere except on your own computer.
+
+## Without a panel
+
+You can also use only Duo's components, in screens and layouts of your own. Then skip the two commands above.
+
 Composer copies Duo's CSS, JavaScript and fonts to `public/vendor/duo` as well. It does this again after every update, because a new Laravel app runs `vendor:publish --tag=laravel-assets` in its `composer.json`. If yours doesn't, or if the folder is missing, run it yourself:
 
 ```bash
@@ -28,7 +43,7 @@ php artisan vendor:publish --tag=duo-assets --force
 
 Before version 1.0 names and settings may change between versions. Read the release notes before you update.
 
-## Try it
+### Try it
 
 Put this in `resources/views/welcome.blade.php` and open your site:
 
@@ -46,7 +61,7 @@ Put this in `resources/views/welcome.blade.php` and open your site:
 </x-duo::shell>
 ```
 
-## In a layout you already have
+### In a layout you already have
 
 You don't have to use the shell. Put `<x-duo::head />` in the `<head>` of your own layout and use the components anywhere:
 
@@ -91,13 +106,16 @@ return [
 ];
 ```
 
-You can also just set `DUO_COLOR` and `DUO_THEME` in `.env`. More in [Theming](theming.md).
+You can also just set `DUO_COLOR` and `DUO_THEME` in `.env`. A [panel](panels/panels.md#look) can have its own. More in [Theming](theming.md).
 
 ## Updating and removing
 
 ```bash
 composer update duo/duo
+php artisan duo:doctor
 ```
+
+The second command says whether everything still fits.
 
 Files of older versions stay in `public/vendor/duo/parts`. They do no harm. To clean up, delete `public/vendor/duo` and publish again.
 

@@ -13,7 +13,7 @@ npm run build
 composer serve
 ```
 
-The demo app is then at http://127.0.0.1:8000. It is a gallery of every component, plus four example screens. Add `?theme=dark`, `?dir=rtl` or `?color=%23146c2e` to any page. `npm run dev` rebuilds the CSS and JavaScript when you save; run `composer build` to copy them into the demo app.
+The demo app is then at http://127.0.0.1:8000. It is a gallery of every component, plus four example screens and two panels, at `/admin` and `/staff`. Sign in as `ada@example.com` with the password in [the seeder](workbench/database/seeders/DatabaseSeeder.php). Add `?theme=dark`, `?dir=rtl` or `?color=%23146c2e` to any page. `npm run dev` rebuilds the CSS and JavaScript when you save; run `composer build` to copy them into the demo app.
 
 ## Checks
 

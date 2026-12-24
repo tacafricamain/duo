@@ -1,13 +1,25 @@
 # The demo app in workbench/, used for development and by the browser tests.
 providers:
+  # Every Laravel app has this one. It sends the email that asks someone to verify their address.
+  - Illuminate\Foundation\Support\Providers\EventServiceProvider
   - Livewire\LivewireServiceProvider
   - Duo\DuoServiceProvider
+  - Workbench\App\Providers\AdminPanelProvider
+  - Workbench\App\Providers\StaffPanelProvider
+
+migrations:
+  - workbench/database/migrations
+
+seeders:
+  - Workbench\Database\Seeders\DatabaseSeeder
 
 env:
   # Only for the local demo. It protects nothing.
   - APP_KEY="DuoWorkbenchOnlyNotASecretKey123"
   - CACHE_STORE=file
   - SESSION_DRIVER=file
+  - MAIL_MAILER=log
+  - AUTH_MODEL=Workbench\App\Models\User
 
 workbench:
   start: /
@@ -17,3 +29,6 @@ workbench:
     views: true
   build:
     - asset-publish
+    - create-sqlite-db
+    - db-wipe
+    - migrate-fresh

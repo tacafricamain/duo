@@ -1,0 +1,3 @@
+<x-duo::page :title="$heading" :$breadcrumbs>
+    <x-duo::empty title="Nothing here yet">What you put in {{ file }} appears here.</x-duo::empty>
+</x-duo::page>

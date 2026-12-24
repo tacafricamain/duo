@@ -2,6 +2,17 @@
 
 declare(strict_types=1);
 
+use Duo\Panels\Density;
+use Duo\Panels\Hook;
+use Duo\Panels\Navigation\Builder;
+use Duo\Panels\Navigation\NavigationGroup;
+use Duo\Panels\Navigation\NavigationItem;
+use Duo\Panels\Navigation\Sidebar;
+use Duo\Panels\Pages\SubNavigationPosition;
+use Duo\Panels\Pages\Width;
+use Duo\Panels\Panel;
+use Duo\Support\Asset;
+use Duo\Support\Symbol;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
@@ -16,7 +27,7 @@ function docs(): array
 {
     $root = dirname(__DIR__, 2);
 
-    return collect([...glob("{$root}/docs/*.md"), ...glob("{$root}/docs/components/*.md"), "{$root}/README.md"])
+    return collect([...glob("{$root}/docs/*.md"), ...glob("{$root}/docs/components/*.md"), ...glob("{$root}/docs/panels/*.md"), "{$root}/README.md"])
         ->mapWithKeys(fn (string $file) => [str_replace([$root.'/', $root.'\\'], '', $file) => (string) file_get_contents($file)])->all();
 }
 
@@ -58,15 +69,20 @@ it('shows Blade examples that work', function (string $blade) {
 
     $html = Blade::render($blade, [
         'client' => $client, 'clients' => new LengthAwarePaginator([$client], 1, 10), 'tasks' => new LengthAwarePaginator([$task], 1, 10),
-        'states' => ['Lagos' => 'Lagos'], 'doctors' => collect([1 => 'Dr Bello']), 'search' => '', 'adding' => false, 'deleting' => null, 'slot' => 'Content',
+        'states' => ['Lagos' => 'Lagos'], 'doctors' => collect([1 => 'Dr Bello']), 'search' => '', 'adding' => false, 'deleting' => null, 'slot' => 'Content', 'heading' => 'Reports', 'breadcrumbs' => [], 'total' => 5,
     ]);
 
     expect(ob_get_level())->toBe($level)->and($html)->not->toContain('<x-')->not->toContain('</x-');
 })->with(examples('blade'));
 
 it('shows PHP examples without mistakes', function (string $php) {
-    // Lines from the middle of a method are fine inside a function.
-    $code = str_contains($php, 'namespace ') || ! preg_match('/^(return redirect|\$this->)/m', $php) ? $php : "function () { {$php} };";
+    // Lines from the middle of a class or a method are fine inside one.
+    $code = match (true) {
+        str_contains($php, 'namespace ') => $php,
+        preg_match('/^(public|protected|private) /m', $php) === 1 => "class Example { {$php} }",
+        preg_match('/^(return redirect|\$this->)/m', $php) === 1 => "function () { {$php} };",
+        default => $php,
+    };
 
     expect(token_get_all('<?php '.$code, TOKEN_PARSE))->not->toBeEmpty();
 })->with(examples('php'));
@@ -146,6 +162,39 @@ it('describes every component and every setting', function () {
     }
 
     expect($missing)->toBe([]);
+});
+
+it('describes every setting of a panel, and none that doesn\'t exist', function () {
+    $pages = implode("\n", array_filter(docs(), fn (string $page) => str_starts_with($page, 'docs/panels'), ARRAY_FILTER_USE_KEY));
+    $methods = fn (string $class): array => array_map(fn (ReflectionMethod $method) => $method->name, (new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC));
+
+    foreach ([Panel::class, NavigationItem::class, NavigationGroup::class] as $class) {
+        $settings = array_filter($methods($class), fn (string $name) => (string) (new ReflectionMethod($class, $name))->getReturnType() === 'self');
+        $missing = array_filter($settings, fn (string $name) => ! preg_match("/(->|`|::){$name}(\(|`)/", $pages));
+        // These aren't settings.
+        expect(array_values(array_diff($missing, ['make', 'current', 'get', 'use'])))->toBe([], $class);
+    }
+
+    $known = [...$methods(Panel::class), ...$methods(NavigationItem::class), ...$methods(NavigationGroup::class), ...$methods(Builder::class), ...$methods(Asset::class)];
+
+    foreach (examples('php') as $name => [$code]) {
+        if (str_starts_with($name, 'docs/panels') && str_contains($code, '$panel')) {
+            // Only what comes after $panel or at the start of a line: the rest belongs to the app in the example.
+            preg_match_all('/(?:\$panel|\$menu|^\s+)->(\w+)\(/m', $code, $used);
+            expect(array_values(array_diff($used[1], $known)))->toBe([], $name);
+        }
+    }
+
+    preg_match_all('/\b(Hook|Width|Density|Sidebar|Symbol|SubNavigationPosition)::([A-Z]\w+)/', $pages, $cases, PREG_SET_ORDER);
+    $enums = ['Hook' => Hook::class, 'Width' => Width::class, 'Density' => Density::class, 'Sidebar' => Sidebar::class, 'Symbol' => Symbol::class, 'SubNavigationPosition' => SubNavigationPosition::class];
+
+    foreach ($cases as [$text, $enum, $case]) {
+        expect(defined("{$enums[$enum]}::{$case}"))->toBeTrue($text);
+    }
+
+    foreach (Hook::cases() as $hook) {
+        expect($pages)->toContain("Hook::{$hook->name}");
+    }
 });
 
 it('has no dead links between its own pages', function () {

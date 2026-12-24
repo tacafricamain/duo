@@ -1,0 +1,20 @@
+<?php
+
+namespace {{ namespace }};
+
+{{ imports }}use Duo\Panels\Pages\Page;
+use Duo\Support\Symbol;
+
+class {{ class }} extends Page
+{
+    protected static string $view = '{{ view }}';
+
+    protected static string $title = '{{ title }}';
+
+    protected static Symbol $icon = Symbol::Description;
+{{ cluster }}
+    public static function canAccess(): bool
+    {
+        return true; // Who may open this page?
+    }
+}

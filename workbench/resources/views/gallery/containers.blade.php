@@ -3,6 +3,7 @@
         <x-duo::breadcrumbs :items="['Clients' => '/examples/clients', 'Ngozi Okafor' => '/examples/client', 'Edit' => null]" />
         <x-duo::card title="A card" description="With a description and an action."><x-slot:actions><x-duo::button variant="tonal" size="sm">Edit</x-duo::button></x-slot:actions> Anything goes in here.</x-duo::card>
         <div class="duo-grid"><x-duo::card title="Tinted" tinted>No outline.</x-duo::card><x-duo::card title="A link" href="/">The whole card can be clicked.</x-duo::card></div>
+        <x-duo::card title="Logo"><x-duo::logo brand="Acme" /> <x-duo::logo brand="Acme" src="/examples/logo.svg" dark="/examples/logo-dark.svg" height="1.5rem" /></x-duo::card>
         <x-duo::card title="Steps"><x-duo::stepper label="Progress" :current="2" :steps="['Details', 'Plan', 'Payment']" /></x-duo::card>
         <x-duo::card title="Tabs">
             <x-duo::tabs label="Client" panels><x-duo::tab panel="summary" active icon="person">Summary</x-duo::tab><x-duo::tab panel="notes">Notes</x-duo::tab><x-duo::tab panel="files">Files</x-duo::tab></x-duo::tabs>

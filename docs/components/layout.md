@@ -6,7 +6,7 @@
 
 ### `<x-duo::shell>`
 
-A whole page: top bar, navigation, content, and a bottom bar on phones. Put it in your layout file.
+A whole page: top bar, navigation, content, and a bottom bar on phones. Put it in your layout file. The pages of a [panel](../panels/panels.md) have it already.
 
 ```blade
 <x-duo::shell title="Clients" brand="Example Clinic" home="/">
@@ -45,8 +45,11 @@ A whole page: top bar, navigation, content, and a bottom bar on phones. Put it i
 |---|---|---|
 | `title` | | Shown in the browser tab, followed by your app's name |
 | `brand` | Your app's name | Text in the top bar |
-| `logo` | | Address of an image to show in its place |
+| `logo` | | Address of an image to show in its place, or HTML such as an SVG |
+| `logo-dark` | | Another one for dark mode |
+| `logo-height` | `2rem` | |
 | `home` | `/` | Where the brand leads |
+| `sidebar` | `rail` | What the menu button does on a wide screen. `rail` shrinks the navigation to icons, `hidden` hides it, `fixed` leaves it there without a button |
 | `color`, `theme` | From the config | A brand colour or theme for this page only. See [Theming](../theming.md) |
 | `dir` | From the language | `ltr` or `rtl` |
 
@@ -55,14 +58,18 @@ A whole page: top bar, navigation, content, and a bottom bar on phones. Put it i
 | `nav` | The navigation. Leave it out for a page without one |
 | `bottom` | Up to five items for phones |
 | `search`, `end` | Middle and end of the top bar |
+| `start` | Beside the brand |
+| `top` | A navigation in the top bar, for wide screens. Give the same links in `nav` for narrow ones |
 | `banner` | Above everything |
 | `head` | Extra tags for `<head>`, such as `@vite` |
 
-On a wide screen the menu button shrinks the navigation to icons, and that is remembered. On a narrow one it opens a drawer.
+What the menu button does on a wide screen is remembered. On a narrow one it opens a drawer.
 
 ### `<x-duo::nav-group>`
 
 A list of navigation items, with an optional `label` above it.
+
+With `collapsible`, people can fold it by its label, and that is remembered. `collapsed` starts it folded.
 
 ### `<x-duo::nav-item>`
 
@@ -71,6 +78,9 @@ A list of navigation items, with an optional `label` above it.
 | `href`, `icon` | Required |
 | `active` | Whether this is the current page. Worked out from the address if you leave it out: `/clients` is also current on `/clients/5` |
 | `badge` | A number at the end |
+| `badge-tone` | `error` (the default), `success`, `warning`, `primary` or `neutral` |
+
+Put more items in the `items` slot to list them below this one.
 
 ### `<x-duo::bottom-item>`
 
@@ -184,7 +194,7 @@ Settings: `title` and `close` (the address to go back to) are required. `close-l
 
 ### `<x-duo::sign-in>`
 
-The look of a sign-in screen. The sign-in itself is up to you, for example with Laravel Fortify.
+The look of a sign-in screen, for an app without a panel. The sign-in itself is then up to you, for example with Laravel Fortify. A [panel](../panels/users.md) has all of it.
 
 ```blade
 <x-duo::sign-in title="Sign in" brand="Example Clinic" intro="Use your work account.">
@@ -202,7 +212,17 @@ The look of a sign-in screen. The sign-in itself is up to you, for example with 
 </x-duo::sign-in>
 ```
 
-Settings: `title` (required), `brand`, `logo`, `intro`, `color`, `theme`, `dir`. The `aside` slot goes below the intro, `foot` below the card and `head` in `<head>`.
+Settings: `title` (required), `brand`, `logo`, `logo-dark`, `logo-height`, `intro`, `color`, `theme`, `dir`. The `aside` slot goes below the intro, `foot` below the card and `head` in `<head>`.
+
+### `<x-duo::logo>`
+
+A logo that fits light and dark mode, or a name if there is no picture.
+
+```blade
+<x-duo::logo brand="Example Clinic" src="/logo.svg" dark="/logo-dark.svg" height="1.5rem" />
+```
+
+Settings: `brand` (your app's name if you leave it out, and what a screen reader says), `src`, `dark` and `height`. `src` and `dark` can be HTML too.
 
 ### `<x-duo::document>`
 

@@ -1,6 +1,6 @@
 /* Windows' contrast themes remove all backgrounds, so whatever is chosen, on or filled needs a system colour. Comes last. */
 @media (forced-colors: active) {
-    :is(.duo-nav-item, .duo-step, .duo-chip, .duo-segment, .duo-option):is([aria-current], [aria-selected='true'], [aria-pressed='true'], :has(input:checked)),
+    :is(.duo-nav-item, .duo-top-link, .duo-step, .duo-chip, .duo-segment, .duo-option):is([aria-current], [aria-selected='true'], [aria-pressed='true'], :has(input:checked)),
     .duo-bottom-item[aria-current] > .duo-icon,
     [aria-selected='true'] > .duo-day,
     :is(.duo-checkbox, .duo-switch):is(:checked, :indeterminate),
