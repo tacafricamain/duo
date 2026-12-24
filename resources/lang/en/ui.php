@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'account' => 'Account: :name',
+    'apps' => 'Apps',
+    'breadcrumbs' => 'Breadcrumbs',
+    'cancel' => 'Cancel',
+    'choose' => 'Choose…',
+    'clear' => 'Clear',
+    'close' => 'Close',
+    'dark' => 'Dark',
+    'light' => 'Light',
+    'loading' => 'Loading',
+    'menu' => 'Main menu',
+    'more' => 'More actions',
+    'next' => 'Next page',
+    'next_month' => 'Next month',
+    'no_matches' => 'No matches',
+    'open_calendar' => 'Choose a date',
+    'open_times' => 'Choose a time',
+    'optional' => 'optional',
+    'pages' => 'Pages',
+    'previous' => 'Previous page',
+    'previous_month' => 'Previous month',
+    'remove' => 'Remove :name',
+    'search' => 'Search',
+    'selected' => ':count selected',
+    'show_password' => 'Show password',
+    'showing' => ':from–:to of :total',
+    'showing_simple' => ':from–:to',
+    'skip' => 'Skip to content',
+    'step_done' => 'Done',
+    'system' => 'Same as device',
+    'theme' => 'Theme',
+    'today' => 'Today',
+];

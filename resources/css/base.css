@@ -1,0 +1,68 @@
+:where([class^='duo-'], [class*=' duo-']),
+:where([class^='duo-'], [class*=' duo-'])::before,
+:where([class^='duo-'], [class*=' duo-'])::after {
+    box-sizing: border-box;
+}
+
+:where([class^='duo-'], [class*=' duo-']) { font-family: var(--duo-font); }
+
+:where([class^='duo-'], [class*=' duo-']):focus-visible {
+    outline: 2px solid var(--duo-primary);
+    outline-offset: 2px;
+}
+
+/* A whole page drawn by Duo. */
+.duo-body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--duo-surface);
+    color: var(--duo-text);
+    font: 400 0.875rem/1.25rem var(--duo-font);
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+}
+
+.duo-body :where(h1, h2, h3, h4, p, dl, dd, ul, ol, figure) { margin: 0; }
+.duo-body :where(h1, h2, h3, h4) { font-weight: 400; }
+.duo-body :where(h1) { font-size: 1.75rem; line-height: 2.25rem; }
+.duo-body :where(h2) { font-size: 1.375rem; line-height: 1.75rem; }
+.duo-body :where(h3, h4) { font-size: 1rem; line-height: 1.5rem; }
+.duo-body :where(a) { color: var(--duo-primary); }
+
+.duo-icon {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.duo-muted { color: var(--duo-text-muted); }
+
+/* Hidden from sight, still read by screen readers. */
+.duo-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Arrows that point along the text turn around in right-to-left languages. */
+[dir='rtl'] .duo-turns { scale: -1 1; }
+
+/* Simple layouts, so that a page rarely needs CSS of its own. */
+.duo-stack { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+.duo-stack > * { min-width: 0; }
+.duo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.duo-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--duo-min, 18rem)), 1fr)); }
+.duo-grid > * { min-width: 0; }
+
+/* On phones and tablets anything you tap is at least 48 pixels, also where it looks smaller. */
+@media (max-width: 63.999rem), (pointer: coarse) {
+    :is(.duo-button, .duo-icon-button, .duo-chip:is(label, a, button), .duo-segment)::before {
+        content: '';
+        position: absolute;
+        inset: min(0px, calc((100% - 3rem) / 2));
+        inset-inline: min(0px, calc((100% - 3rem) / 2));
+    }
+}

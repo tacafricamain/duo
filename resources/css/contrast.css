@@ -1,0 +1,20 @@
+/* Windows' contrast themes remove all backgrounds, so whatever is chosen, on or filled needs a system colour. Comes last. */
+@media (forced-colors: active) {
+    :is(.duo-nav-item, .duo-step, .duo-chip, .duo-segment, .duo-option):is([aria-current], [aria-selected='true'], [aria-pressed='true'], :has(input:checked)),
+    .duo-bottom-item[aria-current] > .duo-icon,
+    [aria-selected='true'] > .duo-day,
+    :is(.duo-checkbox, .duo-switch):is(:checked, :indeterminate),
+    .duo-radio:checked::after,
+    .duo-meter-track > div {
+        forced-color-adjust: none;
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    .duo-checkbox:checked::after { border-color: HighlightText; }
+    :is(.duo-checkbox:indeterminate, .duo-switch:checked)::after { background: HighlightText; }
+    .duo-switch:not(:checked)::after { forced-color-adjust: none; background: ButtonText; }
+    .duo-step[aria-current] > span:first-child { border-color: currentcolor; background: none; color: inherit; }
+    .duo-badge { border: 1px solid; }
+}

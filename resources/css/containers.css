@@ -1,0 +1,141 @@
+.duo-card {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1.5rem 1.75rem;
+    border: 1px solid var(--duo-hairline);
+    border-radius: var(--duo-shape-lg);
+    background: var(--duo-sheet);
+    color: var(--duo-text);
+}
+
+.duo-card > * { min-width: 0; }
+.duo-card.is-tinted { border-color: transparent; background: var(--duo-hover); }
+.duo-card.is-flush { padding: 0; gap: 0; overflow: hidden; }
+.duo-card.is-flush > .duo-heading { padding: 1.25rem 1rem 0.5rem; }
+a.duo-card { text-decoration: none; }
+a.duo-card:hover { background: var(--duo-hover); }
+@media (max-width: 39.999rem) { .duo-card { padding: 1.25rem; } }
+
+.duo-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.duo-heading-text { display: grid; gap: 0.25rem; min-width: 0; }
+.duo-heading-text > :is(h1, h2, h3) { margin: 0; font-size: 1.375rem; font-weight: 400; line-height: 1.75rem; overflow-wrap: anywhere; }
+.duo-heading-text > p { margin: 0; color: var(--duo-text-muted); }
+.duo-heading-end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+.duo-section { display: grid; gap: 1rem; min-width: 0; }
+.duo-section + .duo-section { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--duo-hairline); }
+.duo-fields { display: grid; gap: 1.25rem 1rem; }
+@media (min-width: 40rem) {
+    .duo-fields { grid-template-columns: repeat(var(--duo-columns, 1), minmax(0, 1fr)); }
+    .duo-fields > .is-full { grid-column: 1 / -1; }
+}
+
+.duo-list { margin: 0; padding: 0; list-style: none; }
+.duo-list-row { position: relative; display: flex; align-items: center; gap: 1rem; min-height: 4rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--duo-hairline); }
+.duo-list > .duo-list-row:last-child { border-bottom: 0; }
+.duo-list-row:has(.duo-row-link):hover { background: var(--duo-hover); }
+.duo-list-text { display: grid; flex: 1; min-width: 0; }
+.duo-list-main { overflow: hidden; color: var(--duo-text); font-size: 1rem; line-height: 1.5rem; text-overflow: ellipsis; white-space: nowrap; }
+.duo-list-second { overflow: hidden; color: var(--duo-text-muted); font-size: 0.8125rem; line-height: 1.125rem; text-overflow: ellipsis; white-space: nowrap; }
+.duo-list-end { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.5rem; flex: none; }
+
+/* On a phone the status moves below the text, so that names stay readable. */
+@media (max-width: 39.999rem) {
+    .duo-list-row { display: grid; grid-template: 'start text end' auto 'start status end' auto / auto minmax(0, 1fr) auto; gap: 0; padding-inline: 0.5rem; }
+    .duo-list-row > * { grid-area: start; margin-inline-end: 0.75rem; }
+    .duo-list-row > .duo-list-text { grid-area: text; margin: 0; }
+    .duo-list-row > .duo-list-status { grid-area: status; justify-self: start; margin: 0.25rem 0 0; }
+    .duo-list-row > .duo-list-end { grid-area: end; margin: 0; margin-inline-start: 0.5rem; }
+    .duo-list-main { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* The link covers the whole row. Buttons in the row sit above it. */
+.duo-row-link { color: inherit; text-decoration: none; }
+.duo-row-link::after { content: ''; position: absolute; inset: 0; }
+.duo-row-link:focus-visible { outline: none; }
+.duo-row-link:focus-visible::after { outline: 2px solid var(--duo-primary); outline-offset: -2px; }
+
+.duo-table-wrap { position: relative; max-width: 100%; overflow-x: auto; }
+.duo-table { width: 100%; border-collapse: collapse; color: var(--duo-text); font-size: 0.875rem; }
+.duo-table th { padding: 0.75rem 1rem; border-bottom: 1px solid var(--duo-hairline); color: var(--duo-text-muted); font-size: 0.8125rem; font-weight: 500; text-align: start; white-space: nowrap; }
+.duo-table td { padding: 0.625rem 1rem; border-bottom: 1px solid var(--duo-hairline); }
+.duo-table tbody tr:last-child td { border-bottom: 0; }
+.duo-table tbody tr:hover { background: var(--duo-hover); }
+.duo-table .is-number { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.duo-details { display: grid; margin: 0; }
+.duo-details > div { display: grid; gap: 0.125rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--duo-hairline); }
+.duo-details > div:last-child { border-bottom: 0; }
+.duo-details dt { color: var(--duo-text-muted); font-size: 0.8125rem; }
+.duo-details dd { margin: 0; min-width: 0; font-size: 0.9375rem; line-height: 1.375rem; overflow-wrap: anywhere; }
+@media (min-width: 40rem) { .duo-details > div { grid-template-columns: 12rem 1fr; align-items: baseline; } }
+
+.duo-tabs { display: flex; gap: 0.25rem; overflow-x: auto; border-bottom: 1px solid var(--duo-hairline); scrollbar-width: none; }
+
+.duo-tab {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1rem;
+    border: 0;
+    background: none;
+    color: var(--duo-text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.duo-tab .duo-icon { width: 1.25rem; height: 1.25rem; }
+.duo-tab:hover { background: var(--duo-hover-tint); }
+.duo-tab:focus-visible { outline-offset: -2px; }
+.duo-tab:is([aria-selected='true'], [aria-current]) { color: var(--duo-primary); }
+.duo-tab:is([aria-selected='true'], [aria-current])::after {
+    content: '';
+    position: absolute;
+    inset-inline: 1rem;
+    inset-block-end: 0;
+    border-block-end: 3px solid var(--duo-primary);
+    border-start-start-radius: 3px;
+    border-start-end-radius: 3px;
+}
+
+.duo-tab-panel { padding-block: 1.25rem; }
+.duo-tab-panel[hidden] { display: none; }
+
+.duo-steps { display: flex; gap: 0.25rem; margin: 0; padding: 0; overflow-x: auto; list-style: none; scrollbar-width: none; }
+.duo-step { display: flex; flex: none; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding-inline: 0.375rem 0.875rem; border-radius: var(--duo-shape-full); color: var(--duo-text-muted); font-weight: 500; }
+.duo-step > span:first-child { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--duo-outline); border-radius: 50%; font-size: 0.8125rem; }
+.duo-step .duo-icon { width: 1.125rem; height: 1.125rem; }
+.duo-step[aria-current] { background: var(--duo-active); color: var(--duo-on-active); }
+.duo-step.is-done > span:first-child, .duo-step[aria-current] > span:first-child { border-color: transparent; background: var(--duo-primary); color: var(--duo-on-primary); }
+
+.duo-accordion { border-bottom: 1px solid var(--duo-hairline); }
+.duo-accordion > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding-inline: 1rem; color: var(--duo-text); font-size: 1rem; cursor: pointer; list-style: none; }
+.duo-accordion > summary::-webkit-details-marker { display: none; }
+.duo-accordion > summary:hover { background: var(--duo-hover); }
+.duo-accordion > summary > .duo-icon { transition: rotate var(--duo-fast) var(--duo-ease); }
+.duo-accordion[open] > summary > .duo-icon { rotate: 180deg; }
+.duo-accordion-body { padding: 0.25rem 1rem 1.25rem; color: var(--duo-text-muted); }
+
+.duo-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.25rem; padding-top: 0.75rem; color: var(--duo-text-muted); }
+.duo-pagination > p { margin: 0; margin-inline-end: 0.5rem; }
+
+.duo-breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; margin: 0; padding: 0; color: var(--duo-text-muted); list-style: none; }
+.duo-breadcrumbs > li { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
+.duo-breadcrumbs .duo-icon { width: 1.125rem; height: 1.125rem; }
+.duo-breadcrumbs a { color: inherit; text-decoration: none; }
+.duo-breadcrumbs a:hover { color: var(--duo-primary); text-decoration: underline; }
+
+.duo-stat { display: flex; align-items: center; gap: 0.875rem; min-width: 0; padding: 1rem; border: 1px solid transparent; border-radius: var(--duo-shape-lg); background: var(--duo-hover); }
+.duo-stat-icon { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--duo-tone-soft, var(--duo-primary-soft)); color: var(--duo-tone, var(--duo-on-primary-soft)); }
+.duo-stat-icon .duo-icon { width: 1.375rem; height: 1.375rem; }
+.duo-stat-text { display: grid; min-width: 0; }
+.duo-stat-label, .duo-stat-note { color: var(--duo-text-muted); font-size: 0.8125rem; line-height: 1.125rem; }
+.duo-stat-value { font-size: 1.375rem; line-height: 1.75rem; overflow-wrap: anywhere; }

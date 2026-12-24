@@ -1,0 +1,250 @@
+.duo-field { display: grid; align-content: start; gap: 0.375rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.duo-field > :is(label, legend) { padding: 0; color: var(--duo-text); font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; }
+.duo-field > legend { margin-bottom: 0.375rem; }
+.duo-field-optional { color: var(--duo-text-muted); font-weight: 400; }
+.duo-field-hint { margin: 0; color: var(--duo-text-muted); font-size: 0.8125rem; line-height: 1.125rem; }
+.duo-field-error { display: flex; gap: 0.375rem; margin: 0; color: var(--duo-error); font-size: 0.8125rem; line-height: 1.125rem; }
+.duo-field-error .duo-icon { width: 1rem; height: 1rem; }
+
+/* The tinted box around an input, with room for icons, text and buttons at both ends. */
+.duo-control {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 3.5rem;
+    border: 1px solid transparent;
+    border-width: 1px 1px 0;
+    border-radius: var(--duo-shape-sm) var(--duo-shape-sm) 0 0;
+    background: var(--duo-field);
+    box-shadow: inset 0 -1px 0 var(--duo-text-muted);
+    color: var(--duo-text-muted);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    transition: background-color var(--duo-fast) var(--duo-ease), box-shadow var(--duo-fast) var(--duo-ease);
+}
+
+.duo-control:hover { background: var(--duo-field-hover); }
+.duo-control:focus-within { box-shadow: inset 0 -2px 0 var(--duo-primary); }
+.duo-control:has([aria-invalid='true']) { box-shadow: inset 0 -2px 0 var(--duo-error); }
+.duo-control:has(:disabled) { opacity: 0.5; }
+.duo-control > .duo-icon:first-child { margin-inline-start: 0.875rem; }
+.duo-control > .duo-affix { flex: none; white-space: nowrap; }
+.duo-control > .duo-affix:first-child { padding-inline-start: 1rem; }
+.duo-control > .duo-affix:last-child { padding-inline-end: 1rem; }
+.duo-control > .duo-icon-button { margin-inline-end: 0.25rem; }
+
+.duo-input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 3.375rem;
+    margin: 0;
+    padding: 0.875rem 1rem;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--duo-text);
+    font-size: 1rem;
+    line-height: 1.5rem;
+}
+
+.duo-input:focus-visible { outline: none; }
+.duo-input::placeholder { color: var(--duo-text-muted); opacity: 1; }
+.duo-input:autofill { box-shadow: inset 0 0 0 100vh var(--duo-field-hover), inset 0 -2px 0 var(--duo-primary); -webkit-text-fill-color: var(--duo-text); }
+.duo-control > :is(.duo-icon, .duo-affix) + .duo-input { padding-inline-start: 0.75rem; }
+textarea.duo-input { min-height: 6.5rem; resize: vertical; field-sizing: content; }
+.duo-control:has(textarea) { align-items: flex-start; }
+
+select.duo-input { appearance: none; padding-inline-end: 2.75rem; text-overflow: ellipsis; cursor: pointer; }
+select.duo-input option { background: var(--duo-sheet); color: var(--duo-text); }
+.duo-select-arrow { position: absolute; inset-inline-end: 0.75rem; pointer-events: none; }
+
+/* The browser's own calendar icon makes way for ours. */
+.duo-input::-webkit-calendar-picker-indicator { display: none; }
+.duo-input::-webkit-date-and-time-value { text-align: start; }
+.duo-input[type='number'] { appearance: textfield; }
+.duo-input[type='number']::-webkit-inner-spin-button { appearance: none; }
+.duo-input[type='search']::-webkit-search-cancel-button { appearance: none; }
+
+/* On light tinted surfaces a tinted field would vanish, so search is white there. */
+.duo-search {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    padding-inline: 1rem 0.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--duo-shape-full);
+    background: var(--duo-menu);
+    color: var(--duo-text-muted);
+}
+
+.duo-search:focus-within { background: var(--duo-sheet); border-color: var(--duo-hairline); outline: 2px solid var(--duo-primary); outline-offset: -1px; }
+.duo-search > .duo-input { min-height: 2.875rem; padding: 0.5rem 0.75rem; }
+
+.duo-choice { display: flex; align-items: flex-start; gap: 0.75rem; min-height: 2.5rem; padding-block: 0.625rem; cursor: pointer; }
+.duo-choice:has(:disabled) { opacity: 0.5; cursor: default; }
+.duo-choice-text { display: grid; gap: 0.125rem; min-width: 0; line-height: 1.25rem; }
+.duo-choice-text small { color: var(--duo-text-muted); font-size: 0.8125rem; line-height: 1.125rem; }
+.duo-choices { display: grid; }
+.duo-choices.is-inline { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+@media (max-width: 63.999rem), (pointer: coarse) { .duo-choice { min-height: 3rem; padding-block: 0.875rem; } }
+
+:is(.duo-checkbox, .duo-radio) {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border: 2px solid var(--duo-text-muted);
+    border-radius: var(--duo-shape-xs);
+    background: transparent;
+    cursor: inherit;
+    transition: background-color var(--duo-fast) var(--duo-ease), border-color var(--duo-fast) var(--duo-ease);
+}
+
+.duo-radio { border-radius: 50%; }
+:is(.duo-checkbox:is(:checked, :indeterminate), .duo-radio:checked) { border-color: var(--duo-primary); }
+.duo-checkbox:is(:checked, :indeterminate) { background: var(--duo-primary); }
+:is(.duo-checkbox, .duo-radio)[aria-invalid='true'] { border-color: var(--duo-error); }
+
+.duo-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0.0625rem;
+    left: 0.3125rem;
+    width: 0.375rem;
+    height: 0.6875rem;
+    border: solid var(--duo-on-primary);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+}
+
+.duo-checkbox:indeterminate::after { content: ''; position: absolute; inset: 0.4375rem 0.1875rem; background: var(--duo-on-primary); }
+.duo-radio:checked::after { content: ''; position: absolute; inset: 0.1875rem; border-radius: 50%; background: var(--duo-primary); }
+
+.duo-switch {
+    appearance: none;
+    flex: none;
+    position: relative;
+    width: 3.25rem;
+    height: 2rem;
+    margin: 0;
+    border: 2px solid var(--duo-outline);
+    border-radius: var(--duo-shape-full);
+    background: var(--duo-track);
+    cursor: inherit;
+    transition: background-color var(--duo-fast) var(--duo-ease);
+}
+
+.duo-switch::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0.375rem;
+    width: 1rem;
+    height: 1rem;
+    margin-block: auto;
+    border-radius: 50%;
+    background: var(--duo-outline);
+    transition: all var(--duo-fast) var(--duo-ease);
+}
+
+.duo-switch:checked { border-color: var(--duo-primary); background: var(--duo-primary); }
+.duo-switch:checked::after { inset-inline-start: 1.375rem; width: 1.5rem; height: 1.5rem; background: var(--duo-on-primary); }
+.duo-choice:has(.duo-switch) { align-items: center; }
+.duo-choice.is-end { justify-content: space-between; flex-direction: row-reverse; }
+
+.duo-segmented { display: inline-flex; max-width: 100%; overflow-x: auto; border: 1px solid var(--duo-outline); border-radius: var(--duo-shape-full); scrollbar-width: none; }
+
+.duo-segment {
+    position: relative;
+    display: inline-flex;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.375rem;
+    padding: 0 1rem;
+    border: 0;
+    border-inline-start: 1px solid var(--duo-outline);
+    background: none;
+    color: var(--duo-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.duo-segment:first-child { border-inline-start: 0; }
+.duo-segment:hover { background: var(--duo-hover-tint); }
+.duo-segment:is(:has(:checked), [aria-pressed='true'], [aria-current]) { background: var(--duo-active); color: var(--duo-on-active); }
+.duo-segment:is(:has(:focus-visible), :focus-visible) { outline: 2px solid var(--duo-primary); outline-offset: -2px; border-radius: var(--duo-shape-full); }
+.duo-segment .duo-icon { width: 1.125rem; height: 1.125rem; }
+.duo-segment input, .duo-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+@media (max-width: 63.999rem), (pointer: coarse) { .duo-segment { min-height: 2.875rem; } }
+
+.duo-slider { width: 100%; height: 2.5rem; margin: 0; accent-color: var(--duo-primary); cursor: pointer; }
+@media (max-width: 63.999rem), (pointer: coarse) { .duo-slider { height: 3rem; } }
+.duo-slider-ends { display: flex; justify-content: space-between; color: var(--duo-text-muted); font-size: 0.8125rem; }
+
+/* The select with search. Its list is filled by resources/ts/select.ts. */
+.duo-combo { position: relative; }
+.duo-combo > select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.duo-combo-button { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; padding-inline-end: 2.75rem; text-align: start; cursor: pointer; }
+.duo-combo-button.is-placeholder { color: var(--duo-text-muted); }
+
+.duo-options {
+    position: fixed;
+    inset: auto;
+    display: none;
+    flex-direction: column;
+    max-height: min(22rem, 60dvh);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: var(--duo-shape-md);
+    background: var(--duo-menu);
+    box-shadow: var(--duo-raised);
+    color: var(--duo-text);
+}
+
+.duo-options:popover-open { display: flex; }
+.duo-options > ul { flex: 1; margin: 0; padding: 0.375rem 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.duo-options > input { flex: none; min-height: 3rem; border-radius: 0; box-shadow: inset 0 -1px 0 var(--duo-hairline); }
+.duo-options > p { margin: 0; padding: 0.875rem 1rem; color: var(--duo-text-muted); }
+
+.duo-option { display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.375rem 1rem; font-size: 0.9375rem; cursor: pointer; }
+.duo-option::before { content: ''; flex: none; width: 0.375rem; height: 0.75rem; margin-inline: 0.25rem; border: solid transparent; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -0.125rem; }
+.duo-option[aria-selected='true'] { background: var(--duo-active); color: var(--duo-on-active); }
+.duo-option[aria-selected='true']::before { border-color: currentcolor; }
+.duo-option.is-current { box-shadow: inset 0 0 0 2px var(--duo-primary); }
+.duo-option:not([aria-selected='true']):hover { background: var(--duo-hover-tint); }
+.duo-option[aria-disabled='true'] { opacity: 0.38; }
+
+/* The calendar. Drawn by resources/ts/date.ts. */
+.duo-calendar { width: min(20.5rem, calc(100vw - 1rem)); max-height: none; padding: 0.75rem; border-radius: var(--duo-shape-lg); }
+.duo-calendar:popover-open { display: grid; gap: 0.5rem; }
+.duo-calendar-head { display: flex; align-items: center; justify-content: space-between; }
+.duo-calendar-head > strong { font-size: 1rem; font-weight: 500; }
+.duo-calendar table { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; }
+.duo-calendar :is(th, td) { padding: 0; }
+.duo-calendar th { height: 2rem; color: var(--duo-text-muted); font-size: 0.75rem; font-weight: 500; }
+
+.duo-day { width: 2.5rem; height: 2.5rem; padding: 0; border: 1px solid transparent; border-radius: 50%; background: none; color: var(--duo-text); font-size: 0.875rem; cursor: pointer; }
+.duo-day:hover { background: var(--duo-hover-tint); }
+.duo-day.is-outside { color: var(--duo-text-muted); }
+.duo-day[aria-current='date'] { border-color: var(--duo-primary); color: var(--duo-primary); }
+[aria-selected='true'] > .duo-day { background: var(--duo-primary); color: var(--duo-on-primary); }
+.duo-day:disabled { opacity: 0.38; cursor: default; }
+.duo-calendar-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); gap: 0.25rem; max-height: 11rem; margin: 0; padding: 0; overflow-y: auto; }
+.duo-calendar-times > .duo-chip { justify-content: center; padding-inline: 0.25rem; }
+.duo-calendar-foot { display: flex; justify-content: space-between; }
+
+@media (max-width: 39.999rem) {
+    .duo-calendar { inset: auto 0 0 !important; width: 100%; max-width: none; padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom)); border-radius: var(--duo-shape-xl) var(--duo-shape-xl) 0 0; }
+    .duo-calendar::backdrop { background: var(--duo-scrim); }
+    .duo-day { width: 2.75rem; height: 2.75rem; }
+}

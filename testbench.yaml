@@ -6,6 +6,8 @@ providers:
 env:
   # Only for the local demo. It protects nothing.
   - APP_KEY="DuoWorkbenchOnlyNotASecretKey123"
+  - CACHE_STORE=file
+  - SESSION_DRIVER=file
 
 workbench:
   start: /

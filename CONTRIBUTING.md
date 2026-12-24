@@ -13,7 +13,7 @@ npm run build
 composer serve
 ```
 
-The demo app is then at http://127.0.0.1:8000. `npm run dev` rebuilds the CSS and JavaScript when you save; run `composer build` to copy them into the demo app.
+The demo app is then at http://127.0.0.1:8000. It is a gallery of every component, plus four example screens. Add `?theme=dark`, `?dir=rtl` or `?color=%23146c2e` to any page. `npm run dev` rebuilds the CSS and JavaScript when you save; run `composer build` to copy them into the demo app.
 
 ## Checks
 
@@ -23,13 +23,15 @@ The demo app is then at http://127.0.0.1:8000. `npm run dev` rebuilds the CSS an
 | `composer format` | Fixes the code style |
 | `npm run types` | TypeScript |
 | `npm run test:browser` | Browser tests. First run `npx playwright install chromium`, `npm run build` and `composer build` |
+| `npm run test:screenshots` | Whether the gallery still looks the same. Add `-- --update-snapshots` before your change, and leave it out after |
 
-CI runs all of them, so you can leave the browser tests to it. It also runs the PHP tests on MySQL, MariaDB and PostgreSQL. To do that yourself, set `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD`. **The tests delete every table in that database**, so they refuse to run unless its name contains "test".
+CI runs all of them, so you can leave the browser tests to it. On a pull request it compares screenshots with those of `main`: if that check fails, the report shows the difference, which may be what you intended. It also runs the PHP tests on MySQL, MariaDB and PostgreSQL. To do that yourself, set `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD`. **The tests delete every table in that database**, so they refuse to run unless its name contains "test".
 
 ## Rules
 
 - **Modules depend one way only.** [tests/Architecture/modules.php](tests/Architecture/modules.php) lists what each may use, and a test enforces it. [Why](docs/decisions/0001-modules.md).
 - **A bug fix comes with a test** that fails without it.
+- **A new component or setting** needs an entry in the gallery and in [docs](docs/README.md). Tests check both, and run every example in the docs.
 - **New screens work with a keyboard and at phone width**, with no axe violations.
 - **Write your own code.** Filament is a reference for what Duo should do, not a source to copy from.
 - **Record decisions that are expensive to change** in [docs/decisions](docs/decisions/README.md).

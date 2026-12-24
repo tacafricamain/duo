@@ -1,0 +1,44 @@
+/* Colours are in palette.css. Override any of these in your own CSS. */
+:root {
+    --duo-font: 'Google Sans', 'Duo Fallback', system-ui, sans-serif;
+
+    --duo-shape-xs: 4px;
+    --duo-shape-sm: 8px;
+    --duo-shape-md: 12px;
+    --duo-shape-lg: 16px;
+    --duo-shape-xl: 28px;
+    --duo-shape-full: 9999px;
+
+    --duo-ease: cubic-bezier(0.2, 0, 0, 1);
+    --duo-fast: 150ms;
+    --duo-slow: 300ms;
+
+    /* Raised surfaces: a hairline by default, a soft shadow with 'shadows' => true. */
+    --duo-raised: 0 0 0 1px var(--duo-hairline);
+    --duo-scrim: rgb(0 0 0 / 0.32);
+
+    /* Laid over whatever is below when hovering. */
+    --duo-hover-tint: color-mix(in srgb, var(--duo-text) 8%, transparent);
+    --duo-primary-tint: color-mix(in srgb, var(--duo-primary) 10%, transparent);
+
+    --duo-topbar: 4rem;
+    --duo-drawer: 16rem;
+    --duo-rail: 4.5rem;
+    --duo-bottom-bar: 4.5rem;
+}
+
+[data-duo-shadows] {
+    --duo-raised: 0 1px 3px rgb(0 0 0 / 0.2), 0 8px 24px rgb(0 0 0 / 0.14);
+}
+
+/* Works on <html>, or on any part of a page. */
+[data-duo-theme='light'] { color-scheme: light; }
+[data-duo-theme='dark'] { color-scheme: dark; }
+[data-duo-theme='system'] { color-scheme: light dark; }
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --duo-fast: 0ms;
+        --duo-slow: 0ms;
+    }
+}

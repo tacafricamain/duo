@@ -1,0 +1,137 @@
+.duo-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    margin: 0;
+    padding: 0.375rem 1.5rem;
+    border: 1px solid transparent; /* shows up in forced-colours mode */
+    border-radius: var(--duo-shape-full);
+    background: transparent;
+    color: var(--duo-primary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duo-fast) var(--duo-ease);
+}
+
+.duo-button .duo-icon { width: 1.125rem; height: 1.125rem; }
+.duo-button > .duo-icon:first-child:not(:last-child) { margin-inline-start: -0.5rem; }
+.duo-button > .duo-icon:last-child:not(:first-child) { margin-inline-end: -0.5rem; }
+
+.duo-button.is-sm { min-height: 2rem; padding: 0.125rem 1rem; font-size: 0.8125rem; }
+.duo-button.is-lg { min-height: 3.5rem; padding: 0.5rem 2rem; font-size: 1rem; }
+
+.duo-button.is-filled { background: var(--duo-primary); color: var(--duo-on-primary); }
+.duo-button.is-tonal { background: var(--duo-active); color: var(--duo-on-active); }
+.duo-button.is-outlined { border-color: var(--duo-outline); }
+.duo-button.is-text { padding-inline: 0.75rem; }
+.duo-button.is-text > .duo-icon:first-child:not(:last-child) { margin-inline-start: 0; }
+.duo-button.is-danger { background: var(--duo-error); color: var(--duo-on-error); }
+
+.duo-button:hover { background-image: linear-gradient(var(--duo-primary-tint), var(--duo-primary-tint)); }
+.duo-button:is(.is-filled, .is-danger):hover { background-image: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.12)); }
+
+.duo-button:is(:disabled, [aria-disabled='true']),
+.duo-icon-button:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.38;
+    background-image: none;
+    cursor: default;
+}
+
+a:is(.duo-button, .duo-icon-button)[aria-disabled='true'] { pointer-events: none; }
+
+/* Livewire puts data-loading on whatever started a request (a button, or the form around it),
+   so buttons show progress by themselves. */
+.duo-button:is([data-loading], [aria-busy='true'], [data-loading] [type='submit']),
+.duo-icon-button:is([data-loading], [aria-busy='true']) { color: transparent; pointer-events: none; }
+
+.duo-button:is([data-loading], [aria-busy='true'], [data-loading] [type='submit'])::after,
+.duo-icon-button:is([data-loading], [aria-busy='true'])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: auto;
+    border: 2px solid var(--duo-primary);
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: duo-spin 800ms linear infinite;
+}
+
+.duo-button.is-filled:is([data-loading], [aria-busy='true'], [data-loading] [type='submit'])::after { border-color: var(--duo-on-primary); border-inline-end-color: transparent; }
+.duo-button.is-danger:is([data-loading], [aria-busy='true'], [data-loading] [type='submit'])::after { border-color: var(--duo-on-error); border-inline-end-color: transparent; }
+
+@keyframes duo-spin { to { rotate: 1turn; } }
+
+.duo-icon-button {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--duo-shape-full);
+    background: transparent;
+    color: var(--duo-text-muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duo-fast) var(--duo-ease);
+}
+
+.duo-icon-button.is-lg { width: 3rem; height: 3rem; }
+.duo-icon-button.is-sm { width: 2rem; height: 2rem; }
+.duo-icon-button.is-sm .duo-icon { width: 1.25rem; height: 1.25rem; }
+.duo-icon-button.is-tonal { background: var(--duo-active); color: var(--duo-on-active); }
+.duo-icon-button.is-danger { color: var(--duo-error); }
+.duo-icon-button:is(:hover, [aria-haspopup][aria-expanded='true']) { background-image: linear-gradient(var(--duo-hover-tint), var(--duo-hover-tint)); }
+
+.duo-fab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-width: 3.5rem;
+    height: 3.5rem;
+    padding: 0 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--duo-shape-lg);
+    background: var(--duo-active);
+    box-shadow: var(--duo-raised);
+    color: var(--duo-on-active);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.duo-fab:hover { background-image: linear-gradient(var(--duo-hover-tint), var(--duo-hover-tint)); }
+
+.duo-fab.is-fixed {
+    position: fixed;
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    inset-block-end: calc(1rem + env(safe-area-inset-bottom) + var(--duo-bottom-space, 0rem));
+    z-index: 25;
+}
+
+.duo-link { color: var(--duo-primary); font-weight: 500; text-decoration: none; border-radius: var(--duo-shape-xs); }
+.duo-link:hover { text-decoration: underline; }
+.duo-link .duo-icon { width: 1.125rem; height: 1.125rem; vertical-align: -0.2em; }
+
+.duo-button-group { display: inline-flex; max-width: 100%; }
+.duo-button-group > .duo-button { border-radius: 0; padding-inline: 1rem; }
+.duo-button-group > .duo-button + .duo-button { margin-inline-start: -1px; }
+.duo-button-group > .duo-button:first-child { border-start-start-radius: var(--duo-shape-full); border-end-start-radius: var(--duo-shape-full); }
+.duo-button-group > .duo-button:last-child { border-start-end-radius: var(--duo-shape-full); border-end-end-radius: var(--duo-shape-full); }
+.duo-button-group > .duo-button:focus-visible { z-index: 1; }
+
+[hidden]:is(.duo-button, .duo-icon-button) { display: none; }

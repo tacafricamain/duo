@@ -11,4 +11,5 @@
 # Built from resources/ for every release, and committed on the release tag only.
 /dist
 /playwright-report
+/screenshots
 /test-results

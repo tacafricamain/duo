@@ -193,10 +193,10 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | Button, icon button, link, badge, avatar | `<x-duo::...>` | 1.6, 1.7 | 1.0 |
-| [ ] | Callout, empty state, loading indicator, notifications | same | 1.8 | 1.0 |
+| [x] | Button, icon button, link, badge, avatar | `<x-duo::...>` | 1.6, 1.7 | 1.0 |
+| [x] | Callout, empty state, loading indicator, notifications | same | 1.8 | 1.0 |
 | [ ] | Input, input wrapper, select, checkbox, radio, toggle, one-time code input | same | 1.9, 1.10, 7.8 | 1.0 |
-| [ ] | Section, fieldset, tabs, pagination, breadcrumbs, dropdown, modal | same | 1.12, 1.13 | 1.0 |
+| [x] | Section, fieldset, tabs, pagination, breadcrumbs, dropdown, modal | same | 1.12, 1.13 | 1.0 |
 | [ ] | Action, form, infolist, schema, table and widget in your own Livewire components | same | 3.23, 4.8, 5.24 | 1.0 |
 
 ## Tooling and docs
@@ -211,7 +211,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | [ ] | File generation customisation, publishable stubs | same | 6.7 | 1.0 |
 | [ ] | Modular architecture (domain-driven apps) | Discovery paths per module | 2.2 | 1.0 |
 | [ ] | Enums with labels, colours, icons and descriptions | same contracts | 3.14, 5.8 | 1.0 |
-| [ ] | Database compatibility | Four databases in CI | 0.5 | 1.0 |
+| [x] | Database compatibility | Four databases in CI | 0.5 | 1.0 |
 | [ ] | Deployment guide | Also covers cPanel | 10.14 | 1.0 |
 | [ ] | Security guide | same | 12.4 | 1.0 |
 | [ ] | Testing helpers: resources, schemas, tables, actions, notifications, imports, exports | same, plus `assertTenantIsolation` | 6.10, 8.12, 8.13, 9.6 | 1.0 |

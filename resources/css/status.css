@@ -1,0 +1,184 @@
+/* A tone sets two colours that components below use. */
+.duo-tone-primary { --duo-tone: var(--duo-on-primary-soft); --duo-tone-soft: var(--duo-primary-soft); --duo-tone-strong: var(--duo-primary); }
+.duo-tone-success { --duo-tone: var(--duo-on-success-soft); --duo-tone-soft: var(--duo-success-soft); --duo-tone-strong: var(--duo-success); }
+.duo-tone-warning { --duo-tone: var(--duo-on-warning-soft); --duo-tone-soft: var(--duo-warning-soft); --duo-tone-strong: var(--duo-warning); }
+.duo-tone-error { --duo-tone: var(--duo-on-error-soft); --duo-tone-soft: var(--duo-error-soft); --duo-tone-strong: var(--duo-error); }
+
+.duo-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2rem;
+    max-width: 100%;
+    padding: 0 0.75rem;
+    border: 1px solid var(--duo-hairline);
+    border-radius: var(--duo-shape-sm);
+    background: transparent;
+    color: var(--duo-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.duo-chip[class*='duo-tone-'] { border-color: transparent; background: var(--duo-tone-soft); color: var(--duo-tone); }
+.duo-chip.is-sm { min-height: 1.5rem; padding-inline: 0.5rem; font-size: 0.75rem; }
+.duo-chip .duo-icon { width: 1.125rem; height: 1.125rem; }
+.duo-chip > .duo-icon:first-child { margin-inline-start: -0.25rem; }
+.duo-chip > button {
+    display: grid;
+    place-items: center;
+    margin: 0 -0.5rem 0 0;
+    margin-inline: 0 -0.5rem;
+    padding: 0.25rem;
+    border: 0;
+    border-radius: var(--duo-shape-full);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+/* A chip that can be turned on: a checkbox, radio button or link. */
+.duo-chip:is(label, a, button) { cursor: pointer; }
+.duo-chip:is(label, a, button):hover { background-image: linear-gradient(var(--duo-hover-tint), var(--duo-hover-tint)); }
+.duo-chip:is(:has(input:checked), [aria-pressed='true'], [aria-current]) { border-color: transparent; background: var(--duo-active); color: var(--duo-on-active); }
+.duo-chip:has(input:focus-visible) { outline: 2px solid var(--duo-primary); outline-offset: 2px; }
+.duo-chip .duo-chip-check { display: none; }
+.duo-chip:has(input:checked) .duo-chip-check { display: block; }
+
+.duo-badge {
+    display: inline-block;
+    min-width: 1.25rem;
+    padding: 0 0.375rem;
+    border-radius: var(--duo-shape-full);
+    background: var(--duo-tone-strong, var(--duo-error));
+    color: var(--duo-on-error);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    text-align: center;
+}
+
+.duo-badge.duo-tone-primary { color: var(--duo-on-primary); }
+.duo-badge:is(.duo-tone-success, .duo-tone-warning) { background: var(--duo-tone-soft); color: var(--duo-tone); }
+
+.duo-avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--duo-size, 2.5rem);
+    height: var(--duo-size, 2.5rem);
+    border-radius: var(--duo-shape-full);
+    background: var(--duo-primary-soft);
+    color: var(--duo-on-primary-soft);
+    font-size: calc(var(--duo-size, 2.5rem) * 0.38);
+    font-weight: 500;
+    line-height: 1;
+    object-fit: cover;
+    user-select: none;
+}
+
+.duo-avatar::before { content: attr(data-initials); }
+.duo-avatar.is-sm { --duo-size: 2rem; }
+.duo-avatar.is-lg { --duo-size: 5rem; }
+
+.duo-date-badge {
+    display: inline-grid;
+    place-items: center;
+    align-content: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--duo-shape-md);
+    background: var(--duo-primary-soft);
+    color: var(--duo-on-primary-soft);
+    line-height: 1;
+}
+
+.duo-date-badge > span { font-size: 0.6875rem; font-weight: 500; }
+.duo-date-badge > strong { font-size: 1.125rem; font-weight: 500; }
+
+.duo-meter { display: grid; gap: 0.375rem; }
+.duo-meter-text { display: flex; justify-content: space-between; gap: 1rem; }
+.duo-meter-text > :last-child { color: var(--duo-text-muted); font-variant-numeric: tabular-nums; }
+
+.duo-meter-track {
+    height: 0.5rem;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: var(--duo-shape-full);
+    background: var(--duo-track);
+}
+
+.duo-meter-track > div {
+    width: var(--duo-value);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--duo-tone-strong, var(--duo-primary));
+    transition: width var(--duo-slow) var(--duo-ease);
+}
+
+.duo-callout, .duo-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--duo-shape-md);
+    background: var(--duo-tone-soft, var(--duo-hover));
+    color: var(--duo-tone, var(--duo-text));
+}
+
+.duo-callout > .duo-icon, .duo-banner > .duo-icon { width: 1.25rem; height: 1.25rem; }
+.duo-callout-text { flex: 1; min-width: 0; display: grid; gap: 0.25rem; }
+.duo-callout-text > strong { font-weight: 500; }
+.duo-callout a:not([class]), .duo-banner a:not([class]) { color: inherit; }
+
+.duo-banner { align-items: center; padding-block: 0.5rem; border-radius: 0; min-height: 3rem; }
+.duo-banner .duo-button { color: inherit; }
+
+.duo-skeleton {
+    display: block;
+    width: 100%;
+    height: 1rem;
+    border-radius: var(--duo-shape-xs);
+    background: var(--duo-track);
+    animation: duo-pulse 1.5s ease-in-out infinite;
+}
+
+.duo-skeleton.is-circle { width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+.duo-skeleton + .duo-skeleton { margin-top: 0.5rem; }
+
+@keyframes duo-pulse { 50% { opacity: 0.45; } }
+
+.duo-spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid var(--duo-track);
+    border-block-start-color: var(--duo-primary);
+    border-radius: 50%;
+    animation: duo-spin 900ms linear infinite;
+}
+
+.duo-spinner.is-sm { width: 1.125rem; height: 1.125rem; border-width: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .duo-skeleton { animation: none; }
+    .duo-spinner, .duo-button::after, .duo-icon-button::after { animation-duration: 3s; }
+}
+
+.duo-empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 2.5rem 1rem;
+    color: var(--duo-text-muted);
+    text-align: center;
+}
+
+.duo-empty > svg { width: 11rem; max-width: 100%; height: auto; margin-bottom: 0.5rem; }
+.duo-empty-title { color: var(--duo-text); font-size: 1.125rem; line-height: 1.5rem; }
+.duo-empty-actions { margin-top: 0.75rem; }

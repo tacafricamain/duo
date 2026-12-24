@@ -1,12 +1,11 @@
 * text=auto eol=lf
+*.woff2 binary
 
 # Not part of what Composer installs.
 /.editorconfig export-ignore
 /.gitattributes export-ignore
 /.github export-ignore
 /.gitignore export-ignore
-/build.mjs export-ignore
-/check-release.mjs export-ignore
 /docs export-ignore
 /package-lock.json export-ignore
 /package.json export-ignore
@@ -16,7 +15,9 @@
 /playwright.config.ts export-ignore
 /prototypes export-ignore
 /resources/css export-ignore
+/resources/fonts export-ignore
 /resources/ts export-ignore
+/scripts export-ignore
 /testbench.yaml export-ignore
 /tests export-ignore
 /tsconfig.json export-ignore

@@ -108,3 +108,36 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  # Takes pictures of the gallery before and after the change. If it fails, look at them in the report:
+  # the change may be exactly what was intended.
+  screenshots:
+    name: Looks the same as before
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, ref: '${{ github.event.pull_request.base.sha }}' }
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with: { php-version: '8.3', extensions: 'intl, pdo_sqlite', coverage: none }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '24', cache: npm }
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      - run: npm ci && npm run build && composer build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:screenshots -- --update-snapshots
+
+      # Keeps the pictures, which git ignores.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, clean: false }
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
+      - run: npm ci && npm run build && composer build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:screenshots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: screenshots
+          path: playwright-report
+          retention-days: 7

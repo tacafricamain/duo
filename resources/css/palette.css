@@ -1,0 +1,30 @@
+/* The default blue, written by Palette::from(Palette::DEFAULT)->css(). A test keeps them the same. */
+:root {
+    --duo-surface: light-dark(#f8fafd, #1b1b1b);
+    --duo-sheet: light-dark(#ffffff, #131314);
+    --duo-hover: light-dark(#f0f4f9, #1e1f20);
+    --duo-menu: light-dark(#e9eef6, #282a2c);
+    --duo-track: light-dark(#dde3ea, #333537);
+    --duo-field: light-dark(#f0f4f9, #262c37);
+    --duo-field-hover: light-dark(#e3eaf3, #2f3645);
+    --duo-text: light-dark(#1f1f1f, #e3e3e3);
+    --duo-text-muted: light-dark(#444746, #c4c7c5);
+    --duo-outline: light-dark(#747775, #8e918f);
+    --duo-hairline: light-dark(#c4c7c5, #444746);
+    --duo-primary: light-dark(#0b57d0, #a8c7fa);
+    --duo-on-primary: light-dark(#ffffff, #062e6f);
+    --duo-primary-soft: light-dark(#d3e3fd, #0842a0);
+    --duo-on-primary-soft: light-dark(#041e49, #d3e3fd);
+    --duo-active: light-dark(#c2e7ff, #004a77);
+    --duo-on-active: light-dark(#001d35, #c2e7ff);
+    --duo-error: light-dark(#b3261e, #f2b8b5);
+    --duo-on-error: light-dark(#ffffff, #601410);
+    --duo-error-soft: light-dark(#f9dedc, #8c1d18);
+    --duo-on-error-soft: light-dark(#8c1d18, #f9dedc);
+    --duo-success: light-dark(#146c2e, #6dd58c);
+    --duo-success-soft: light-dark(#c4eed0, #0f5223);
+    --duo-on-success-soft: light-dark(#0f5223, #c4eed0);
+    --duo-warning: light-dark(#7a5900, #ffdf99);
+    --duo-warning-soft: light-dark(#ffdf99, #5c4300);
+    --duo-on-warning-soft: light-dark(#5c4300, #ffdf99);
+}

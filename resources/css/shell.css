@@ -1,0 +1,122 @@
+.duo-skip { position: fixed; inset-block-start: 0.5rem; inset-inline-start: 0.5rem; z-index: 100; padding: 0.75rem 1rem; border-radius: var(--duo-shape-full); background: var(--duo-primary); color: var(--duo-on-primary); font-weight: 500; }
+.duo-skip:not(:focus) { transform: translateY(-200%); }
+
+.duo-topbar { position: sticky; inset-block-start: 0; z-index: 30; display: flex; align-items: center; gap: 0.25rem; height: var(--duo-topbar); padding-inline: 0.25rem 0.5rem; background: var(--duo-surface); }
+.duo-brand { display: flex; align-items: center; gap: 0.75rem; min-width: 0; height: 3rem; padding: 0 0.5rem; border-radius: var(--duo-shape-sm); color: var(--duo-text-muted); font-size: 1.375rem; line-height: 1.75rem; text-decoration: none; }
+.duo-brand > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duo-brand > img { height: 2rem; width: auto; }
+.duo-topbar-middle { flex: 1; min-width: 0; padding-inline: 0.5rem; }
+.duo-topbar-middle > * { max-width: 45rem; margin-inline: auto; }
+@media (max-width: 39.999rem) {
+    /* Search is an icon here. It covers the bar while you use it. */
+    .duo-topbar-middle { display: flex; justify-content: flex-end; padding: 0; }
+    .duo-topbar .duo-search:not(:focus-within) { position: relative; width: 3rem; margin: 0; padding: 0; justify-content: center; background: none; }
+    .duo-topbar .duo-search:not(:focus-within) > .duo-input { position: absolute; inset: 0; opacity: 0; }
+    .duo-topbar .duo-search:not(:focus-within) > .duo-icon-button { display: none; }
+    .duo-topbar .duo-search:focus-within { position: absolute; inset: 0.5rem; z-index: 1; max-width: none; }
+}
+.duo-topbar-end { display: flex; align-items: center; gap: 0.125rem; }
+
+.duo-nav { scrollbar-width: none; background: var(--duo-surface); }
+.duo-nav-list { margin: 0; padding: 0; list-style: none; }
+.duo-nav-label { padding: 1.125rem 1rem 0.5rem; color: var(--duo-text-muted); font-size: 0.875rem; font-weight: 500; }
+
+.duo-nav-item { display: flex; align-items: center; gap: 0.875rem; height: 3rem; padding: 0 1rem; border-radius: var(--duo-shape-full); color: var(--duo-text-muted); font-size: 0.875rem; font-weight: 500; text-decoration: none; transition: background-color var(--duo-fast) var(--duo-ease); }
+.duo-nav-item > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duo-nav-item > .duo-badge { flex: none; }
+.duo-nav-item:hover { background: var(--duo-hover-tint); }
+.duo-nav-item[aria-current] { background: var(--duo-active); color: var(--duo-on-active); }
+
+.duo-main { display: block; min-width: 0; min-height: calc(100dvh - var(--duo-topbar)); background: var(--duo-sheet); border-radius: var(--duo-shape-lg) var(--duo-shape-lg) 0 0; }
+.duo-main:focus { outline: none; }
+.duo-page { display: grid; align-content: start; gap: 1rem; max-width: 100rem; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+.duo-page > * { min-width: 0; }
+.duo-page.is-narrow { max-width: 62rem; }
+.duo-page .duo-heading-text > h1 { font-size: 1.75rem; line-height: 2.25rem; }
+@media (min-width: 40rem) {
+    .duo-page { gap: 1.25rem; padding: 1.75rem 1.5rem 2.5rem; }
+    .duo-page .duo-heading-text > h1 { font-size: 2.25rem; line-height: 2.75rem; }
+}
+
+.duo-nav-scrim { display: none; }
+
+/* Narrow: the navigation slides over the page. */
+@media (max-width: 63.999rem) {
+    .duo-nav { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 50; width: min(20rem, 85vw); padding: 0.75rem 0.75rem 1.5rem; overflow-y: auto; overscroll-behavior: contain; border-start-end-radius: var(--duo-shape-lg); border-end-end-radius: var(--duo-shape-lg); visibility: hidden; transform: translateX(-105%); transition: transform var(--duo-slow) var(--duo-ease), visibility 0s linear var(--duo-slow); }
+    [dir='rtl'] .duo-nav { transform: translateX(105%); }
+    [data-duo-drawer] .duo-nav, [dir='rtl'][data-duo-drawer] .duo-nav { visibility: visible; transform: none; transition: transform var(--duo-slow) var(--duo-ease); }
+    [data-duo-drawer] .duo-nav-scrim { display: block; position: fixed; inset: 0; z-index: 45; background: var(--duo-scrim); }
+    [data-duo-drawer] { overflow: hidden; }
+}
+
+/* Wide: it stays beside the page, and can shrink to icons. */
+@media (min-width: 64rem) {
+    .duo-frame { display: grid; grid-template-columns: var(--duo-drawer) minmax(0, 1fr); transition: grid-template-columns 200ms var(--duo-ease); }
+    .duo-nav { position: sticky; inset-block-start: var(--duo-topbar); height: calc(100dvh - var(--duo-topbar)); padding: 0 0.75rem 1.5rem; overflow: hidden auto; }
+    .duo-nav-close { display: none; }
+    .duo-main { border-radius: 0; border-start-start-radius: var(--duo-shape-xl); }
+    [data-duo-nav='rail'] .duo-frame { grid-template-columns: var(--duo-rail) minmax(0, 1fr); }
+    [data-duo-nav='rail'] .duo-nav-item { width: 3rem; padding: 0; justify-content: center; }
+    [data-duo-nav='rail'] .duo-nav-item > :is(span, .duo-badge) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    [data-duo-nav='rail'] .duo-nav-label { height: 1px; margin: 0.75rem 0.25rem; padding: 0; overflow: hidden; background: var(--duo-hairline); color: transparent; }
+}
+
+.duo-bottom-bar { display: none; }
+@media (max-width: 39.999rem) {
+    .duo-has-bottom-bar { --duo-bottom-space: var(--duo-bottom-bar); }
+    .duo-has-bottom-bar .duo-main { padding-bottom: calc(var(--duo-bottom-bar) + env(safe-area-inset-bottom)); }
+    .duo-bottom-bar { position: fixed; inset: auto 0 0; z-index: 25; display: flex; justify-content: space-around; min-height: calc(var(--duo-bottom-bar) + env(safe-area-inset-bottom)); padding: 0.375rem 0.25rem env(safe-area-inset-bottom); background: var(--duo-surface); border-top: 1px solid var(--duo-hairline); }
+    .duo-bottom-item { display: grid; justify-items: center; align-content: start; flex: 1; gap: 0.125rem; min-width: 3rem; min-height: 3.5rem; border-radius: var(--duo-shape-sm); color: var(--duo-text-muted); font-size: 0.75rem; font-weight: 500; line-height: 1rem; text-decoration: none; }
+    .duo-bottom-item > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .duo-bottom-item > .duo-icon { box-sizing: content-box; padding: 0.25rem 1rem; border-radius: var(--duo-shape-full); }
+    .duo-bottom-item[aria-current] { color: var(--duo-text); }
+    .duo-bottom-item[aria-current] > .duo-icon { background: var(--duo-active); color: var(--duo-on-active); }
+}
+
+.duo-account { width: min(22rem, calc(100vw - 1rem)); max-width: none; padding: 1rem; border-radius: var(--duo-shape-xl); text-align: center; }
+.duo-account-name { margin: 0.5rem 0 0; font-size: 1.375rem; line-height: 1.75rem; overflow-wrap: anywhere; }
+.duo-account-email { margin: 0 0 0.75rem; color: var(--duo-text-muted); overflow-wrap: anywhere; }
+.duo-account-items { display: grid; gap: 2px; margin-top: 1rem; overflow: hidden; border-radius: var(--duo-shape-lg); }
+.duo-account-items .duo-menu-item { min-height: 3.25rem; background: var(--duo-sheet); }
+.duo-account-items .duo-menu-item:is(:hover, :focus-visible) { background: var(--duo-hover); }
+.duo-account-items form { display: contents; }
+.duo-account-button { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.duo-account-button:hover { background: var(--duo-hover-tint); }
+
+.duo-apps { width: min(21rem, calc(100vw - 1rem)); max-width: none; padding: 0.75rem; border-radius: var(--duo-shape-xl); }
+.duo-apps > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; padding: 0.5rem; border-radius: var(--duo-shape-lg); background: var(--duo-sheet); }
+.duo-app-tile { display: grid; justify-items: center; align-content: center; gap: 0.375rem; min-height: 5.75rem; padding: 0.5rem 0.25rem; border-radius: var(--duo-shape-md); color: var(--duo-text); font-size: 0.8125rem; line-height: 1.125rem; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
+.duo-app-tile > .duo-icon { width: 2rem; height: 2rem; color: var(--duo-primary); }
+.duo-app-tile:is(:hover, :focus-visible) { background: var(--duo-hover); }
+
+/* Long editing screens: Close, the title and Save stay in view. */
+.duo-focus { background: var(--duo-sheet); }
+.duo-focus-bar { position: sticky; inset-block-start: 0; z-index: 30; display: flex; align-items: center; gap: 0.5rem; min-height: 4rem; padding-block: 0.5rem; padding-inline: 0.5rem 1rem; background: var(--duo-sheet); border-bottom: 1px solid var(--duo-hairline); }
+.duo-focus-bar > h1 { flex: 1; min-width: 0; overflow: hidden; font-size: 1.375rem; line-height: 1.75rem; text-overflow: ellipsis; white-space: nowrap; }
+
+.duo-sign-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; min-height: 100dvh; padding: 1.5rem 1rem; }
+.duo-sign-in-card { display: grid; gap: 1.5rem 3rem; width: min(100%, 64rem); padding: 2.25rem 2.5rem; border-radius: var(--duo-shape-xl); background: var(--duo-sheet); }
+.duo-sign-in-card > * { min-width: 0; }
+.duo-sign-in-intro { display: grid; align-content: start; justify-items: start; gap: 1rem; }
+.duo-sign-in-intro > h1 { font-size: 2.25rem; line-height: 2.75rem; }
+.duo-sign-in-form { display: grid; align-content: start; gap: 1.25rem; }
+.duo-sign-in-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+@media (min-width: 52rem) {
+    .duo-sign-in-card { grid-template-columns: 1fr 1fr; min-height: 24rem; }
+    .duo-sign-in-form { padding-top: 3.25rem; }
+}
+@media (max-width: 39.999rem) {
+    .duo-body:has(.duo-sign-in) { background: var(--duo-sheet); }
+    .duo-sign-in { justify-content: flex-start; padding: 0; }
+    .duo-sign-in-card { padding: 1.5rem 1.5rem 2rem; border-radius: 0; }
+    .duo-sign-in-intro > h1 { font-size: 1.75rem; line-height: 2.25rem; }
+}
+
+@media (max-width: 39.999rem) {
+    .duo-focus-bar > h1 { font-size: 1.125rem; line-height: 1.375rem; white-space: normal; }
+}
+
+@media print {
+    .duo-topbar, .duo-nav, .duo-bottom-bar, .duo-fab, .duo-snackbars { display: none; }
+    .duo-frame { display: block; }
+}

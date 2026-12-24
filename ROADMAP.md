@@ -330,6 +330,7 @@ After `php artisan duo:eject ClientResource table`:
                 <x-duo::list-row :href="$row->url" :avatar="$row->avatar">
                     {{ $row->cell('name') }}
                     <x-slot:secondary>{{ $row->cell('phone') }}</x-slot:secondary>
+                    <x-slot:status>{{ $row->status }}</x-slot:status>
                     <x-slot:end><x-duo::actions :actions="$row->actions" /></x-slot:end>
                 </x-duo::list-row>
             @endforeach
@@ -371,7 +372,7 @@ Task numbers are stable, so issues and pull requests can refer to them.
 
 **Set up**
 - [x] 0.4 Create the repository with the module layout from section 4 and a Testbench workbench app.
-- [ ] 0.5 CI: Pint, Larastan and tests on PHP 8.3, 8.4 and 8.5 with Laravel 13, against MySQL, MariaDB, PostgreSQL and SQLite. Browser tests run in CI so contributors don't need a powerful machine. *Written, and every command works locally. It counts as done once it has passed on GitHub.*
+- [x] 0.5 CI: Pint, Larastan and tests on PHP 8.3, 8.4 and 8.5 with Laravel 13, against MySQL, MariaDB, PostgreSQL and SQLite. Browser tests run in CI so contributors don't need a powerful machine.
 - [x] 0.6 Architecture tests that enforce module direction.
 - [x] 0.7 Asset build: TypeScript and CSS to `dist/`, and a CI check that `dist/` matches the source on release tags.
 - [x] 0.8 `README`, `CONTRIBUTING`, `CODE_OF_CONDUCT`, `SECURITY`, issue templates that require a reproduction, and a short decision-record folder.
@@ -391,34 +392,34 @@ All four worked. Results, measurements and what changed: [docs/PROTOTYPE-FINDING
 **Goal:** the whole look as Blade components that work in any Laravel app, even without the rest of Duo.
 
 **Foundations**
-- [ ] 1.1 Token file: colour, shape, type, spacing, elevation, motion and layering. Light, dark and forced-colours modes.
-- [ ] 1.2 Seed-colour generation in PHP (OKLCH). Darkens a seed that can't reach WCAG AA and says so.
-- [ ] 1.3 Self-hosted Google Sans subsets with a metric-matched fallback. Check that `₦`, `€` and the dotted letters `ẹ ọ ṣ` render correctly.
-- [ ] 1.4 Icon system: a bundled core set, a `Symbol` enum for autocompletion, a command to add more, and support for Blade Icons sets.
-- [ ] 1.5 Tailwind 4 bridge file.
+- [x] 1.1 Token file: colour, shape, type, spacing, elevation, motion and layering. Light, dark and forced-colours modes.
+- [x] 1.2 Seed-colour generation in PHP (OKLCH). Darkens a seed that can't reach WCAG AA and says so.
+- [x] 1.3 Self-hosted Google Sans subsets with a metric-matched fallback. Check that `₦`, `€` and the dotted letters `ẹ ọ ṣ` render correctly.
+- [x] 1.4 Icon system: a bundled core set, a `Symbol` enum for autocompletion, a command to add more, and support for Blade Icons sets.
+- [x] 1.5 Tailwind 4 bridge file.
 
 **Actions and status**
-- [ ] 1.6 Button (filled, tonal, outlined, text, danger; sizes; loading state), icon button, floating button, link, button group.
-- [ ] 1.7 Chip (filter, input, status tones), badge, avatar (image or initials), date badge, meter.
-- [ ] 1.8 Callout, page banner, snackbar, skeleton, loading indicator, empty state with our own illustrations.
+- [x] 1.6 Button (filled, tonal, outlined, text, danger; sizes; loading state), icon button, floating button, link, button group.
+- [x] 1.7 Chip (filter, input, status tones), badge, avatar (image or initials), date badge, meter.
+- [x] 1.8 Callout, page banner, snackbar, skeleton, loading indicator, empty state with our own illustrations.
 
 **Form controls**
-- [ ] 1.9 Field wrapper, text input with prefix, suffix and inline actions, textarea, native select, checkbox, radio, switch, segmented buttons, slider, pill search.
-- [ ] 1.10 Custom select: search, multiple, keyboard support, large lists.
-- [ ] 1.11 Date and time picker of our own: calendar on wide screens, bottom sheet on phones.
+- [x] 1.9 Field wrapper, text input with prefix, suffix and inline actions, textarea, native select, checkbox, radio, switch, segmented buttons, slider, pill search.
+- [x] 1.10 Custom select: search, multiple, keyboard support, large lists.
+- [x] 1.11 Date and time picker of our own: calendar on wide screens, bottom sheet on phones.
 
 **Containers**
-- [ ] 1.12 Card, section, fieldset, list and list row, table, detail list, tabs, stepper, accordion, pagination, breadcrumbs.
-- [ ] 1.13 Dialog on native `<dialog>`, full-screen dialog, side sheet, bottom sheet, dropdown menu, tooltip. Focus is trapped and returned.
+- [x] 1.12 Card, section, fieldset, list and list row, table, detail list, tabs, stepper, accordion, pagination, breadcrumbs.
+- [x] 1.13 Dialog on native `<dialog>`, full-screen dialog, side sheet, bottom sheet, dropdown menu, tooltip. Focus is trapped and returned.
 
 **App shell**
-- [ ] 1.14 Top bar, navigation drawer, collapsed rail, bottom bar, apps launcher, account menu, content sheet, focus layout, sign-in layout, skip link.
+- [x] 1.14 Top bar, navigation drawer, collapsed rail, bottom bar, apps launcher, account menu, content sheet, focus layout, sign-in layout, skip link.
 
 **Proof**
-- [ ] 1.15 Gallery in the workbench: every component, state, size and theme on one site. It becomes the docs' component pages later.
-- [ ] 1.16 Screenshot tests at 320, 768 and 1440 px, light and dark, for every gallery page.
-- [ ] 1.17 Accessibility tests (axe and keyboard) for every component.
-- [ ] 1.18 Right-to-left layout through logical CSS properties.
+- [x] 1.15 Gallery in the workbench: every component, state, size and theme on one site. It becomes the docs' component pages later.
+- [x] 1.16 Screenshot tests at 320, 768 and 1440 px, light and dark, for every gallery page. Pull requests are compared with `main`, so no pictures are kept in the repository.
+- [x] 1.17 Accessibility tests (axe and keyboard) for every component.
+- [x] 1.18 Right-to-left layout through logical CSS properties.
 
 **Done when:** three existing production screens (a list, a profile and a dialog form) can be rebuilt from these components without extra CSS, and every visible design rule has a passing test.
 
