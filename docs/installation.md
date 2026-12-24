@@ -99,4 +99,6 @@ You can also just set `DUO_COLOR` and `DUO_THEME` in `.env`. More in [Theming](t
 composer update duo/duo
 ```
 
+Files of older versions stay in `public/vendor/duo/parts`. They do no harm. To clean up, delete `public/vendor/duo` and publish again.
+
 To remove it: `composer remove duo/duo`, then delete `public/vendor/duo`, and `config/duo.php` if you published it.

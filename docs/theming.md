@@ -37,6 +37,8 @@ In your own layout: `<x-duo::head color="#7c3aed" />`.
 <x-duo::theme-switch />
 ```
 
+In the account menu of the shell: `<x-duo::account-menu name="Ada Example" themes>`.
+
 `data-duo-theme` works on any element, so part of a page can be dark:
 
 ```blade

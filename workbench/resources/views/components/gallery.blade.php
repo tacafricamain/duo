@@ -10,7 +10,7 @@
             <x-duo::app-tile href="/examples/focus" icon="edit_note">Focus</x-duo::app-tile>
             <x-duo::app-tile href="/examples/sign-in" icon="login">Sign in</x-duo::app-tile>
         </x-duo::apps>
-        <x-duo::account-menu name="Ada Example" email="ada@example.com" role="Administrator">
+        <x-duo::account-menu name="Ada Example" email="ada@example.com" role="Administrator" themes>
             <x-duo::menu-item icon="person" href="/examples/client">Your profile</x-duo::menu-item>
             <x-duo::menu-item icon="logout">Sign out</x-duo::menu-item>
         </x-duo::account-menu>

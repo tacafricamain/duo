@@ -101,8 +101,8 @@ function pick(index: number): void {
 function show(button: HTMLElement): void {
     root = button.closest<HTMLElement>('[data-duo-select]')!;
     field = root.querySelector('select')!;
-    // A dialog makes everything outside it unusable, so the list has to be inside.
-    (root.closest('dialog') ?? document.body).append(box);
+    // A dialog makes everything outside it unusable, and screen readers skip what is outside the parts of the page.
+    (root.closest('dialog, main') ?? document.body).append(box);
 
     const searchable = 'duoSearchable' in root.dataset;
     const label = document.getElementById(`${field.id}-button-label`)?.textContent?.trim() ?? texts().search;

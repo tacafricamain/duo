@@ -62,3 +62,14 @@ test('a tap on the calendar or select counts, even if its script is still on its
     await page.locator('.duo-combo-button').first().click();
     await expect(page.getByRole('listbox')).toBeVisible();
 });
+
+for (const [path, opener] of [['examples/clients', /^Account/], ['examples/clients', 'Apps'], ['examples/clients', 'Actions for Ngozi Okafor'], ['gallery/pickers', /^Date of birth/], ['gallery/live', /^State/]] as const) {
+    test(`what "${String(opener).replace(/\W+/g, ' ').trim()}" opens has no accessibility violations`, async ({ page }) => {
+        await page.goto(path, { waitUntil: 'networkidle' });
+        await page.getByRole('button', { name: opener }).first().click();
+        await expect(page.locator('[popover]:popover-open:not([data-duo-snackbars], .duo-tooltip)')).toHaveCount(1);
+
+        const { violations } = await new AxeBuilder({ page }).analyze();
+        expect(violations.map((violation) => [violation.id, violation.nodes.map((node) => `${node.target} ${node.failureSummary}`)])).toEqual([]);
+    });
+}

@@ -85,6 +85,7 @@ The round button with the person's picture, and the menu behind it. Put [menu it
 | `name` | Required. Its first letters are shown if there is no photo |
 | `email`, `role` | Shown in the menu |
 | `photo` | Address of an image |
+| `themes` | Adds the [theme switch](#x-duotheme-switch) |
 
 ### `<x-duo::apps>` and `<x-duo::app-tile>`
 
@@ -99,7 +100,7 @@ A launcher for the parts of a large system.
 
 ### `<x-duo::theme-switch>`
 
-Lets people choose light, dark or the same as their device.
+Lets people choose light, dark or the same as their device. In the account menu, use its `themes` setting, because a menu may only have menu items inside.
 
 ## Inside a page
 
