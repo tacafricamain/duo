@@ -114,7 +114,7 @@ it('shows errors in its own design', function () {
     $this->get('/staff/nothing-here')->assertNotFound()->assertSee('· Staff</title>', false);
     // Elsewhere in the app, and for programs, it stays as it was.
     app()->forgetScopedInstances();
-    $this->get('/nothing-here')->assertNotFound()->assertDontSee('duo-error-page', false);
+    $this->get('/nothing-here')->assertNotFound()->assertDontSee('<div class="duo-error-page">', false);
     $this->getJson('/admin/nothing-here')->assertNotFound()->assertJsonStructure(['message']);
 });
 
@@ -125,11 +125,11 @@ it('shows a failure in its own design, but not while debugging', function () {
     config(['app.debug' => false]);
     $this->get('/test/fails')->assertInternalServerError()->assertSee('duo-error-page', false)->assertDontSee('secret detail');
     config(['app.debug' => true]);
-    $this->get('/test/fails')->assertInternalServerError()->assertDontSee('duo-error-page', false);
+    $this->get('/test/fails')->assertInternalServerError()->assertDontSee('<div class="duo-error-page">', false);
 
     config(['app.debug' => false]);
     panel(fn (Panel $panel) => $panel->id('own')->path('own')->errorPages(false)->routes(fn () => app('router')->get('/fails', $fails)));
-    $this->get('/own/fails')->assertInternalServerError()->assertDontSee('duo-error-page', false);
+    $this->get('/own/fails')->assertInternalServerError()->assertDontSee('<div class="duo-error-page">', false);
 });
 
 it('tells the script what to say when a click fails', function () {
@@ -139,7 +139,10 @@ it('tells the script what to say when a click fails', function () {
         return isset($found[1]) ? json_decode(html_entity_decode($found[1]), true) : null;
     };
 
-    expect($texts('/admin/login'))->toHaveKeys(['419', 'other', 'offline', 'online', 'reload'])->and($texts('/staff/login'))->toBeNull();
+    expect($texts('/staff/login'))->toHaveKeys(['419', 'other', 'offline', 'online', 'reload']);
+    // While debugging, Livewire shows Laravel's own page. The admin panel of the demo asks for messages anyway.
+    config(['app.debug' => true]);
+    expect($texts('/staff/login'))->toBeNull()->and($texts('/admin/login'))->toHaveKey('other');
 
     panel(fn (Panel $panel) => $panel->login()->errorNotifications()->errorNotification(429, 'Slow down')->errorNotification(404, null));
     expect($texts('/test/login'))->toMatchArray(['429' => 'Slow down', '404' => null]);

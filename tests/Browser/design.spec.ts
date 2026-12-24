@@ -94,6 +94,8 @@ test('6. dialogs are white with 28px corners, a large title and the actions at t
     await expect(dialog.locator('.duo-dialog-title')).toHaveCSS('font-weight', '400');
     await expect(dialog.locator('.duo-dialog-head')).toHaveCSS('border-bottom-width', '0px');
 
+    // It rises while it opens, so measure once it stands still.
+    await dialog.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
     const [box, save] = [await dialog.boundingBox(), await dialog.getByRole('button', { name: 'Save client' }).boundingBox()];
     expect(box!.x + box!.width - save!.x - save!.width).toBeLessThanOrEqual(26);
     expect(box!.y + box!.height - save!.y - save!.height).toBeLessThanOrEqual(26);

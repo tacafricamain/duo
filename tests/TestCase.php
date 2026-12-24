@@ -26,8 +26,10 @@ abstract class TestCase extends Testbench
         $database = (string) $config->get('database.connections.'.$config->get('database.default').'.database');
         $database === ':memory:' || str_contains($database, 'test') || throw new LogicException('Tests only run on a database with "test" in its name.');
 
-        // Everything stays in memory, and nothing is shared between tests.
+        // Everything stays in memory, and nothing is shared between tests. The demo app leaves an .env file behind
+        // with debugging on, so that is set here too. Otherwise tests could pass here and fail in a clean copy.
         $config->set([
+            'app.debug' => false,
             'cache.default' => 'array',
             'session.driver' => 'array',
             'mail.default' => 'array',
