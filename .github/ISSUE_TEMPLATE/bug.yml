@@ -1,0 +1,34 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Found a security problem? Please don't report it here. Use "Report a vulnerability" under the Security tab.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens, and what did you expect?
+    validations: { required: true }
+  - type: input
+    id: reproduction
+    attributes:
+      label: Link to a reproduction
+      description: A public repository with a new Laravel app and only the code needed to show the problem. Leave out real data and passwords.
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: From cloning that repository to seeing the problem.
+      placeholder: |
+        1. Run ...
+        2. Open ...
+        3. Click ...
+    validations: { required: true }
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Duo, Laravel, Livewire, PHP, database and browser.
+    validations: { required: true }

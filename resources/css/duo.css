@@ -1,0 +1,12 @@
+/* Everything Duo styles is in this layer, so an app's own CSS always wins. */
+@layer duo {
+    /* Hidden from sight, still read by screen readers. */
+    .duo-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

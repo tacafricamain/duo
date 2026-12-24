@@ -1,0 +1,101 @@
+/* Just enough of the signature look to judge the prototypes. Colours come from SeedPalette. */
+@layer duo {
+    *, *::before, *::after { box-sizing: border-box; }
+    [x-cloak] { display: none !important; }
+
+    :root {
+        --duo-ease: cubic-bezier(0.2, 0, 0, 1);
+        --duo-field: color-mix(in oklab, var(--duo-primary), var(--duo-sheet) 95%);
+        --duo-state: color-mix(in oklab, var(--duo-text), transparent 92%);
+        --duo-font: 'Google Sans', Roboto, 'Segoe UI', Arial, sans-serif;
+    }
+
+    body { margin: 0; min-height: 100dvh; padding: 0.75rem 0 0 0.75rem; background: var(--duo-surface); color: var(--duo-text); font: 400 0.875rem/1.25rem var(--duo-font); }
+    html:has(dialog[open]) { overflow: hidden; }
+    h1, h2, p { margin: 0; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--duo-primary); outline-offset: 2px; }
+    [data-duo-heading]:focus { outline: none; }
+
+    .duo-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .duo-muted { color: var(--duo-text-muted); }
+    .duo-sheet { min-height: calc(100dvh - 0.75rem); border-radius: 28px 0 0 0; background: var(--duo-sheet); }
+    .duo-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.5rem; }
+    .duo-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .duo-header h1 { font-size: 2rem; line-height: 2.5rem; font-weight: 400; }
+    .duo-toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+
+    .duo-btn { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 1.5rem; border: 0; border-radius: 999px; background: transparent; font-weight: 500; white-space: nowrap; transition: background-color 150ms var(--duo-ease); }
+    .duo-btn:disabled { opacity: 0.38; cursor: default; }
+    .duo-btn.is-filled { background: var(--duo-primary); color: var(--duo-on-primary); }
+    .duo-btn.is-tonal { background: var(--duo-active); color: var(--duo-on-active); }
+    .duo-btn.is-outlined { color: var(--duo-primary); box-shadow: inset 0 0 0 1px var(--duo-outline); }
+    .duo-btn.is-text { padding: 0 0.75rem; color: var(--duo-primary); }
+    .duo-btn:is(.is-text, .is-outlined):hover:not(:disabled) { background: var(--duo-state); }
+    .duo-btn.is-danger { background: var(--duo-error); color: var(--duo-sheet); }
+
+    .duo-search { flex: 1; min-width: 12rem; max-width: 32rem; min-height: 3rem; padding: 0 1.25rem; border: 0; border-radius: 999px; background: var(--duo-menu); color: inherit; font: inherit; font-size: 1rem; }
+    .duo-chip-select { min-height: 2rem; padding: 0 0.75rem; border: 1px solid var(--duo-hairline); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+    .duo-chip-select option { background: var(--duo-sheet); }
+    .duo-segments { display: flex; border: 1px solid var(--duo-outline); border-radius: 999px; overflow: hidden; }
+    .duo-segments input { position: absolute; opacity: 0; }
+    .duo-segments span { display: block; padding: 0.5rem 1rem; }
+    .duo-segments :checked + span { background: var(--duo-active); color: var(--duo-on-active); }
+    .duo-segments :focus-visible + span { outline: 2px solid var(--duo-primary); outline-offset: -2px; }
+
+    .duo-table-wrap { position: relative; overflow-x: auto; }
+    .duo-table { width: 100%; border-collapse: collapse; }
+    .duo-table th { padding: 0.5rem 0.75rem; text-align: start; font-weight: 500; color: var(--duo-text-muted); white-space: nowrap; }
+    .duo-table th button { padding: 0; border: 0; background: none; font-weight: 500; }
+    .duo-table [aria-sort='ascending'] button::after { content: ' ↑'; }
+    .duo-table [aria-sort='descending'] button::after { content: ' ↓'; }
+    .duo-table td { height: 3.25rem; padding: 0.25rem 0.75rem; border-top: 1px solid var(--duo-hairline); white-space: nowrap; }
+    .duo-table tbody tr:hover { background: var(--duo-hover); }
+    /* The row's buttons stay in reach however wide the table is. */
+    .duo-table .is-actions { position: sticky; right: 0; background: var(--duo-sheet); text-align: end; }
+    .duo-table tr:hover .is-actions { background: var(--duo-hover); }
+    .duo-chip { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 8px; background: var(--duo-menu); font-size: 0.75rem; font-weight: 500; }
+    .duo-chip.is-success { background: color-mix(in oklab, var(--duo-success), var(--duo-sheet) 82%); color: var(--duo-success); }
+    .duo-chip.is-warning { background: color-mix(in oklab, var(--duo-warning), var(--duo-sheet) 82%); color: var(--duo-warning); }
+    .duo-empty { padding: 3rem; text-align: center; color: var(--duo-text-muted); }
+    .duo-pager { display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem; color: var(--duo-text-muted); }
+
+    .duo-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+    .duo-cards li { display: grid; gap: 0.25rem; padding: 1rem; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--duo-hairline); }
+    .duo-cards h2 { font-size: 1.125rem; line-height: 1.5rem; font-weight: 400; }
+    .duo-cards footer { display: flex; align-items: center; margin-top: 0.5rem; }
+    .duo-cards footer .duo-chip { margin-inline-end: auto; }
+
+    .duo-dialog { width: min(32rem, calc(100vw - 2rem)); max-height: calc(100dvh - 3rem); padding: 1.5rem; border: 0; border-radius: 28px; background: var(--duo-sheet); color: inherit; box-shadow: 0 0 0 1px var(--duo-hairline); }
+    .duo-dialog::backdrop { background: rgb(0 0 0 / 0.32); }
+    .duo-dialog h2 { margin-bottom: 1rem; font-size: 1.5rem; line-height: 2rem; font-weight: 400; }
+    .duo-dialog footer { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.5rem; }
+    .duo-fields { display: grid; gap: 1.25rem; }
+    .duo-field { display: grid; gap: 0.375rem; justify-items: start; }
+    .duo-field label { font-weight: 500; }
+    .duo-input { width: 100%; min-height: 3.25rem; padding: 0 1rem; border: 0; border-radius: 8px 8px 0 0; background: var(--duo-field); box-shadow: inset 0 -1px 0 var(--duo-text-muted); color: inherit; font: inherit; font-size: 1rem; }
+    .duo-input option { background: var(--duo-sheet); }
+    .duo-input:focus-visible { outline: none; box-shadow: inset 0 -2px 0 var(--duo-primary); }
+    .duo-input[aria-invalid='true'] { box-shadow: inset 0 -2px 0 var(--duo-error); }
+    .duo-error { color: var(--duo-error); font-size: 0.8125rem; }
+    .duo-toast { position: fixed; bottom: 1.5rem; left: 50%; translate: -50% 0; padding: 0.875rem 1.25rem; border-radius: 8px; background: var(--duo-text); color: var(--duo-sheet); }
+
+    /* Phones: the same table markup, drawn as a list. */
+    @media (max-width: 39.999rem) {
+        body { padding: 0.5rem 0 0; }
+        .duo-sheet { border-radius: 28px 28px 0 0; }
+        .duo-page { padding: 1rem; }
+        .duo-table :is(thead, td:not(.is-primary, .is-secondary, .is-chip, .is-actions)) { display: none; }
+        .duo-table, .duo-table tbody { display: block; }
+        .duo-table tr { display: grid; grid-template-columns: 1fr auto; align-items: center; min-height: 4rem; padding: 0.5rem 0; border-top: 1px solid var(--duo-hairline); }
+        .duo-table td { height: auto; padding: 0; border: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .duo-table .is-primary { font-size: 1rem; line-height: 1.5rem; }
+        .duo-table .is-secondary { grid-column: 1; color: var(--duo-text-muted); }
+        .duo-table .is-chip { grid-area: 1 / 2; justify-self: end; }
+        .duo-table .is-actions { position: static; grid-area: 2 / 2; }
+        .duo-table .is-actions .duo-btn { min-height: 3rem; }
+        .duo-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; border-radius: 0; }
+        .duo-dialog form { display: flex; flex-direction: column; min-height: 100%; }
+        .duo-dialog footer { position: sticky; bottom: 0; margin-top: auto; padding-top: 1rem; background: var(--duo-sheet); }
+    }
+}

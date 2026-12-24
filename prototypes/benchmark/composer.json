@@ -1,0 +1,26 @@
+{
+    "name": "duo/benchmark",
+    "description": "Throwaway app that runs the same table in Duo and in Filament. Never published.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "duo/duo": "@dev",
+        "filament/tables": "^5.12",
+        "orchestra/testbench": "^11.5"
+    },
+    "replace": {
+        "openspout/openspout": "*"
+    },
+    "repositories": [
+        { "type": "path", "url": "../..", "options": { "symlink": true } }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Duo\\Benchmark\\": "src/",
+            "Duo\\Prototypes\\": "../src/"
+        }
+    },
+    "config": { "sort-packages": true },
+    "minimum-stability": "stable"
+}

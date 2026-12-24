@@ -1,0 +1,20 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+    paths:
+        - src
+        - prototypes/src
+    scanFiles:
+        - prototypes/src/Demo/models.php
+    tmpDir: .phpstan.cache
+    ignoreErrors:
+        # The analysed app is the workbench, which doesn't load the prototypes' views.
+        - identifier: argument.type
+          message: '#expects view-string#'
+          path: prototypes/src/Demo
+        # Column names come from the developer and are quoted by the grammar; the search term is bound.
+        - identifier: argument.type
+          message: '#whereRaw\(\) expects#'
+          path: prototypes/src/Tables/Table.php

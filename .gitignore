@@ -1,0 +1,14 @@
+/vendor
+/prototypes/benchmark/vendor
+/prototypes/benchmark/composer.lock
+/node_modules
+/composer.lock
+/.claude
+/prototypes/storage
+.phpunit.cache
+.phpstan.cache
+.phpunit.result.cache
+# Built from resources/ for every release, and committed on the release tag only.
+/dist
+/playwright-report
+/test-results

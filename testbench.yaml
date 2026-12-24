@@ -1,0 +1,17 @@
+# The demo app in workbench/, used for development and by the browser tests.
+providers:
+  - Livewire\LivewireServiceProvider
+  - Duo\DuoServiceProvider
+
+env:
+  # Only for the local demo. It protects nothing.
+  - APP_KEY="DuoWorkbenchOnlyNotASecretKey123"
+
+workbench:
+  start: /
+  install: false
+  discovers:
+    web: true
+    views: true
+  build:
+    - asset-publish
