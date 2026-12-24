@@ -120,6 +120,7 @@ The space around your content, with the page's title.
 | Setting | Default | |
 |---|---|---|
 | `title`, `description` | | Leave `title` out to write your own heading |
+| `breadcrumbs` | | Names with their address, shown above the title: `['Clients' => '/clients', 'Ngozi' => null]` |
 | `narrow` | `false` | For forms and text, which are hard to read when they are very wide |
 
 ### `<x-duo::card>`

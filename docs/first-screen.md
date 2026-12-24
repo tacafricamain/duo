@@ -81,7 +81,7 @@ Livewire puts its pages in `resources/views/layouts/app.blade.php`. This is the 
 </x-duo::shell>
 ```
 
-The item for the current page is marked by itself.
+The item for the current page is marked by itself. Pages without Livewire can use the same layout: put their content in `<x-layouts::app title="Settings">`.
 
 ## 3. The component
 

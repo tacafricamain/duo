@@ -4,6 +4,7 @@ import './menu';
 import './tabs';
 import './tooltip';
 import { openDialog, syncDialogs } from './dialog';
+import { near } from './dom';
 import { markPage, restore } from './page';
 import { openPanel } from './panel';
 import { raise, showFlashed, snackbar } from './snackbar';
@@ -34,13 +35,23 @@ const parts: [selector: string, load: () => Promise<unknown>][] = [
     ['[data-duo-date]', () => import('./date')],
 ];
 
+/** Someone on a slow connection may tap before the script is there. Then the tap is repeated once it is. */
+async function fetchPart([selector, load]: (typeof parts)[number]): Promise<void> {
+    let tapped: HTMLElement | null = null;
+    const remember = (event: Event): void => { tapped = near(event, `${selector} > button`); };
+
+    document.addEventListener('click', remember);
+    await load().finally(() => document.removeEventListener('click', remember));
+    (tapped as HTMLElement | null)?.click();
+}
+
 function look(): void {
     syncDialogs();
 
     for (const part of [...parts]) {
         if (document.querySelector(part[0])) {
             parts.splice(parts.indexOf(part), 1);
-            void part[1]();
+            void fetchPart(part);
         }
     }
 }

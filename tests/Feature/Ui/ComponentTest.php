@@ -54,6 +54,11 @@ it('uses the solid icon for the current page', function () {
         ->and(Blade::render('<x-duo::nav-item href="/x" icon="login" active>N</x-duo::nav-item>'))->toContain((string) Icon::svg('login'));
 });
 
+it('shows the breadcrumbs of a page above its title', function () {
+    expect(Blade::render('<x-duo::page title="Ngozi" :breadcrumbs="[\'Clients\' => \'/clients\', \'Ngozi\' => null]">x</x-duo::page>'))
+        ->toMatch('/<nav.*href="\/clients".*aria-current="page".*<h1>Ngozi<\/h1>/s');
+});
+
 it('counts pages with and without a total', function () {
     $render = fn (object $pages) => trim(preg_replace('/\s+/', ' ', strip_tags(Blade::render('<x-duo::pagination :$pages />', compact('pages')))));
 

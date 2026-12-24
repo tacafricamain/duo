@@ -48,3 +48,17 @@ test('only loads the calendar and the select where they are used', async ({ page
     await page.goto('gallery/pickers', { waitUntil: 'networkidle' });
     expect(scripts.filter((url) => /select|date/.test(url))).toHaveLength(2);
 });
+
+test('a tap on the calendar or select counts, even if its script is still on its way', async ({ page }) => {
+    await page.route('**/vendor/duo/parts/*', async (route) => { await new Promise((done) => setTimeout(done, 600)); await route.continue(); });
+
+    await page.goto('gallery/pickers', { waitUntil: 'commit' });
+    await page.waitForFunction(() => 'Duo' in window);
+    await page.getByRole('button', { name: /^Date of birth/ }).click();
+    await expect(page.locator('.duo-calendar')).toBeVisible();
+
+    await page.goto('gallery/pickers', { waitUntil: 'commit' });
+    await page.waitForFunction(() => 'Duo' in window);
+    await page.locator('.duo-combo-button').first().click();
+    await expect(page.getByRole('listbox')).toBeVisible();
+});

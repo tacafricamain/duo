@@ -147,3 +147,17 @@ test('the theme and the script keep working after moving to another page', async
     await page.evaluate(() => window.Duo.snackbar('Still here'));
     await expect(page.locator('.duo-snackbar')).toHaveText('Still here');
 });
+
+test('a dialog opened from an icon button closes and can be opened again', async ({ page }) => {
+    const dialog = page.getByRole('dialog', { name: 'Add row' });
+
+    // Focus goes back to the button, whose tooltip changes the page while the dialog is closing.
+    for (const close of [() => page.keyboard.press('Escape'), () => button(dialog, 'Cancel').click(), () => button(dialog, 'Close').click()]) {
+        await button(page, 'Edit row 2').click();
+        await expect(dialog).toBeVisible();
+        await close();
+        await page.waitForTimeout(300);
+        await expect(dialog).toBeHidden();
+        await expect(button(page, 'Edit row 2')).toBeFocused();
+    }
+});

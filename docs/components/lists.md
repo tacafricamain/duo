@@ -61,7 +61,7 @@ With Livewire, give each row a `wire:key`.
 </x-duo::card>
 ```
 
-`label` is required and read aloud. `is-number` lines numbers up at the end. If the table is too wide, it scrolls inside itself. Sorting, filters and bulk actions come with Phase 5.
+`label` is required and read aloud. A column with only buttons needs a heading too: hide it from view with `<th><span class="duo-sr">Actions</span></th>`. `is-number` lines numbers up at the end. If the table is too wide, it scrolls inside itself. Sorting, filters and bulk actions come with Phase 5.
 
 ### `<x-duo::pagination>`
 
@@ -137,7 +137,7 @@ Where someone is in a process. `current` counts from 1.
 
 ### `<x-duo::breadcrumbs>`
 
-`items` are names with their address. The last one is the current page.
+`items` are names with their address. The last one is the current page. To show them above a page's title, give them to [page](layout.md#x-duopage) as `breadcrumbs`.
 
 ```blade
 <x-duo::breadcrumbs :items="['Clients' => '/clients', 'Ngozi Okafor' => null]" />

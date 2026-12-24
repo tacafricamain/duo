@@ -100,7 +100,7 @@ An `on-` colour is the text for the background with the same name, and is always
 
 ### Small layout helpers
 
-For arranging things without writing CSS: `duo-stack` (below each other), `duo-row` (next to each other, wrapping), `duo-grid` (as many columns as fit) and `duo-muted` (grey text). Set the smallest column width of a grid with `--duo-min`.
+For arranging things without writing CSS: `duo-stack` (below each other), `duo-row` (next to each other, wrapping), `duo-grid` (as many columns as fit), `duo-muted` (grey text) and `duo-sr` (only for screen readers). Set the smallest column width of a grid with `--duo-min`.
 
 ```blade
 <div class="duo-grid" style="--duo-min: 14rem">

@@ -60,7 +60,8 @@ export function syncDialogs(): void {
         if (!dialog) continue;
 
         if (host.hasAttribute('data-duo-shown')) {
-            if (!dialog.open) {
+            // If it is in the list already, someone is just closing it: the browser reports that a moment later.
+            if (!dialog.open && !openedByServer.has(dialog)) {
                 openedByServer.add(dialog);
                 openDialog(dialog);
             }
@@ -90,6 +91,7 @@ document.addEventListener('close', (event) => {
     }
 
     returnFocus(dialog);
+    syncDialogs(); // in case the server opened it again in the meantime
 }, true);
 
 document.addEventListener('pointerdown', (event) => {

@@ -21,7 +21,7 @@
         <x-slot:actions><x-duo::button icon="add" wire:click="edit">Add row</x-duo::button></x-slot:actions>
         <x-duo::list>
             @foreach ($rows as $row)
-                <x-duo::list-row wire:key="row-{{ $row }}">Row {{ $row }}<x-slot:end><x-duo::menu label="Actions for row {{ $row }}"><x-duo::menu-item icon="edit" wire:click="edit">Edit</x-duo::menu-item><x-duo::menu-item icon="delete" danger wire:click="$set('deleting', {{ $row }})">Delete</x-duo::menu-item></x-duo::menu></x-slot:end></x-duo::list-row>
+                <x-duo::list-row wire:key="row-{{ $row }}">Row {{ $row }}<x-slot:end><x-duo::icon-button icon="edit" label="Edit row {{ $row }}" wire:click="edit" /><x-duo::menu label="Actions for row {{ $row }}"><x-duo::menu-item icon="edit" wire:click="edit">Edit</x-duo::menu-item><x-duo::menu-item icon="delete" danger wire:click="$set('deleting', {{ $row }})">Delete</x-duo::menu-item></x-duo::menu></x-slot:end></x-duo::list-row>
             @endforeach
         </x-duo::list>
     </x-duo::card>
