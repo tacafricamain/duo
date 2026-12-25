@@ -44,6 +44,9 @@
 .duo-chip:is(label, a, button) { cursor: pointer; }
 .duo-chip:is(label, a, button):hover { background-image: linear-gradient(var(--duo-hover-tint), var(--duo-hover-tint)); }
 .duo-chip:is(:has(input:checked), [aria-pressed='true'], [aria-current]) { border-color: transparent; background: var(--duo-active); color: var(--duo-on-active); }
+/* A choice with a colour of its own, which it only shows once it is chosen. */
+.duo-chip.has-tone:not(:has(input:checked)) { border-color: var(--duo-outline); background-color: transparent; color: var(--duo-text); }
+.duo-chip.has-tone:has(input:checked) { background-color: var(--duo-tone-soft); color: var(--duo-tone); }
 .duo-chip:has(input:focus-visible) { outline: 2px solid var(--duo-primary); outline-offset: 2px; }
 .duo-chip .duo-chip-check { display: none; }
 .duo-chip:has(input:checked) .duo-chip-check { display: block; }

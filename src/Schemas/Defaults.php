@@ -1,0 +1,14 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Duo\Schemas;
+
+/** What schemas do unless they say otherwise. A panel changes these for its own pages. */
+final class Defaults
+{
+    public bool $warnsAboutUnsavedChanges = false;
+
+    /** Whether a password field has a button to show what was typed. */
+    public bool $revealsPasswords = true;
+}

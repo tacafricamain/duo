@@ -10,6 +10,7 @@ use Duo\Panels\Panel\HasAddress;
 use Duo\Panels\Panel\HasContents;
 use Duo\Panels\Panel\HasLook;
 use Duo\Panels\Panel\HasNavigation;
+use Duo\Schemas\Defaults;
 use Duo\Support\Appearance;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Traits\Conditionable;
@@ -89,6 +90,11 @@ final class Panel
     {
         app(CurrentPanel::class)->panel = $this;
         Auth::shouldUse($this->guard);
+
+        $defaults = app(Defaults::class);
+        $defaults->warnsAboutUnsavedChanges = $this->unsavedChangesAlerts;
+        $defaults->revealsPasswords = $this->revealablePasswords;
+
         $this->dress(Appearance::current());
     }
 

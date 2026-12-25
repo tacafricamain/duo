@@ -37,6 +37,9 @@
 
 .duo-muted { color: var(--duo-text-muted); }
 
+/* Whatever else an element is, hidden is hidden. */
+:is([class^='duo-'], [class*=' duo-'])[hidden] { display: none !important; }
+
 /* Hidden from sight, still read by screen readers. */
 .duo-sr {
     position: absolute;

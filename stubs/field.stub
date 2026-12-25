@@ -1,0 +1,32 @@
+<?php
+
+namespace {{ namespace }};
+
+use Duo\Schemas\Components\Field;
+
+class {{ class }} extends Field
+{
+    protected string $view = '{{ view }}';
+
+    // A setting of your own: {{ class }}::make('name')->most(10).
+    private int $most = 5;
+
+    public function most(int $most): static
+    {
+        $this->most = $most;
+
+        return $this;
+    }
+
+    /** Checked before the rules of the form. Anyone can send anything, whatever the page looks like. */
+    protected function getTypeRules(): array
+    {
+        return ['integer', 'between:0,'.$this->most];
+    }
+
+    /** Variables for the view, beside $field. */
+    protected function props(): array
+    {
+        return ['most' => $this->most];
+    }
+}

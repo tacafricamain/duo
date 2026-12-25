@@ -5,6 +5,7 @@ parameters:
     level: 8
     paths:
         - src
+        - workbench/app
         - prototypes/src
     scanFiles:
         - prototypes/src/Demo/models.php
@@ -17,7 +18,16 @@ parameters:
         # Column names come from the developer and are quoted by the grammar; the search term is bound.
         - identifier: argument.type
           message: '#whereRaw\(\) expects#'
-          path: prototypes/src/Tables/Table.php
+          paths:
+            - prototypes/src/Tables/Table.php
+            - src/Support/Search.php
+        # The views of the demo app are added when it runs.
+        - identifier: argument.type
+          message: '#expects view-string#'
+          path: workbench/app
+        # What it calls is in a trait, and a trait can't be the type of a value.
+        - identifier: method.notFound
+          path: src/Schemas/LivewireHooks.php
         # Its users come from the workbench too, and the prototypes have their own.
         - identifiers: [instanceof.alwaysFalse, function.impossibleType]
           path: prototypes/src/Demo/ClientsTable.php

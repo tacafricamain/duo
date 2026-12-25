@@ -1,0 +1,4 @@
+{{-- $field->attributes has wire:model, the id and everything else that belongs on the control. --}}
+<x-duo::field :label="$field->label" :hint="$field->hint" :error="$field->error" :optional="$field->optional" :for="$field->attributes->get('id')">
+    <input type="range" min="0" max="{{ $most }}" {{ $field->attributes }}>
+</x-duo::field>

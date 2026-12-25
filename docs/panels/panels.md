@@ -171,6 +171,16 @@ $panel->renderHook(Hook::ContentStart, fn () => view('admin.notice'), only: Repo
 
 Text is escaped. Return a view, or an `HtmlString`, for HTML.
 
+## Forms
+
+These count for every [form](../forms/forms.md) in the panel. A form or field can still decide for itself.
+
+```php
+$panel
+    ->unsavedChangesAlerts() // asks before someone leaves a form with changes
+    ->revealablePasswords(false); // no button to show a password, also when signing in
+```
+
 ## When something goes wrong
 
 A page that doesn't exist, isn't allowed or fails looks like the rest of the panel. While `APP_DEBUG` is on, failures show Laravel's page instead, because it tells you more. `errorPages(false)` leaves all of them to Laravel.

@@ -1,0 +1,1 @@
+<span @class(['duo-text', "duo-tone-{$tone}" => $tone && $tone !== 'muted', 'duo-muted' => $tone === 'muted']) @if ($label) role="img" aria-label="{{ $label }}" @endif>{{ \Duo\Support\Icon::svg($icon) }}</span>

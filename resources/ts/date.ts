@@ -13,14 +13,14 @@ box.dataset.duoKeep = '';
 box.setAttribute('role', 'dialog');
 
 let field: HTMLInputElement;
-let texts: { previous: string; next: string; today: string; clear: string; locale: string };
+let texts: { previous: string; next: string; today: string; clear: string; locale: string; off?: string[] };
 let focused: Date;
 
 const two = (number: number): string => String(number).padStart(2, '0');
 const iso = (date: Date): string => `${String(date.getFullYear()).padStart(4, '0')}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 const day = (year: number, month: number, date: number): Date => { const made = new Date(2000, 0, 1); made.setFullYear(year, month, date); return made; };
 const parse = (value: string): Date | null => { const [, y, m, d] = value.match(/^(\d{4,})-(\d\d)-(\d\d)/) ?? []; return y ? day(+y, +m! - 1, +d!) : null; };
-const allowed = (value: string): boolean => (!field.min || value >= field.min.slice(0, value.length)) && (!field.max || value <= field.max.slice(0, value.length));
+const allowed = (value: string): boolean => !texts.off?.includes(value.slice(0, 10)) && (!field.min || value >= field.min.slice(0, value.length)) && (!field.max || value <= field.max.slice(0, value.length));
 const format = (date: Date, options: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat(texts.locale, options).format(date);
 
 /** 1 is Monday, 7 is Sunday. */
@@ -92,8 +92,9 @@ function month(): HTMLElement[] {
 
 function times(): HTMLElement {
     const list = element('div', 'duo-calendar-times');
-    const step = Math.max(300, Number(field.step) || 1800);
-    const now = field.value.slice(-5);
+    // A step of one second is for typing. A list of them would never end.
+    const step = Number(field.step) >= 60 ? Math.max(300, Number(field.step)) : 1800;
+    const now = field.value.split('T').at(-1)!.slice(0, 5);
 
     for (let seconds = 0; seconds < 86400; seconds += step) {
         const value = `${two(Math.floor(seconds / 3600))}:${two(Math.floor(seconds / 60) % 60)}`;

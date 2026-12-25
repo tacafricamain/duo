@@ -133,5 +133,3 @@ a:is(.duo-button, .duo-icon-button)[aria-disabled='true'] { pointer-events: none
 .duo-button-group > .duo-button:first-child { border-start-start-radius: var(--duo-shape-full); border-end-start-radius: var(--duo-shape-full); }
 .duo-button-group > .duo-button:last-child { border-start-end-radius: var(--duo-shape-full); border-end-end-radius: var(--duo-shape-full); }
 .duo-button-group > .duo-button:focus-visible { z-index: 1; }
-
-[hidden]:is(.duo-button, .duo-icon-button) { display: none; }

@@ -167,6 +167,13 @@ A part of a long form, with a title and its fields in columns. A line separates 
 
 Settings: `title` (required), `description`, `columns` and `level`. The `actions` slot is for buttons beside the title.
 
+| Setting | Default | |
+|---|---|---|
+| `icon` | | Before the title |
+| `collapsible` | `false` | People can close it. An update from Livewire leaves it as it is |
+| `collapsed` | `false` | Starts closed |
+| `errors` | 0 | How many mistakes there are inside. Shows a red dot beside the title, so that they are found when it is closed |
+
 ### `<x-duo::heading>`
 
 The title line that pages, cards and sections use: `title`, `description` and `level`. What you put inside goes at the end of the line.

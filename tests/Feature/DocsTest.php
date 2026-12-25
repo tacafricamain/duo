@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Duo\Forms\Components\TextInput;
+use Duo\Forms\Components\ViewField;
+use Duo\Forms\Form;
 use Duo\Panels\Density;
 use Duo\Panels\Hook;
 use Duo\Panels\Navigation\Builder;
@@ -11,23 +14,36 @@ use Duo\Panels\Navigation\Sidebar;
 use Duo\Panels\Pages\SubNavigationPosition;
 use Duo\Panels\Pages\Width;
 use Duo\Panels\Panel;
+use Duo\Schemas\Get;
+use Duo\Schemas\Set;
 use Duo\Support\Asset;
 use Duo\Support\Symbol;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
+use Illuminate\Validation\Rules\Unique;
 use Livewire\Livewire;
+use Workbench\App\ClientKind;
+use Workbench\App\Models\Client;
+use Workbench\App\Models\Doctor;
+
+require_once __DIR__.'/Forms/helpers.php';
+
+uses(RefreshDatabase::class);
 
 /** @return array<string, string> path => contents */
 function docs(): array
 {
     $root = dirname(__DIR__, 2);
 
-    return collect([...glob("{$root}/docs/*.md"), ...glob("{$root}/docs/components/*.md"), ...glob("{$root}/docs/panels/*.md"), "{$root}/README.md"])
+    return collect([...glob("{$root}/docs/*.md"), ...glob("{$root}/docs/components/*.md"), ...glob("{$root}/docs/panels/*.md"), ...glob("{$root}/docs/forms/*.md"), "{$root}/README.md"])
         ->mapWithKeys(fn (string $file) => [str_replace([$root.'/', $root.'\\'], '', $file) => (string) file_get_contents($file)])->all();
 }
 
@@ -73,12 +89,16 @@ it('shows Blade examples that work', function (string $blade) {
     ]);
 
     expect(ob_get_level())->toBe($level)->and($html)->not->toContain('<x-')->not->toContain('</x-');
-})->with(examples('blade'));
+    // Those about forms need a form, and have their own tests below.
+})->with(array_filter(examples('blade'), fn (string $name) => ! str_starts_with($name, 'docs/forms'), ARRAY_FILTER_USE_KEY));
 
 it('shows PHP examples without mistakes', function (string $php) {
     // Lines from the middle of a class or a method are fine inside one.
     $code = match (true) {
         str_contains($php, 'namespace ') => $php,
+        // Fields and layouts, and settings of a form.
+        preg_match('/^[A-Z]\w+::make\(.*,$/s', trim($php)) === 1 => "[{$php}];",
+        str_starts_with($php, '$form') => rtrim($php, "; \n").';',
         preg_match('/^(public|protected|private) /m', $php) === 1 => "class Example { {$php} }",
         preg_match('/^(return redirect|\$this->)/m', $php) === 1 => "function () { {$php} };",
         default => $php,
@@ -195,6 +215,115 @@ it('describes every setting of a panel, and none that doesn\'t exist', function 
     foreach (Hook::cases() as $hook) {
         expect($pages)->toContain("Hook::{$hook->name}");
     }
+});
+
+/** @return array<string, array{string}> Examples that are a list of fields and layouts */
+function schemaExamples(): array
+{
+    return array_filter(examples('php'), fn (array $example, string $name): bool => str_starts_with($name, 'docs/forms') && preg_match('/^(?!StarRating)[A-Z]\w+::make\(/', $example[0]) === 1, ARRAY_FILTER_USE_BOTH);
+}
+
+/** The file that starts with this path, in a comment. */
+function exampleFile(string $path): string
+{
+    foreach ([...array_values(examples('php')), ...array_values(examples('blade'))] as [$code]) {
+        if (preg_match('#^(?://|\{\{--) (\S+)#', $code, $match) && $match[1] === $path) {
+            return $code;
+        }
+    }
+
+    throw new OutOfBoundsException("No example of {$path}.");
+}
+
+it('shows fields and layouts that work', function (string $code) {
+    $components = array_merge(...array_map(fn (string $module): array => array_map(fn (string $file): string => "Duo\\{$module}\\Components\\".basename($file, '.php'), glob(dirname(__DIR__, 2)."/src/{$module}/Components/*.php")), ['Schemas', 'Forms']));
+    $uses = [...$components, Get::class, Set::class, Symbol::class, Client::class, ClientKind::class, Doctor::class, Unique::class, EloquentBuilder::class, Http::class, Str::class];
+    // Things that belong to the app in the example.
+    View::addNamespace('docs', dirname(__DIR__).'/Fixtures/views');
+    $code = str_replace(["'forms.stars'", "'partials.map'", "['zoom' => 12]", 'VisitList::class', "['limit' => 5]"], ["'docs::stars'", "'docs::card'", "['title' => 'Map']", '\Workbench\App\Livewire\EveryField::class', '[]'], $code);
+
+    TestForm::$describe = fn (Form $form): Form => $form->model(Client::class)->schema(eval('use '.implode('; use ', $uses)."; return [{$code}];"));
+    Livewire::test(TestForm::class)->call('check')->assertOk();
+})->with(fn () => schemaExamples());
+
+it('shows views for a form that work', function (string $blade) {
+    TestForm::$describe = fn (Form $form): Form => $form->schema([TextInput::make('name'), TextInput::make('email'), TextInput::make('phone')]);
+    TestForm::$blade = $blade;
+
+    try {
+        Livewire::test(TestForm::class)->assertSee('Name')->assertSee('Email')->assertSee('Phone')->assertSeeHtml('wire:submit="save"')->assertDontSeeHtml('<x-');
+    } finally {
+        TestForm::$blade = '{{ $this->form }}';
+    }
+})->with(fn () => array_filter(examples('blade'), fn (array $example): bool => str_contains($example[0], '$this->form')));
+
+it('shows a field of your own that works', function () {
+    $folder = storage_path('framework/testing/own-field');
+    File::ensureDirectoryExists("{$folder}/duo/fields");
+    File::put("{$folder}/duo/fields/star-rating.blade.php", exampleFile('resources/views/duo/fields/star-rating.blade.php'));
+    File::put("{$folder}/buttons.blade.php", '<div>'.collect(examples('blade'))->first(fn (array $example) => str_contains($example[0], '$wire.set('))[0].'</div>');
+    View::addLocation($folder);
+
+    try {
+        eval(exampleFile('app/Duo/Fields/StarRating.php'));
+        $use = collect(examples('php'))->first(fn (array $example) => str_starts_with($example[0], 'StarRating::make('))[0];
+        TestForm::$describe = fn (Form $form): Form => $form->schema([...eval("use App\\Duo\\Fields\\StarRating; return [{$use}];"), TextInput::make('has_visited'), ViewField::make('buttons')->view('buttons')->viewData(['most' => 2])]);
+
+        Livewire::test(TestForm::class)->set('data.has_visited', 'yes')->set('data.stars', 4)->call('check')->assertHasErrors('data.stars')
+            ->assertSeeHtml('type="range"')->assertSeeHtml('max="3"')->assertSee('2 of 2')->assertSeeHtml("\$wire.set('data.buttons', 2, false)")
+            ->set('data.stars', 3)->call('check')->assertSet('saved.stars', 3);
+    } finally {
+        File::deleteDirectory($folder);
+    }
+});
+
+it('shows a first form that works', function () {
+    $folder = storage_path('framework/testing/first-form');
+    File::ensureDirectoryExists("{$folder}/livewire");
+    File::put("{$folder}/livewire/edit-client.blade.php", exampleFile('resources/views/livewire/edit-client.blade.php'));
+    View::addLocation($folder);
+
+    try {
+        class_exists('App\Models\Client') || class_alias(Client::class, 'App\Models\Client');
+        eval(exampleFile('app/Livewire/EditClient.php'));
+        $client = new Client;
+        $client->forceFill(['name' => 'Ngozi', 'born_on' => '1990-05-02'])->save();
+        $doctor = Doctor::query()->create(['name' => 'Dr Bello']);
+
+        Livewire::test('App\Livewire\EditClient', ['client' => $client])
+            ->assertSet('data.name', 'Ngozi')->assertSet('data.born_on', '1990-05-02')->assertSee('Date of birth')->assertSee('Save client')
+            ->set('data.name', '')->call('save')->assertHasErrors('data.name')->assertDispatched('duo-invalid')
+            ->set('data.name', 'Ngozi Okafor')->set('data.doctor_id', (string) $doctor->id)->call('save')->assertHasNoErrors()->assertDispatched('duo-snackbar');
+
+        expect($client->fresh()->only('name', 'doctor_id'))->toBe(['name' => 'Ngozi Okafor', 'doctor_id' => $doctor->id]);
+    } finally {
+        File::deleteDirectory($folder);
+    }
+});
+
+it('describes every setting of a field or layout', function () {
+    $pages = implode("\n", array_filter(docs(), fn (string $page) => str_starts_with($page, 'docs/forms') || $page === 'docs/panels/panels.md', ARRAY_FILTER_USE_KEY));
+    $missing = [];
+
+    $classes = [Form::class];
+
+    foreach (['Schemas', 'Forms'] as $module) {
+        foreach (glob(dirname(__DIR__, 2)."/src/{$module}/Components/*.php") as $file) {
+            $classes[] = "Duo\\{$module}\\Components\\".basename($file, '.php');
+        }
+    }
+
+    foreach ($classes as $class) {
+        str_contains($pages, class_basename($class)) || in_array(class_basename($class), ['Component', 'Layout', 'Field', 'DateField'], true) || $missing[] = $class;
+
+        foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+            if (in_array((string) $method->getReturnType(), ['static', 'self'], true) && ! str_contains((string) $method->getDocComment(), '@internal') && ! preg_match("/(->|`|::){$method->name}(\(|`)/", $pages)) {
+                $missing[] = "{$class}::{$method->name}()";
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
 });
 
 it('has no dead links between its own pages', function () {

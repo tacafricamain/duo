@@ -1,4 +1,4 @@
-import { afterUpdates, changed, near } from './dom';
+import { afterUpdates, changed, near, plain, wireOf } from './dom';
 import { close, isOpenFor, open, openPanel } from './panel';
 
 /**
@@ -28,23 +28,48 @@ let field: HTMLSelectElement;
 let matches: HTMLOptionElement[] = [];
 let current = -1;
 
-/** So that "jose" finds "José", and "eniola" finds "Ẹniọlá". */
-const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
 const choices = (select: HTMLSelectElement): HTMLOptionElement[] => [...select.options].filter((option) => option.value !== '');
 
 function filter(): void {
+    if (root.dataset.duoRemote) return ask();
+
     const term = plain(search.value.trim());
-    matches = choices(field).filter((option) => plain(option.text).includes(term));
-    list.replaceChildren();
-    grow();
-    none.textContent = matches.length ? '' : texts().none;
-    none.hidden = matches.length > 0;
-    list.hidden = matches.length === 0;
-    move(Math.max(0, term ? 0 : matches.findIndex((option) => option.selected)));
+    offer(choices(field).filter((option) => plain(option.text).includes(term)));
 }
 
-const texts = (): { none: string; search: string } => JSON.parse(root.dataset.duoTexts!);
+function offer(options: HTMLOptionElement[], otherwise = texts().none): void {
+    matches = options;
+    list.replaceChildren();
+    grow();
+    none.textContent = matches.length ? '' : otherwise;
+    none.hidden = matches.length > 0;
+    list.hidden = matches.length === 0;
+    move(Math.max(0, search.value.trim() ? 0 : matches.findIndex((option) => option.selected)));
+}
+
+const texts = (): { none: string; search: string; loading: string } => JSON.parse(root.dataset.duoTexts!);
+
+// --- Options that the server looks for
+
+let asked = 0;
+let waiting: ReturnType<typeof setTimeout>;
+
+function ask(): void {
+    const mine = ++asked;
+    const from = field;
+    const { schema, token } = JSON.parse(root.dataset.duoRemote!) as { schema: string; token: string };
+    const term = search.value.trim();
+    clearTimeout(waiting);
+    // What was found before stays until there is something better.
+    if (!matches.length) offer([], texts().loading);
+
+    waiting = setTimeout(async () => {
+        const found = await wireOf(from)?.findDuoOptions(schema, token, term).catch(() => null) ?? [];
+
+        // Someone typed on, or opened another select.
+        if (mine === asked && from === field && openPanel() === box) offer(found.map(([value, text]) => choices(field).find((option) => option.value === value) ?? new Option(text, value)));
+    }, term ? 250 : 0);
+}
 
 /** Long lists are drawn a part at a time, as they are scrolled. */
 function grow(upTo = 0): void {
@@ -86,6 +111,9 @@ function pick(index: number): void {
     const option = matches[index];
     if (!option || option.disabled) return;
 
+    // The server found this one, and the real <select> doesn't have it yet.
+    if (!option.isConnected) field.append(option);
+
     if (field.multiple) {
         option.selected = !option.selected;
         list.children[index]?.setAttribute('aria-selected', String(option.selected));
@@ -114,6 +142,7 @@ function show(button: HTMLElement): void {
     list.toggleAttribute('aria-multiselectable', field.multiple);
     if (field.multiple) list.setAttribute('aria-multiselectable', 'true');
 
+    matches = [];
     open(box, button, true);
     filter();
     (searchable ? search : list).focus();
@@ -124,7 +153,7 @@ function label(select: HTMLSelectElement): void {
     const button = select.parentElement!.querySelector<HTMLButtonElement>('.duo-combo-button')!;
     const names = choices(select).filter((option) => option.selected).map((option) => option.text);
 
-    button.disabled = select.disabled;
+    if (button.disabled !== select.disabled) button.disabled = select.disabled;
     button.classList.toggle('is-placeholder', names.length === 0);
     button.replaceChildren(...(names.length === 0 ? [button.dataset.duoPlaceholder!]
         : !select.multiple ? names

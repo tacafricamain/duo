@@ -11,6 +11,7 @@ use Duo\Panels\Http\Middleware\Authenticate;
 use Duo\Panels\Http\Middleware\UsePanel;
 use Duo\Panels\Pages\Dashboard;
 use Duo\Panels\Panel;
+use Duo\Schemas\Defaults;
 use Duo\Support\Appearance;
 use Duo\Support\Asset;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -161,4 +162,13 @@ it('keeps its look on later Livewire requests', function () {
     expect(app('livewire')->getPersistentMiddleware())->toContain(UsePanel::class, Authenticate::class);
     Panel::get('staff')->use();
     Livewire::actingAs(user())->test(Today::class)->assertOk();
+});
+
+it('decides for all its forms about unsaved changes and passwords', function () {
+    $defaults = fn (): Defaults => app(Defaults::class);
+    expect($defaults()->warnsAboutUnsavedChanges)->toBeFalse()->and($defaults()->revealsPasswords)->toBeTrue();
+
+    panel(fn (Panel $panel) => $panel->login()->unsavedChangesAlerts()->revealablePasswords(false));
+    $this->get('/test/login')->assertOk()->assertSee('type="password"', false)->assertDontSee('data-duo-reveal', false);
+    expect($defaults()->warnsAboutUnsavedChanges)->toBeTrue()->and($defaults()->revealsPasswords)->toBeFalse();
 });

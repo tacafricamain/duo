@@ -1,6 +1,6 @@
 # Duo documentation
 
-Duo is an admin framework for Laravel, in the making. Today it gives you a **panel** with a menu, a dashboard and everything for signing in, and more than 60 ready-made parts for the screens you put in it. Forms and tables that you describe in PHP come next.
+Duo is an admin framework for Laravel, in the making. Today it gives you a **panel** with a menu, a dashboard and everything for signing in, forms that you describe in PHP, and more than 60 ready-made parts for the screens you put in it. Tables that you describe in PHP come next.
 
 **Start here**
 
@@ -15,6 +15,15 @@ Duo is an admin framework for Laravel, in the making. Today it gives you a **pan
 - [Navigation](panels/navigation.md): the menu, the account menu, breadcrumbs
 - [Users and signing in](panels/users.md): who may enter, registration, passwords, profile
 - [Commands and going live](panels/deploying.md)
+
+**Forms in PHP**
+
+- [Your first form](forms/forms.md): fill, check and save a record, in a panel or without one
+- [Fields](forms/fields.md): text, choices, dates, other tables
+- [Layouts](forms/layouts.md): columns, sections, tabs, steps
+- [Fields that react to each other](forms/reacting.md)
+- [Checking what people type](forms/validation.md)
+- [A field of your own](forms/custom-fields.md)
 
 **Guides**
 
@@ -31,7 +40,7 @@ Duo is an admin framework for Laravel, in the making. Today it gives you a **pan
 | [Layout](components/layout.md) | App shell, navigation, account menu, logo, pages, cards, sections, focus and sign-in screens |
 | [Buttons](components/buttons.md) | Button, icon button, floating button, link, group |
 | [Status](components/status.md) | Chip, badge, avatar, date badge, meter, callout, banner, loading, empty state |
-| [Forms](components/forms.md) | Text, select, dates, checkboxes, radios, switches, chips, slider, search |
+| [Form components](components/forms.md) | Text, select, dates, checkboxes, radios, switches, chips, slider, search |
 | [Lists and tables](components/lists.md) | List, table, details, figures, tabs, steps, accordion, pages, breadcrumbs |
 | [Dialogs and menus](components/dialogs.md) | Dialog, side sheet, bottom sheet, menu, tooltip, messages |
 
@@ -42,4 +51,4 @@ Duo is an admin framework for Laravel, in the making. Today it gives you a **pan
 - [Why it is built this way](decisions/README.md)
 - [Contributing](../CONTRIBUTING.md)
 
-The test suite checks every example in these pages, and fails if a component, or a setting of one or of a panel, isn't described here.
+The test suite checks every example in these pages, and fails if a component, a field, or a setting of one of them or of a panel isn't described here.

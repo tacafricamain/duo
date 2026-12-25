@@ -1,0 +1,1 @@
+<x-duo::radios :attributes="$field->attributes" :label="$field->label" :hint="$field->hint" :error="$field->error" :optional="$field->optional" :$options :$descriptions :$disabledOptions :$inline :value="$field->state" />

@@ -34,9 +34,19 @@ final readonly class Control
             id: $id,
             name: is_string($name) ? $name : null,
             error: $error,
-            describedBy: trim(($hint === null ? '' : "{$id}-hint").($error === null ? '' : " {$id}-error")) ?: null,
+            describedBy: implode(' ', array_unique(array_filter([
+                ...explode(' ', (string) $attributes->get('aria-describedby')),
+                $hint === null ? '' : "{$id}-hint",
+                $error === null ? '' : "{$id}-error",
+            ]))) ?: null,
             usesOldInput: is_string($name) && $model === null,
         );
+    }
+
+    /** The attributes that go on the control as they are. The others are taken care of. */
+    public function rest(ComponentAttributeBag $attributes): ComponentAttributeBag
+    {
+        return $attributes->except(['id', 'class', 'aria-invalid', 'aria-describedby']);
     }
 
     /** The value to show: what the user typed before a failed submit, or else the given one. */

@@ -35,6 +35,7 @@ Duo's routes can be cached, and it works with Laravel Octane.
 | `make:duo-page Reports` | A page. `--cluster=Settings` puts it in a cluster |
 | `make:duo-cluster Settings` | A cluster of pages |
 | `make:duo-widget OpenOrders` | Something for the dashboard |
+| `make:duo-field StarRating` | [A field of your own](../forms/custom-fields.md) for forms. It doesn't belong to a panel |
 | `make:duo-user` | Someone who can sign in |
 | `duo:doctor` | Checks the setup |
 | `duo:optimize`, `duo:optimize-clear` | Only Duo's part of `optimize` and `optimize:clear` |

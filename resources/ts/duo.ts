@@ -5,13 +5,21 @@ import './navigate';
 import './tabs';
 import './tooltip';
 import { openDialog, syncDialogs } from './dialog';
-import { near } from './dom';
+import { keepHeld, near } from './dom';
 import { markPage, restore } from './page';
 import { listenForErrors } from './errors';
 import { openPanel } from './panel';
 import { raise, showFlashed, snackbar } from './snackbar';
 
 declare global {
+    /** What Livewire calls $wire. */
+    interface Wire {
+        get: (path: string) => unknown;
+        $refresh: () => Promise<unknown>;
+        findDuoOptions: (schema: string, token: string, search: string) => Promise<[value: string, label: string][] | null>;
+        checkDuoStep: (schema: string, token: string, step: string) => Promise<boolean | null>;
+    }
+
     interface Window {
         /** The script in the head remembers taps with this until Duo's own script is there. */
         duoTap?: { (event: Event): void; on?: EventTarget };
@@ -19,7 +27,9 @@ declare global {
         Livewire?: {
             hook: (name: string, run: (context: { el: Element; toEl: Element; skip: () => void }) => void) => void;
             navigate: (url: string) => void;
+            find: (id: string) => Wire | undefined;
             interceptRequest: (run: (request: {
+                onRedirect: (run: () => void) => void;
                 onError: (run: (error: { response: Response; preventDefault: () => void }) => void) => void;
                 onFailure: (run: () => void) => void;
             }) => void) => void;
@@ -40,16 +50,21 @@ window.Duo = {
     },
 };
 
-/** The calendar and the searchable select are only downloaded by pages that have one. */
-const parts: [selector: string, load: () => Promise<unknown>][] = [
-    ['[data-duo-select]', () => import('./select')],
-    ['[data-duo-date]', () => import('./date')],
+/** Only downloaded by pages that need them. The buttons are what someone may tap before the script is there. */
+const parts: [selector: string, buttons: string, load: () => Promise<unknown>][] = [
+    ['[data-duo-select]', '[data-duo-select] > button', () => import('./select')],
+    ['[data-duo-date]', '[data-duo-date] > button', () => import('./date')],
+    [
+        '[data-duo-schema], [data-duo-when], [data-duo-wizard], [data-duo-leave], [data-duo-copy], [data-duo-count], [data-duo-choices-search], [data-duo-choices-all], textarea.duo-input',
+        '[data-duo-step] button, [data-duo-step-next], [data-duo-copy], [data-duo-choices-all]',
+        () => import('./forms'),
+    ],
 ];
 
 /** Someone on a slow connection may tap before the script is there. Then the tap is repeated once it is. */
-async function fetchPart([selector, load]: (typeof parts)[number]): Promise<void> {
+async function fetchPart([, buttons, load]: (typeof parts)[number]): Promise<void> {
     let tapped: HTMLElement | null = null;
-    const remember = (event: Event): void => { tapped = near(event, `${selector} > button`); };
+    const remember = (event: Event): void => { tapped = near(event, buttons); };
 
     document.addEventListener('click', remember);
     await load().finally(() => document.removeEventListener('click', remember));
@@ -107,7 +122,8 @@ document.addEventListener('livewire:navigating', (event) => (event as CustomEven
 document.addEventListener('livewire:init', () => {
     // Livewire puts everything back to how the server drew it. These things are up to the person using the page.
     window.Livewire!.hook('morph.updating', ({ el, toEl }) => {
-        if (el instanceof HTMLDialogElement || (el instanceof HTMLDetailsElement && el.matches('.duo-accordion'))) toEl.toggleAttribute('open', el.open);
+        keepHeld(el, toEl);
+        if (el instanceof HTMLDialogElement || (el instanceof HTMLDetailsElement && el.matches('.duo-accordion, .duo-section'))) toEl.toggleAttribute('open', el.open);
         else if (el === openPanel()) toEl.setAttribute('style', el.getAttribute('style')!);
     });
     listenForErrors();

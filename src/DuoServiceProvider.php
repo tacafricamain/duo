@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Duo;
 
 use Composer\InstalledVersions;
+use Duo\Forms\Commands\MakeFieldCommand;
 use Duo\Panels\Auth\SendVerificationEmail;
 use Duo\Panels\Commands;
 use Duo\Panels\CurrentPanel;
@@ -16,6 +17,8 @@ use Duo\Panels\Http\Middleware\EnsureEmailIsVerified;
 use Duo\Panels\Http\Middleware\UsePanel;
 use Duo\Panels\Panel;
 use Duo\Panels\PanelRegistry;
+use Duo\Schemas\Defaults;
+use Duo\Schemas\LivewireHooks;
 use Duo\Support\Appearance;
 use Duo\Ui\Commands\IconCommand;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
@@ -37,6 +40,7 @@ final class DuoServiceProvider extends ServiceProvider
 
         $this->app->scoped(Appearance::class);
         $this->app->scoped(CurrentPanel::class);
+        $this->app->scoped(Defaults::class);
         $this->app->singleton(PanelRegistry::class);
         $this->app->singleton(Manifest::class, fn (Application $app): Manifest => new Manifest($app->make('files'), $app->bootstrapPath('cache/duo.php')));
         $this->app->bind(SendEmailVerificationNotification::class, SendVerificationEmail::class);
@@ -48,6 +52,7 @@ final class DuoServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'duo');
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'duo');
 
+        LivewireHooks::register();
         $this->bootPanels();
 
         if ($this->app->runningInConsole()) {
@@ -87,6 +92,7 @@ final class DuoServiceProvider extends ServiceProvider
             Commands\MakeClusterCommand::class,
             Commands\MakeWidgetCommand::class,
             Commands\MakeUserCommand::class,
+            MakeFieldCommand::class,
             Commands\OptimizeCommand::class,
             Commands\OptimizeClearCommand::class,
         ]);

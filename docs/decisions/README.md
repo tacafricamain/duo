@@ -7,5 +7,6 @@ Short records of choices that are expensive to change later: what we decided, wh
 3. [The palette is calculated in PHP](0003-palette.md)
 4. [Built assets exist only on release tags](0004-assets.md)
 5. [Page settings are static, and read only if they are there](0005-page-settings.md)
+6. [Forms are drawn in parts, and simple conditions run in the browser](0006-forms.md)
 
 To add one, copy the shape of an existing record and use the next number. Don't rewrite a decision that changed: add a new record, and link to it from the old one.

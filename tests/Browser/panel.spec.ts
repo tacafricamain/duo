@@ -274,3 +274,16 @@ test('a script that waits for something on the page is only downloaded then', as
     await page.goto('admin');
     await expect.poll(() => asked).toEqual(['/waits-a.js']);
 });
+
+test('a form on a page of the panel', async ({ inside: page }) => {
+    const name = `Dr ${Math.random().toString(36).slice(2, 8)}`;
+    await page.goto('admin/new-doctor', { waitUntil: 'networkidle' });
+    await expect(page.getByRole('textbox', { name: 'Name' })).toBeFocused();
+    await page.getByRole('button', { name: 'Add doctor' }).click();
+    await expect(page.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-invalid', 'true');
+
+    await page.getByRole('textbox', { name: 'Name' }).fill(name);
+    await page.getByRole('textbox', { name: 'What they treat' }).fill('Ears');
+    await page.getByRole('button', { name: 'Add doctor' }).click();
+    await expect(page).toHaveURL(/admin\/orders$/);
+});

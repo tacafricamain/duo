@@ -26,11 +26,83 @@ a.duo-card:hover { background: var(--duo-hover); }
 
 .duo-section { display: grid; gap: 1rem; min-width: 0; }
 .duo-section + .duo-section { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--duo-hairline); }
-.duo-fields { display: grid; gap: 1.25rem 1rem; }
+.duo-section-head { display: flex; align-items: flex-start; gap: 0.75rem; }
+.duo-section-head > .duo-heading, .duo-section.is-collapsible > summary > .duo-heading { flex: 1; }
+.duo-section-icon { margin-top: 0.125rem; color: var(--duo-primary); }
+.duo-section.is-collapsible > summary { display: flex; align-items: flex-start; gap: 0.75rem; min-height: 1.75rem; border-radius: var(--duo-shape-sm); cursor: pointer; list-style: none; }
+.duo-section.is-collapsible > summary::-webkit-details-marker { display: none; }
+.duo-section.is-collapsible > summary ~ * { margin-top: 1rem; }
+.duo-section-arrow { margin-top: 0.125rem; color: var(--duo-text-muted); transition: rotate var(--duo-fast) var(--duo-ease); }
+.duo-section[open] > summary > .duo-section-arrow { rotate: 180deg; }
+
+/*
+ * Columns. --duo-now is how many there are at this width. Below 40rem that is one, unless each size has its own number.
+ * src/Ui/Columns.php writes the other variables.
+ */
+.duo-fields { --duo-now: 1; display: grid; grid-template-columns: repeat(var(--duo-now), minmax(0, 1fr)); gap: 1.25rem 1rem; min-width: 0; }
+.duo-fields.has-columns { --duo-now: var(--duo-columns-default); }
+.duo-fields > .is-full, .duo-fields > :is(.duo-section, .duo-fieldset, .duo-tab-group, .duo-wizard, .duo-fields, .duo-flex, .duo-callout, .duo-empty, .duo-summary) { grid-column: 1 / -1; }
+
+.duo-place { --duo-take: var(--duo-span); min-width: 0; margin: 0; padding: 0; border: 0; }
+.duo-place.has-spans { --duo-take: var(--duo-span-default); }
+.duo-place.has-start { --duo-begin: var(--duo-start); }
+.duo-place.has-starts { --duo-begin: var(--duo-start-default); }
+.duo-fields > .duo-place:not(.is-full) { grid-column: span min(var(--duo-take), var(--duo-now)); }
+.duo-fields > .duo-place.has-start { --duo-from: min(var(--duo-begin), var(--duo-now)); grid-column: var(--duo-from) / span min(var(--duo-take), var(--duo-now) - var(--duo-from) + 1); }
+
 @media (min-width: 40rem) {
-    .duo-fields { grid-template-columns: repeat(var(--duo-columns, 1), minmax(0, 1fr)); }
-    .duo-fields > .is-full { grid-column: 1 / -1; }
+    .duo-fields { --duo-now: var(--duo-columns, 1); }
+    .duo-fields.has-columns { --duo-now: var(--duo-columns-sm); }
+    .duo-place.has-spans { --duo-take: var(--duo-span-sm); }
+    .duo-place.has-starts { --duo-begin: var(--duo-start-sm); }
 }
+
+@media (min-width: 48rem) {
+    .duo-fields.has-columns { --duo-now: var(--duo-columns-md); }
+    .duo-place.has-spans { --duo-take: var(--duo-span-md); }
+    .duo-place.has-starts { --duo-begin: var(--duo-start-md); }
+}
+
+@media (min-width: 64rem) {
+    .duo-fields.has-columns { --duo-now: var(--duo-columns-lg); }
+    .duo-place.has-spans { --duo-take: var(--duo-span-lg); }
+    .duo-place.has-starts { --duo-begin: var(--duo-start-lg); }
+}
+
+@media (min-width: 80rem) {
+    .duo-fields.has-columns { --duo-now: var(--duo-columns-xl); }
+    .duo-place.has-spans { --duo-take: var(--duo-span-xl); }
+    .duo-place.has-starts { --duo-begin: var(--duo-start-xl); }
+}
+
+/* A line between sections, also if a condition put a box around one or hides the one before it. */
+.duo-fields > :is(.duo-section, .duo-place.is-full:has(> .duo-section)):not([hidden]) ~ .duo-place.is-full > .duo-section { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--duo-hairline); }
+
+.duo-flex { display: grid; gap: 1rem; min-width: 0; }
+@media (min-width: 40rem) {
+    .duo-flex { display: flex; align-items: flex-start; }
+    .duo-flex.is-center { align-items: center; }
+    .duo-flex.is-end { align-items: flex-end; }
+    .duo-flex > .is-growing { flex: 1; }
+}
+
+/* Fields joined into one. Their labels are still read aloud. */
+.duo-fused { --duo-now: var(--duo-columns, 1); gap: 1px; }
+.duo-fused .duo-field > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.duo-fused > :not(:first-child) .duo-control, .duo-fused > .duo-field:not(:first-child) .duo-control { border-start-start-radius: 0; }
+.duo-fused > :not(:last-child) .duo-control, .duo-fused > .duo-field:not(:last-child) .duo-control { border-start-end-radius: 0; }
+
+.duo-form { display: grid; gap: 1.5rem; min-width: 0; }
+.duo-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+.duo-text { display: flex; align-items: flex-start; gap: 0.5rem; margin: 0; color: var(--duo-tone, var(--duo-text)); font-size: 0.9375rem; line-height: 1.5rem; }
+.duo-text.duo-muted { color: var(--duo-text-muted); }
+.duo-text.is-strong { font-weight: 600; }
+.duo-image { max-width: 100%; height: auto; border-radius: var(--duo-shape-md); }
+.duo-bullets { display: grid; gap: 0.25rem; margin: 0; padding-inline-start: 1.25rem; font-size: 0.9375rem; line-height: 1.5rem; list-style: disc; }
+.duo-bullets > li::marker { color: var(--duo-text-muted); }
+.duo-summary { display: grid; gap: 1.25rem; min-width: 0; }
+.duo-summary h2 { font-size: 1rem; font-weight: 500; line-height: 1.5rem; }
 
 .duo-list { margin: 0; padding: 0; list-style: none; }
 .duo-list-row { position: relative; display: flex; align-items: center; gap: 1rem; min-height: 4rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--duo-hairline); }
@@ -107,13 +179,37 @@ a.duo-card:hover { background: var(--duo-hover); }
 }
 
 .duo-tab-panel { padding-block: 1.25rem; }
-.duo-tab-panel[hidden] { display: none; }
+.duo-tab-group { min-width: 0; }
+
+/* Something inside, in a closed tab for example, has an error. */
+.duo-mistakes { flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--duo-error); }
+.duo-section .duo-mistakes { align-self: center; }
 
 .duo-steps { display: flex; gap: 0.25rem; margin: 0; padding: 0; overflow-x: auto; list-style: none; scrollbar-width: none; }
 .duo-step { display: flex; flex: none; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding-inline: 0.375rem 0.875rem; border-radius: var(--duo-shape-full); color: var(--duo-text-muted); font-weight: 500; }
 .duo-step > span:first-child { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--duo-outline); border-radius: 50%; font-size: 0.8125rem; }
 .duo-step .duo-icon { width: 1.125rem; height: 1.125rem; }
 .duo-step[aria-current] { background: var(--duo-active); color: var(--duo-on-active); }
+
+/* The steps of a wizard can be clicked, and get their number here, so that a hidden one isn't counted. */
+.duo-wizard { display: grid; gap: 1.25rem; min-width: 0; scroll-margin-top: 5rem; }
+.duo-wizard > .duo-steps { counter-reset: duo-step; }
+.duo-step:has(> button) { padding: 0; counter-increment: duo-step; }
+.duo-step > button { display: flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; padding: 0; padding-inline: 0.375rem 0.875rem; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.duo-step > button:disabled { cursor: default; }
+.duo-step > button:not(:disabled):hover { background: var(--duo-hover-tint); }
+.duo-step > button:focus-visible { outline-offset: -2px; }
+.duo-step-mark { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--duo-outline); border-radius: 50%; font-size: 0.8125rem; }
+.duo-step:not(.is-done) .duo-step-check, .duo-step.is-done .duo-step-mark > .duo-icon:not(.duo-step-check) { display: none; }
+.duo-step:not(.is-done) .duo-step-mark:not(:has(.duo-icon:not(.duo-step-check)))::before { content: counter(duo-step); }
+:is(.duo-step.is-done, .duo-step[aria-current]) .duo-step-mark { border-color: transparent; background: var(--duo-primary); color: var(--duo-on-primary); }
+.duo-step-panel { display: grid; gap: 1.25rem; min-width: 0; }
+.duo-step-panel:focus-visible { outline: none; }
+.duo-step-text { margin: 0; color: var(--duo-text-muted); font-size: 0.9375rem; line-height: 1.375rem; }
+.duo-wizard-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.duo-wizard-foot > [role='status'] { flex: 1; color: var(--duo-text-muted); font-size: 0.8125rem; text-align: end; }
+@media (max-width: 63.999rem), (pointer: coarse) { .duo-step > button { min-height: 3rem; } }
+
 .duo-step.is-done > span:first-child, .duo-step[aria-current] > span:first-child { border-color: transparent; background: var(--duo-primary); color: var(--duo-on-primary); }
 
 .duo-accordion { border-bottom: 1px solid var(--duo-hairline); }

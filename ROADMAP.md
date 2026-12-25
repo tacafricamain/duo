@@ -153,7 +153,7 @@ PHP definition → engine (query, authorize, validate) → view model → defaul
 ```
 
 - `TableView` holds columns, rows, filters, pagination and the actions *this user* may run on *each row*.
-- `FormView` holds fields with their labels, rules, state paths and errors.
+- `SchemaView` holds fields with their labels, rules, state paths and errors.
 - The default UI gets no private information. If our own view needs something, it goes on the view model, so a hand-written view can do everything ours does.
 - Hidden or unauthorized things never reach the view model, so a custom view can't leak them by accident.
 - Actions are authorized again when they run, whatever the view showed.
@@ -460,35 +460,35 @@ All four worked. Results, measurements and what changed: [docs/PROTOTYPE-FINDING
 **Goal:** describe a form in PHP and have it validate, react and save.
 
 **Schema engine**
-- [ ] 3.1 Component tree with state paths, keys and parent and child access.
-- [ ] 3.2 Closures everywhere, with named injection: `$get`, `$set`, `$record`, `$state`, `$operation`, `$component`, plus anything from the container.
-- [ ] 3.3 State lifecycle: default, fill, cast, update, validate, save. Hooks at each step.
-- [ ] 3.4 Conditions: visible, hidden, disabled, required, read-only, evaluated on the server.
-- [ ] 3.5 The same conditions in the browser for simple cases, so showing a field needs no request.
-- [ ] 3.6 Live fields: on change, on blur, debounced. Only the affected part is redrawn.
-- [ ] 3.7 `FormView` view model.
+- [x] 3.1 Component tree with state paths, keys and parent and child access.
+- [x] 3.2 Closures everywhere, with named injection: `$get`, `$set`, `$record`, `$state`, `$operation`, `$component`, plus anything from the container.
+- [x] 3.3 State lifecycle: default, fill, cast, update, validate, save. Hooks at each step.
+- [x] 3.4 Conditions: visible, hidden, disabled, required, read-only, evaluated on the server.
+- [x] 3.5 The same conditions in the browser for simple cases, so showing a field needs no request.
+- [x] 3.6 Live fields: on change, on blur, debounced. Only the affected part is redrawn.
+- [x] 3.7 View model: `SchemaView` for the form and `FieldView` for each field, so a hand-written view gets only what this user may see.
 
 **Layouts**
-- [ ] 3.8 Grid with responsive columns, group, flex, section (collapsible, with icon and actions), fieldset, fused group.
-- [ ] 3.9 Tabs with badges and URL persistence. Tabs that contain errors are marked.
-- [ ] 3.10 Wizard with per-step validation and a summary step.
-- [ ] 3.11 Text, icon, image, HTML, list, callout, empty state, and custom Blade or Livewire components.
+- [x] 3.8 Grid with responsive columns, group, flex, section (collapsible, with an icon and room at the end of its title), fieldset, fused group. Buttons in a section that run an action come with 4.8.
+- [x] 3.9 Tabs with badges and URL persistence. Tabs that contain errors are marked.
+- [x] 3.10 Wizard with per-step validation and a summary step.
+- [x] 3.11 Text, icon, image, HTML, list, callout, empty state, and custom Blade or Livewire components.
 
 **Fields**
-- [ ] 3.12 Text input: email, number, password with reveal, telephone, URL, masks, prefix and suffix, copy, datalist. Buttons inside fields come with 4.8.
-- [ ] 3.13 Textarea with autosize and a character count.
-- [ ] 3.14 Select: search, multiple, option groups, async options, enums. Creating an option in a dialog comes with 4.16.
-- [ ] 3.15 Checkbox, switch, checkbox list with search and select all, radio with descriptions, toggle buttons.
-- [ ] 3.16 Date, time and date-time, with time zone and locale handling.
-- [ ] 3.17 Hidden field, custom field API, `make:duo-field`.
+- [x] 3.12 Text input: email, number, password with reveal, telephone, URL, masks, prefix and suffix, copy, datalist. Buttons inside fields come with 4.8.
+- [x] 3.13 Textarea with autosize and a character count.
+- [x] 3.14 Select: search, multiple, option groups, async options, enums. Creating an option in a dialog comes with 4.16.
+- [x] 3.15 Checkbox, switch, checkbox list with search and select all, radio with descriptions, toggle buttons.
+- [x] 3.16 Date, time and date-time, with time zone and locale handling.
+- [x] 3.17 Hidden field, custom field API, `make:duo-field`.
 
 **Validation and saving**
-- [ ] 3.18 Every Laravel rule as a method, plus custom rules and messages. Messages use the field's label.
-- [ ] 3.19 Unique and exists rules that respect the current record and the tenant.
-- [ ] 3.20 On failure, focus moves to the first error, including inside closed tabs and sections.
-- [ ] 3.21 Relationship saving: belongs to, many to many with pivot data, has one, polymorphic.
-- [ ] 3.22 Warning before leaving with unsaved changes.
-- [ ] 3.23 Forms usable in any Livewire component, without a panel.
+- [x] 3.18 Every Laravel rule as a method, plus custom rules and messages. Messages use the field's label.
+- [x] 3.19 Unique and exists rules that respect the current record and, when asked, the model's global scopes. Tenants will use those in Phase 9.
+- [x] 3.20 On failure, focus moves to the first error, including inside closed tabs and sections.
+- [x] 3.21 Relationship saving: belongs to, many to many with pivot data, has one, polymorphic.
+- [x] 3.22 Warning before leaving with unsaved changes.
+- [x] 3.23 Forms usable in any Livewire component, without a panel.
 
 **Done when:** a 20-field form with tabs, conditions and relations saves correctly in a plain Livewire component, and typing in one live field doesn't redraw the others.
 

@@ -30,6 +30,11 @@
             <x-duo::nav-item href="/gallery/icons" icon="star">Icons</x-duo::nav-item>
             <x-duo::nav-item href="/gallery/live" icon="sync" badge="4">Livewire</x-duo::nav-item>
         </x-duo::nav-group>
+        <x-duo::nav-group label="Forms">
+            <x-duo::nav-item href="/forms/fields" icon="edit">Every field</x-duo::nav-item>
+            <x-duo::nav-item href="/forms/client" icon="person">Client</x-duo::nav-item>
+            <x-duo::nav-item href="/forms/wizard" icon="list">In steps</x-duo::nav-item>
+        </x-duo::nav-group>
         <x-duo::nav-group label="Example screens">
             <x-duo::nav-item href="/examples/clients" icon="group">Clients</x-duo::nav-item>
             <x-duo::nav-item href="/examples/client" icon="person">Profile</x-duo::nav-item>

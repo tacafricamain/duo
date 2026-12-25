@@ -1,0 +1,1 @@
+<x-duo::checkboxes :attributes="$field->attributes" :label="$field->label" :hint="$field->hint" :error="$field->error" :optional="$field->optional" :$options :$descriptions :$disabledOptions :$columns :$searchable :$selectsAll :value="$field->state" />

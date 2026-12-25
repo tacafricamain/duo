@@ -31,7 +31,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | [ ] | `topbar`, `topNavigation` | same | 2.4 | 1.0 |
 | [x] | `sidebarWidth`, `sidebarCollapsibleOnDesktop`, `sidebarFullyCollapsibleOnDesktop`, `collapsedSidebarWidth` | `sidebar()` with rail, hidden and fixed modes. Widths are tokens | 2.5 | 1.0 |
 | [x] | `spa`, `spaUrlExceptions` | On by default, same exceptions | 2.6 | 1.0 |
-| [ ] | `unsavedChangesAlerts` | same | 3.22 | 1.0 |
+| [x] | `unsavedChangesAlerts` | same | 3.22 | 1.0 |
 | [ ] | `databaseTransactions` | same | 4.5, 6.3 | 1.0 |
 | [x] | `errorNotifications`, `registerErrorNotification`, `disabledErrorNotification`, `hiddenErrorNotification` | same | 2.17 | 1.0 |
 | [ ] | `strictAuthorization` | Always strict; can be relaxed | 6.1 | 1.0 |
@@ -64,7 +64,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | [x] | `login`, `registration`, `passwordReset`, `emailVerification`, `emailChangeVerification` | same | 2.10, 2.11 | 1.0 |
 | [ ] | `profile`, `simpleProfilePage` | same | 2.12 | 1.0 |
 | [x] | `FilamentUser` contract, `canAccessPanel` | `DuoUser` | 2.13 | 1.0 |
-| [ ] | `revealablePasswords` | same | 3.12 | 1.0 |
+| [x] | `revealablePasswords` | same | 3.12 | 1.0 |
 | [ ] | `multiFactorAuthentication`: app and email codes, recovery codes, required mode | same | 9.7 | 1.0 |
 | [ ] | `tenant`, slug and domain routing, `tenantSwitcher`, `searchableTenantMenu`, `tenantMenuItems` | same | 9.1 | 1.0 |
 | [ ] | `tenantMiddleware`, resource scoping | Scoping also covers select options, unique rules, exports and jobs | 9.2 | 1.0 |
@@ -93,27 +93,31 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | `Grid`, `Group`, `Flex`, `Section`, `Fieldset`, `FusedGroup` | same | 3.8 | 1.0 |
-| [ ] | `Tabs` | same | 3.9 | 1.0 |
-| [ ] | `Wizard` | same | 3.10 | 1.0 |
-| [ ] | `Callout`, `EmptyState` | same | 3.11 | 1.0 |
-| [ ] | `Text`, `Icon`, `Image`, `Html`, `UnorderedList` | same | 3.11 | 1.0 |
-| [ ] | `View`, `Livewire`, `RenderHook`, `EmbeddedSchema`, `EmbeddedTable`, `Form`, `Actions` | same | 3.11 | 1.0 |
-| [ ] | Utility injection, `Get`, `Set`, JavaScript conditions | same | 3.2, 3.5 | 1.0 |
-| [ ] | Partial rendering, deferred loading | Islands | 3.6 | 1.0 |
-| [ ] | Custom components, JavaScript schema components | same | 3.11, 7.11 | 1.0 |
+| [x] | `Grid`, `Group`, `Flex`, `Section`, `Fieldset`, `FusedGroup` | same | 3.8 | 1.0 |
+| [x] | `Tabs` | same | 3.9 | 1.0 |
+| [x] | `Wizard` | same | 3.10 | 1.0 |
+| [x] | `Callout`, `EmptyState` | same | 3.11 | 1.0 |
+| [x] | `Text`, `Icon`, `Image`, `Html`, `UnorderedList` | same | 3.11 | 1.0 |
+| [x] | `View`, `Livewire`, `Form` | same | 3.11 | 1.0 |
+| [ ] | `RenderHook`, `EmbeddedSchema`, `EmbeddedTable`, `Actions` | same | 4.8, 5.24 | 1.0 |
+| [x] | Utility injection, `Get`, `Set`, JavaScript conditions | same | 3.2, 3.5 | 1.0 |
+| [x] | Partial rendering | Only what looks different is sent, by itself | 3.6 | 1.0 |
+| [ ] | Deferred loading | Islands | 5.7 | 1.0 |
+| [x] | Custom components | same | 3.11 | 1.0 |
+| [ ] | JavaScript schema components | same | 7.11 | 1.0 |
 
 ## Form fields
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | `TextInput` | same | 3.12 | 1.0 |
-| [ ] | `Textarea` | same | 3.13 | 1.0 |
-| [ ] | `Select`, with create and edit option dialogs | same | 3.14, 4.16 | 1.0 |
-| [ ] | `MultiSelect` (deprecated in Filament) | `Select::multiple()` | 3.14 | no: one way is enough |
-| [ ] | `Checkbox`, `CheckboxList`, `Radio`, `Toggle`, `ToggleButtons` | same | 3.15 | 1.0 |
-| [ ] | `DatePicker`, `TimePicker`, `DateTimePicker` | same | 3.16 | 1.0 |
-| [ ] | `Hidden` | same | 3.17 | 1.0 |
+| [x] | `TextInput` | same | 3.12 | 1.0 |
+| [x] | `Textarea` | same | 3.13 | 1.0 |
+| [x] | `Select` | same | 3.14 | 1.0 |
+| [ ] | `Select` with create and edit option dialogs | same | 4.16 | 1.0 |
+| [x] | `MultiSelect` (deprecated in Filament) | `Select::multiple()` | 3.14 | no: one way is enough |
+| [x] | `Checkbox`, `CheckboxList`, `Radio`, `Toggle`, `ToggleButtons` | same | 3.15 | 1.0 |
+| [x] | `DatePicker`, `TimePicker`, `DateTimePicker` | same | 3.16 | 1.0 |
+| [x] | `Hidden` | same | 3.17 | 1.0 |
 | [ ] | `Placeholder` (deprecated in Filament) | `TextEntry` | 8.1 | no: replaced |
 | [ ] | `FileUpload`, image editor, avatar mode | same | 7.3, 7.4 | 1.0 |
 | [ ] | `RichEditor`, custom blocks, merge tags, mentions, plugins | same | 7.5, 7.6 | 1.0 |
@@ -123,9 +127,10 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | [ ] | `Builder` | same | 7.2 | 1.0 |
 | [ ] | `TagsInput`, `KeyValue`, `ColorPicker`, `Slider`, `OneTimeCodeInput` | same | 7.8 | 1.0 |
 | [ ] | `MorphToSelect`, `TableSelect`, `ModalTableSelect` | same | 7.9 | 1.0 |
-| [ ] | `ViewField`, `LivewireField`, custom fields, JavaScript fields | same | 3.17, 7.11 | 1.0 |
-| [ ] | Validation rules as methods | same | 3.18, 3.19 | 1.0 |
-| [ ] | Relationship saving | same | 3.21 | 1.0 |
+| [x] | `ViewField`, custom fields | same, with `make:duo-field` | 3.17 | 1.0 |
+| [ ] | `LivewireField`, JavaScript fields | same | 7.11 | 1.0 |
+| [x] | Validation rules as methods | same | 3.18, 3.19 | 1.0 |
+| [x] | Relationship saving | same | 3.21 | 1.0 |
 
 ## Tables
 
@@ -199,7 +204,8 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | [x] | Callout, empty state, loading indicator, notifications | same | 1.8 | 1.0 |
 | [ ] | Input, input wrapper, select, checkbox, radio, toggle, one-time code input | same | 1.9, 1.10, 7.8 | 1.0 |
 | [x] | Section, fieldset, tabs, pagination, breadcrumbs, dropdown, modal | same | 1.12, 1.13 | 1.0 |
-| [ ] | Action, form, infolist, schema, table and widget in your own Livewire components | same | 3.23, 4.8, 5.24 | 1.0 |
+| [x] | Form and schema in your own Livewire components | same | 3.23 | 1.0 |
+| [ ] | Action, infolist, table and widget in your own Livewire components | same | 4.8, 5.24 | 1.0 |
 
 ## Tooling and docs
 

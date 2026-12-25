@@ -25,6 +25,8 @@ What your property receives:
 | `select multiple`, `checkboxes`, `choice-chips multiple` | An array |
 | `checkbox`, `switch` | `true` or `false` |
 
+If you'd rather not write the fields, rules and saving yourself, [describe the form in PHP](forms/forms.md).
+
 ## Loading
 
 A button that calls the server shows a spinner until the answer is back, and can't be pressed twice. So does the submit button of a form with `wire:submit`. You don't have to do anything. To show it yourself, use `busy`.

@@ -6,7 +6,7 @@
 @endphp
 <div>
     <label class="duo-choice {{ $attributes->get('class') }}">
-        <input type="checkbox" id="{{ $control->id }}" value="{{ $value }}" @checked($checked) @if ($control->error) aria-invalid="true" @endif @if ($control->describedBy) aria-describedby="{{ $control->describedBy }}" @endif {{ $attributes->except(['id', 'class'])->class('duo-checkbox') }}>
+        <input type="checkbox" id="{{ $control->id }}" value="{{ $value }}" @checked($checked) @if ($control->error) aria-invalid="true" @endif @if ($control->describedBy) aria-describedby="{{ $control->describedBy }}" @endif {{ $control->rest($attributes)->class('duo-checkbox') }}>
         <span class="duo-choice-text"><span>{{ $label }}</span>@if ($hint)<small id="{{ $control->id }}-hint">{{ $hint }}</small>@endif</span>
     </label>
     @if ($control->error)<p class="duo-field-error" id="{{ $control->id }}-error">{{ \Duo\Support\Icon::svg('error') }}<span>{{ $control->error }}</span></p>@endif

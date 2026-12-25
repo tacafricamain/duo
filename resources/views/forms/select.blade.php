@@ -1,0 +1,1 @@
+<x-duo::select :attributes="$field->attributes" :label="$field->label" :hint="$field->hint" :error="$field->error" :optional="$field->optional" :placeholder="$field->attributes->get('placeholder')" :$options :$disabledOptions :$multiple :$searchable :$remote :value="$field->state" />

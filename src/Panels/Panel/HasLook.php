@@ -61,6 +61,10 @@ trait HasLook
 
     private ?bool $errorNotifications = null;
 
+    private bool $unsavedChangesAlerts = false;
+
+    private bool $revealablePasswords = true;
+
     /** @var array<int, string|null> */
     private array $errorMessages = [];
 
@@ -206,6 +210,22 @@ trait HasLook
         return $this;
     }
 
+    /** Asks before someone leaves a form with changes that aren't saved. A form can decide for itself: warnsAboutUnsavedChanges(). */
+    public function unsavedChangesAlerts(bool $alerts = true): self
+    {
+        $this->unsavedChangesAlerts = $alerts;
+
+        return $this;
+    }
+
+    /** Whether password fields have a button to show what was typed, also when signing in. */
+    public function revealablePasswords(bool $revealable = true): self
+    {
+        $this->revealablePasswords = $revealable;
+
+        return $this;
+    }
+
     /** Whether a click that fails shows a message. Without a choice: only when debugging is off, because Laravel's own page tells you more. */
     public function errorNotifications(?bool $errorNotifications = true): self
     {
@@ -250,6 +270,11 @@ trait HasLook
     public function getMaxContentWidth(): Width
     {
         return $this->maxContentWidth;
+    }
+
+    public function hasRevealablePasswords(): bool
+    {
+        return $this->revealablePasswords;
     }
 
     public function hasErrorPages(): bool
