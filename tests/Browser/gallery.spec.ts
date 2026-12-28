@@ -34,6 +34,12 @@ for (const path of pages) {
                 await page.goto(`${path}?dir=${dir}`);
                 expect(await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, scrollX]), `${dir} at ${width}`).toEqual([0, 0]);
             }
+
+            // And where the layout changes, because columns are at their narrowest there.
+            for (const width of [480, 640, 700, 832, 1024, 1280]) {
+                await page.setViewportSize({ width, height: 800 });
+                expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${dir} at ${width}`).toBeLessThanOrEqual(0);
+            }
         }
     });
 }

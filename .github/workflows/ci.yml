@@ -61,7 +61,16 @@ jobs:
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
         with:
           dependency-versions: ${{ matrix.versions }}
-      - run: vendor/bin/pest
+      - run: vendor/bin/pest --log-junit=junit.xml
+      # Puts what went wrong on the summary page, which can be read without signing in.
+      - if: failure()
+        run: |
+          php -r '
+            foreach (simplexml_load_file("junit.xml")->xpath("//testcase[failure or error]") as $test) {
+                $why = substr((string) ($test->failure ?: $test->error), 0, 2000);
+                echo "::error title={$test["name"]}::", str_replace(["%", "\r", "\n"], ["%25", "%0D", "%0A"], $why), "\n";
+            }
+          '
 
   quality:
     name: Code style and types

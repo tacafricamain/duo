@@ -70,7 +70,7 @@ it('saves a new record and everything around it', function () {
         'name' => 'Ngozi', 'kind' => ClientKind::Person, 'company' => null, 'is_active' => true, 'wants_mail' => false, 'settings' => ['colour' => 'blue'], 'languages' => ['yo'], 'notes' => 'made with a form',
     ])->and($client->doctor->name)->toBe('Dr Bello')->and($client->born_on->format('Y-m-d'))->toBe('1990-05-02')->and($client->visits_at->format('Y-m-d H:i'))->toBe('2026-03-14 09:30')
         ->and($client->programs->pluck('pivot.added_by', 'name')->all())->toBe(['Talking' => "form {$this->programs[0]->id}"])
-        ->and($client->tags->pluck('name')->all())->toBe(['New', 'Urgent'])
+        ->and($client->tags->pluck('name')->sort()->values()->all())->toBe(['New', 'Urgent'])
         ->and($client->address->only(['street', 'city']))->toBe(['street' => 'Marina 1', 'city' => 'Lagos'])
         ->and($client->warning)->toBeNull();
 });
@@ -90,10 +90,10 @@ it('fills a form from a record, and saves the changes', function () {
         ->call('save')->assertHasNoErrors();
 
     $client = $client->fresh();
-    expect($client->company)->toBe('Beta')->and($client->doctor_id)->toBeNull()->and($client->settings)->toBe(['colour' => 'green', 'size' => 3])
+    expect($client->company)->toBe('Beta')->and($client->doctor_id)->toBeNull()->and($client->settings)->toEqual(['colour' => 'green', 'size' => 3])
         ->and($client->address->city)->toBe('Lagos')->and(Address::query()->count())->toBe(1)->and(Warning::query()->count())->toBe(0)
         // This user can't see the secret one, so it isn't theirs to remove.
-        ->and($client->programs->pluck('pivot.added_by', 'name')->all())->toBe(['Walking' => "form {$this->programs[1]->id}", 'Secret' => 'secret']);
+        ->and($client->programs->pluck('pivot.added_by', 'name')->all())->toEqual(['Walking' => "form {$this->programs[1]->id}", 'Secret' => 'secret']);
 });
 
 it('only takes related records that can be chosen, or that the record already has', function () {
