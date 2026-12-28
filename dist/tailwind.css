@@ -1,0 +1,37 @@
+/* Optional, for apps with Tailwind 4: gives bg-duo-surface, text-duo-primary, rounded-duo-xl and so on.
+ * In resources/css/app.css, after Tailwind:   @import '../../public/vendor/duo/tailwind.css'; */
+@theme inline {
+    --color-duo-surface: var(--duo-surface);
+    --color-duo-sheet: var(--duo-sheet);
+    --color-duo-hover: var(--duo-hover);
+    --color-duo-menu: var(--duo-menu);
+    --color-duo-track: var(--duo-track);
+    --color-duo-field: var(--duo-field);
+    --color-duo-field-hover: var(--duo-field-hover);
+    --color-duo-text: var(--duo-text);
+    --color-duo-text-muted: var(--duo-text-muted);
+    --color-duo-outline: var(--duo-outline);
+    --color-duo-hairline: var(--duo-hairline);
+    --color-duo-primary: var(--duo-primary);
+    --color-duo-on-primary: var(--duo-on-primary);
+    --color-duo-primary-soft: var(--duo-primary-soft);
+    --color-duo-on-primary-soft: var(--duo-on-primary-soft);
+    --color-duo-active: var(--duo-active);
+    --color-duo-on-active: var(--duo-on-active);
+    --color-duo-error: var(--duo-error);
+    --color-duo-on-error: var(--duo-on-error);
+    --color-duo-error-soft: var(--duo-error-soft);
+    --color-duo-on-error-soft: var(--duo-on-error-soft);
+    --color-duo-success: var(--duo-success);
+    --color-duo-success-soft: var(--duo-success-soft);
+    --color-duo-on-success-soft: var(--duo-on-success-soft);
+    --color-duo-warning: var(--duo-warning);
+    --color-duo-warning-soft: var(--duo-warning-soft);
+    --color-duo-on-warning-soft: var(--duo-on-warning-soft);
+    --radius-duo-xs: var(--duo-shape-xs);
+    --radius-duo-sm: var(--duo-shape-sm);
+    --radius-duo-md: var(--duo-shape-md);
+    --radius-duo-lg: var(--duo-shape-lg);
+    --radius-duo-xl: var(--duo-shape-xl);
+    --font-duo: var(--duo-font);
+}
