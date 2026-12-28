@@ -6,8 +6,10 @@ const ci = !!process.env.CI;
 export default defineConfig({
     forbidOnly: ci,
     reporter: ci ? [['github'], ['html', { open: 'never' }]] : 'list',
-    timeout: 20_000,
-    use: { trace: 'retain-on-failure', actionTimeout: 5_000 },
+    // The demo server answers one request at a time, so a busy machine may need a while.
+    timeout: ci ? 45_000 : 20_000,
+    expect: { timeout: ci ? 15_000 : 5_000 },
+    use: { trace: 'retain-on-failure', actionTimeout: ci ? 15_000 : 5_000 },
     projects: [
         { name: 'browser', testDir: 'tests/Browser', use: devices['Desktop Chrome'] },
         { name: 'screenshots', testDir: 'tests/Screenshots', use: devices['Desktop Chrome'], snapshotPathTemplate: 'screenshots/{arg}{ext}' },

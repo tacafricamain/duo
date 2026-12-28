@@ -129,9 +129,11 @@ test('links within the panel change the page without reloading it', async ({ ins
 
 test('a link with a modifier key or a new tab is left to the browser', async ({ inside: page, context }) => {
     await page.goto('admin');
+    // A new tab, in which the browser itself asks for the page. How soon the page is there says nothing about Duo.
     const opened = context.waitForEvent('page');
+    const asked = context.waitForEvent('request', (request) => request.isNavigationRequest() && request.url().endsWith('/admin/orders'));
     await menu(page).getByRole('link', { name: 'Orders' }).click({ modifiers: ['ControlOrMeta'] });
-    await expect(await opened).toHaveURL(/admin\/orders$/);
+    await Promise.all([opened, asked]);
     await expect(page).toHaveURL(/admin$/);
 });
 
