@@ -1,0 +1,51 @@
+/* What buttons and dialogs described in PHP add to the plain ones. */
+.duo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.duo-actions.is-center { justify-content: center; }
+.duo-actions.is-end { justify-content: flex-end; }
+
+:is(.duo-button:not(.is-danger), .duo-icon-button, .duo-link).has-danger { color: var(--duo-error); }
+.duo-button.is-tonal.has-danger { background: var(--duo-error-soft); color: var(--duo-on-error-soft); }
+
+/* A button that is on or off, with an icon for each. */
+.duo-icon-on, [aria-pressed='true'] > .duo-icon-off { display: none; }
+[aria-pressed='true'] > .duo-icon-on { display: block; }
+.duo-icon-button[aria-pressed='true']:not([data-duo-reveal]) { background-color: var(--duo-active); color: var(--duo-on-active); }
+.duo-button[aria-pressed='true']:not(.is-filled, .is-danger) { background-color: var(--duo-active); color: var(--duo-on-active); }
+
+/* The number in the corner. */
+.duo-icon-button > .duo-badge { position: absolute; inset-block-start: 0; inset-inline-start: 55%; min-width: 1.125rem; padding: 0 0.25rem; font-size: 0.6875rem; line-height: 1.125rem; }
+
+button.duo-link { padding: 0; border: 0; background: none; font-size: inherit; line-height: inherit; text-align: start; cursor: pointer; }
+:is(button.duo-link, .duo-chip, .duo-menu-item):is(:disabled, [aria-disabled='true']) { opacity: 0.38; background-image: none; text-decoration: none; cursor: default; }
+:is(.duo-link, .duo-chip, .duo-menu-item)[data-loading] { opacity: 0.6; pointer-events: none; }
+button.duo-chip { margin: 0; font-family: inherit; }
+
+.duo-menu-item > span:not(.duo-badge) { flex: 1; }
+.duo-menu-item[aria-checked='true'] { color: var(--duo-primary); }
+
+.duo-dialog-text { color: var(--duo-text-muted); }
+.duo-dialog-more { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-inline-end: auto; }
+
+/* However many dialogs are open, the page behind them darkens once. */
+:is(.duo-dialog, .duo-sheet)[data-duo-under]::backdrop { background: transparent; }
+
+/* A select with buttons beside it. */
+.duo-control-row { display: flex; align-items: center; gap: 0.25rem; }
+.duo-control-row > .duo-control { flex: 1; min-width: 0; }
+
+/* The list behind the bell. */
+.duo-inbox { display: contents; }
+.duo-inbox-sheet .duo-dialog-body { gap: 0.5rem; padding-inline: 0; }
+.duo-inbox-sheet .duo-dialog-body > :is(.duo-skeleton, .duo-button) { margin-inline: 1.5rem; }
+.duo-inbox-tools { display: flex; flex-wrap: wrap; padding-inline: 0.75rem; }
+.duo-inbox-day { margin: 0; padding: 0.75rem 1.5rem 0.25rem; color: var(--duo-text-muted); font-size: 0.8125rem; font-weight: 500; line-height: 1.25rem; }
+.duo-inbox-list { margin: 0; padding: 0; list-style: none; }
+.duo-inbox-item { display: flex; align-items: flex-start; gap: 0.25rem; padding-block: 0.75rem; padding-inline: 1.5rem 0.75rem; }
+.duo-inbox-item.is-unread { background: var(--duo-primary-tint); }
+.duo-inbox-item > .duo-icon { flex: none; margin-inline-end: 0.5rem; color: var(--duo-tone-strong, var(--duo-text-muted)); }
+.duo-inbox-item > .duo-icon-button { margin-block: -0.25rem; }
+.duo-inbox-text { display: grid; flex: 1; gap: 0.125rem; min-width: 0; overflow-wrap: anywhere; }
+.duo-inbox-text > p { margin: 0; }
+.duo-inbox-item.is-unread .duo-inbox-title { font-weight: 500; }
+.duo-inbox-item .duo-inbox-time { color: var(--duo-text-muted); font-size: 0.75rem; line-height: 1rem; }
+.duo-inbox-text > .duo-actions { gap: 1rem; padding-top: 0.25rem; }

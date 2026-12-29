@@ -1,4 +1,4 @@
-import { near } from './dom';
+import { near, topDialog } from './dom';
 import { close as closePanel } from './panel';
 
 /**
@@ -7,6 +7,7 @@ import { close as closePanel } from './panel';
  *  - by the server: <x-duo::dialog :open="$editing">, which sets data-duo-shown on the box around it
  */
 
+/** Those that are open, from the lowest up, and what was pressed to open each. */
 const openers = new Map<HTMLDialogElement, HTMLElement | null>();
 const openedByServer = new WeakSet<HTMLDialogElement>();
 const closingByServer = new WeakSet<HTMLDialogElement>();
@@ -14,6 +15,11 @@ let pressed: HTMLElement | null = null;
 let pressedOutside: HTMLDialogElement | null = null;
 
 const FIELDS = ':is(input:not([type="hidden"]), select:not([tabindex="-1"]), textarea, .duo-combo-button):not(:disabled)';
+
+/** Only the one on top darkens what is behind it, so that the page never gets darker and darker. */
+function darkenOnce(): void {
+    [...openers.keys()].filter((dialog) => dialog.open).forEach((dialog, at, all) => dialog.toggleAttribute('data-duo-under', at < all.length - 1));
+}
 
 export function openDialog(dialog: HTMLDialogElement): void {
     if (dialog.open) return;
@@ -25,6 +31,7 @@ export function openDialog(dialog: HTMLDialogElement): void {
 
     closePanel();
     dialog.showModal();
+    darkenOnce();
     (dialog.querySelector<HTMLElement>('[autofocus]')
         ?? dialog.querySelector<HTMLElement>(`.duo-dialog-body ${FIELDS}`)
         ?? dialog.querySelector<HTMLElement>('.duo-dialog-actions :is(button, a)'))?.focus();
@@ -32,10 +39,10 @@ export function openDialog(dialog: HTMLDialogElement): void {
 }
 
 function returnFocus(dialog: HTMLDialogElement): void {
-    document.dispatchEvent(new Event('duo:dialog'));
-
     const opener = openers.get(dialog);
     openers.delete(dialog);
+    darkenOnce();
+    document.dispatchEvent(new Event('duo:dialog'));
 
     if (opener?.isConnected && opener.checkVisibility()) {
         opener.focus();
@@ -44,7 +51,7 @@ function returnFocus(dialog: HTMLDialogElement): void {
     }
 
     // The button went away with its row. Go to the dialog below, or else to the page's heading.
-    const heading = [...document.querySelectorAll<HTMLElement>('dialog[open]')].at(-1)?.querySelector<HTMLElement>('.duo-dialog-title')
+    const heading = topDialog()?.querySelector<HTMLElement>('.duo-dialog-title')
         ?? document.querySelector<HTMLElement>('main h1')
         ?? document.querySelector<HTMLElement>('h1');
 
@@ -54,6 +61,11 @@ function returnFocus(dialog: HTMLDialogElement): void {
 
 /** Brings the dialogs in line with what the server last said. */
 export function syncDialogs(): void {
+    // Removed from the page while open. The top one first, so that the focus ends up where it all began.
+    for (const dialog of [...openers.keys()].reverse()) {
+        if (!dialog.isConnected) returnFocus(dialog);
+    }
+
     for (const host of document.querySelectorAll('[data-duo-host]')) {
         const dialog = host.querySelector<HTMLDialogElement>(':scope > dialog');
 
@@ -69,11 +81,6 @@ export function syncDialogs(): void {
             closingByServer.add(dialog);
             dialog.close();
         }
-    }
-
-    // Removed from the page while open.
-    for (const dialog of openers.keys()) {
-        if (!dialog.isConnected) returnFocus(dialog);
     }
 }
 

@@ -42,6 +42,7 @@ class AdminPanelProvider extends PanelProvider
             ->bottomBar([Dashboard::class, Orders::class])
             ->userMenuItems([NavigationItem::make('Gallery')->url('/')->icon(Symbol::Palette)])
             ->renderHook(Hook::NavEnd, fn () => view('workbench::admin.below-menu'))
+            ->databaseNotifications()
             ->errorNotifications();
     }
 }

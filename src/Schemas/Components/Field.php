@@ -200,6 +200,8 @@ abstract class Field extends Component
         $required = $this->isRequired();
         $disabled = $this->isDisabled();
         $readOnly = $this->isReadOnly();
+        // In a form that is disabled as a whole, text can still be read well and copied.
+        $onlyShows = $readOnly || $this->getSchema()->isDisabled();
         $changes = isset($this->conditions['required']);
         $marks = $this->canBeOptional && ! $disabled && ! $readOnly && ($this->marksOptional ?? $this->getSchema()->isMarkingOptional());
 
@@ -229,8 +231,8 @@ abstract class Field extends Component
                 'aria-describedby' => trim(($hint === null ? '' : "{$id}-hint").($error === null ? '' : " {$id}-error")) ?: null,
                 'placeholder' => $this->evaluate($this->placeholder),
                 // Only a field with text in it can be read-only in HTML. The others are disabled, but still saved.
-                'disabled' => $this->isDisabledForGood() || ($readOnly && ! $this->isTyped()),
-                'readonly' => $readOnly && $this->isTyped(),
+                'disabled' => $onlyShows ? ! $this->isTyped() || ($this->isDisabledForGood() && ! $this->getSchema()->isDisabled()) : $this->isDisabledForGood(),
+                'readonly' => $onlyShows && $this->isTyped(),
                 'aria-required' => $required ? 'true' : ($changes ? 'false' : null),
                 'autofocus' => $this->autofocus,
                 ...(array) $this->evaluate($this->inputAttributes),

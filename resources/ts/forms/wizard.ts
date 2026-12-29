@@ -40,10 +40,10 @@ function draw(wizard: HTMLElement): void {
     }
 
     const show = (name: string, shown: boolean): void => {
-        const button = wizard.querySelector<HTMLElement>(`[data-duo-step-${name}]`);
-        if (!button) return;
-        button.hidden = !shown;
-        hold(button, 'hidden');
+        for (const button of wizard.querySelectorAll<HTMLElement>(`[data-duo-step-${name}]`)) {
+            button.hidden = !shown;
+            hold(button, 'hidden');
+        }
     };
 
     show('back', at > 0);

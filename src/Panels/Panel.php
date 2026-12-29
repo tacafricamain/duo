@@ -10,6 +10,7 @@ use Duo\Panels\Panel\HasAddress;
 use Duo\Panels\Panel\HasContents;
 use Duo\Panels\Panel\HasLook;
 use Duo\Panels\Panel\HasNavigation;
+use Duo\Panels\Panel\HasNotifications;
 use Duo\Schemas\Defaults;
 use Duo\Support\Appearance;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +31,7 @@ final class Panel
     use HasContents;
     use HasLook;
     use HasNavigation;
+    use HasNotifications;
 
     private bool $default = false;
 
@@ -94,6 +96,7 @@ final class Panel
         $defaults = app(Defaults::class);
         $defaults->warnsAboutUnsavedChanges = $this->unsavedChangesAlerts;
         $defaults->revealsPasswords = $this->revealablePasswords;
+        $defaults->navigates = $this->isSpa();
 
         $this->dress(Appearance::current());
     }

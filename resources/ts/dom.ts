@@ -6,6 +6,9 @@ export const rtl = (element: Element): boolean => getComputedStyle(element).dire
 export const near = <T extends HTMLElement = HTMLElement>(event: Event, selector: string): T | null =>
     event.target instanceof Element ? event.target.closest<T>(selector) : null;
 
+/** The dialog that someone can use now: the one on top. */
+export const topDialog = (): HTMLDialogElement | undefined => [...document.querySelectorAll('dialog')].find((dialog) => dialog.matches(':modal:not([data-duo-under])'));
+
 /** So that "jose" finds "José", and "eniola" finds "Ẹniọlá". */
 export const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 

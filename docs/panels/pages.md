@@ -42,7 +42,7 @@ class Reports extends Page
 
 ```blade
 {{-- resources/views/duo/admin/pages/reports.blade.php --}}
-<x-duo::page :title="$heading" :$breadcrumbs>
+<x-duo::page :title="$heading" :$breadcrumbs :$actions>
     <x-slot:actions>
         <x-duo::button icon="download" wire:click="download">Download</x-duo::button>
     </x-slot:actions>

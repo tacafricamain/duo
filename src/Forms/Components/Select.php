@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Duo\Forms\Components;
 
 use Closure;
+use Duo\Forms\Concerns\HasActions;
+use Duo\Forms\Concerns\HasOptionDialogs;
 use Duo\Forms\Concerns\HasOptions;
 use Duo\Forms\Concerns\HasRelatedOptions;
 use Duo\Schemas\Components\Field;
@@ -14,6 +16,9 @@ use LogicException;
 /** One or more from a list. */
 final class Select extends Field implements FindsOptions
 {
+    use HasActions, HasOptionDialogs {
+        HasOptionDialogs::getOwnActions insteadof HasActions;
+    }
     use HasOptions {
         getOptions as getGivenOptions;
         getLabelsFor as getGivenLabelsFor;
@@ -185,6 +190,7 @@ final class Select extends Field implements FindsOptions
             'multiple' => $this->multiple,
             'searchable' => $this->searchable,
             'remote' => $this->isRemote() ? ['schema' => $this->getSchema()->getName(), 'token' => $this->getToken()] : null,
+            'actions' => $this->viewParts(),
         ];
     }
 }

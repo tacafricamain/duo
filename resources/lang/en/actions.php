@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'create' => 'New :label',
+    'create_another' => 'Create and start another',
+    'create_submit' => 'Create',
+    'created' => ':Label created',
+    'delete' => 'Delete',
+    'delete_title' => 'Delete :label?',
+    'deleted' => ':Label deleted',
+    'edit' => 'Edit',
+    'edit_title' => 'Edit :label',
+    'force_delete' => 'Delete for good',
+    'force_delete_title' => 'Delete :label for good?',
+    'force_deleted' => ':Label deleted for good',
+    'forever' => 'This can\'t be undone.',
+    'gone' => 'This isn\'t possible any more. The page may have changed since you opened it.',
+    'not_deleted' => 'The :label couldn\'t be deleted.',
+    'not_restored' => 'The :label couldn\'t be restored.',
+    'refused' => 'You don\'t have permission to do this.',
+    'replicate' => 'Make a copy',
+    'replicate_title' => 'Copy :label',
+    'replicated' => ':Label copied',
+    'restore' => 'Restore',
+    'restored' => ':Label restored',
+    'save' => 'Save',
+    'saved' => 'Changes saved',
+    'sure' => 'Are you sure you want to do this?',
+    'too_many' => '{1} That\'s too often. Try again in 1 second.|[2,*] That\'s too often. Try again in :count seconds.',
+    'undo' => 'Undo',
+    'undo_too_late' => 'It\'s too late to undo this.',
+    'undone' => 'Restored',
+    'view' => 'View',
+    'view_title' => 'Details of :label',
+];

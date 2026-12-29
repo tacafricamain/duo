@@ -27,7 +27,12 @@ parameters:
           path: workbench/app
         # What it calls is in a trait, and a trait can't be the type of a value.
         - identifier: method.notFound
-          path: src/Schemas/LivewireHooks.php
+          paths:
+            - src/Schemas/LivewireHooks.php
+            - src/Actions/LivewireHooks.php
+            - src/Actions/Dialogs.php
+        - identifier: property.notFound
+          path: src/Actions/Dialogs.php
         # Its users come from the workbench too, and the prototypes have their own.
         - identifiers: [instanceof.alwaysFalse, function.impossibleType]
           path: prototypes/src/Demo/ClientsTable.php

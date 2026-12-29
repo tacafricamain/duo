@@ -10,6 +10,7 @@
     $placeholder ??= __('duo::ui.choose');
 @endphp
 <x-duo::field :$label :$hint :error="$control->error" :for="$control->id.($custom ? '-button' : '')" :$optional :class="$attributes->get('class')">
+    @isset($actions)<div class="duo-control-row">@endisset
     <div @class(['duo-control', 'duo-combo' => $custom]) @if ($custom) data-duo-select @if ($searchable) data-duo-searchable @endif @if ($remote) data-duo-remote="{{ json_encode($remote) }}" @endif data-duo-texts="{{ json_encode(['none' => __('duo::ui.no_matches'), 'search' => __('duo::ui.search'), 'loading' => __('duo::ui.loading')]) }}" @endif>
         <select id="{{ $control->id }}" @if ($multiple) multiple @endif @if ($custom) tabindex="-1" aria-hidden="true" @endif @if ($control->error) aria-invalid="true" @endif @if ($control->describedBy) aria-describedby="{{ $control->describedBy }}" @endif {{ $control->rest($attributes)->except('placeholder')->class(['duo-input' => ! $custom]) }}>
             @unless ($multiple)<option value="">{{ $placeholder }}</option>@endunless
@@ -28,4 +29,5 @@
         @endif
         {{ Icon::svg('keyboard_arrow_down', 'duo-select-arrow') }}
     </div>
+    @isset($actions){{ $actions }}</div>@endisset
 </x-duo::field>

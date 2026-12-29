@@ -9,7 +9,7 @@ import { keepHeld, near } from './dom';
 import { markPage, restore } from './page';
 import { listenForErrors } from './errors';
 import { openPanel } from './panel';
-import { raise, showFlashed, snackbar } from './snackbar';
+import { raise, showFlashed, snackbar, type Snackbar } from './snackbar';
 
 declare global {
     /** What Livewire calls $wire. */
@@ -18,6 +18,8 @@ declare global {
         $refresh: () => Promise<unknown>;
         findDuoOptions: (schema: string, token: string, search: string) => Promise<[value: string, label: string][] | null>;
         checkDuoStep: (schema: string, token: string, step: string) => Promise<boolean | null>;
+        undoDuoDelete: (token: string) => Promise<unknown>;
+        check: () => Promise<unknown>;
     }
 
     interface Window {
@@ -34,6 +36,8 @@ declare global {
                 onFailure: (run: () => void) => void;
             }) => void) => void;
         };
+        /** Laravel Echo, if the app uses broadcasting. */
+        Echo?: { private: (channel: string) => { notification: (run: (message: Snackbar & { type: string; stored?: boolean }) => void) => void } };
     }
 }
 
@@ -59,12 +63,15 @@ const parts: [selector: string, buttons: string, load: () => Promise<unknown>][]
         '[data-duo-step] button, [data-duo-step-next], [data-duo-copy], [data-duo-choices-all]',
         () => import('./forms'),
     ],
+    ['[data-duo-action], [data-duo-event], dialog[id^="duo-dialog-"]', '[data-duo-event]', () => import('./actions')],
+    ['[data-duo-keys]', '', () => import('./keys')],
+    ['[data-duo-poll], [data-duo-echo]', '', () => import('./inbox')],
 ];
 
 /** Someone on a slow connection may tap before the script is there. Then the tap is repeated once it is. */
 async function fetchPart([, buttons, load]: (typeof parts)[number]): Promise<void> {
     let tapped: HTMLElement | null = null;
-    const remember = (event: Event): void => { tapped = near(event, buttons); };
+    const remember = (event: Event): void => { tapped = buttons ? near(event, buttons) : null; };
 
     document.addEventListener('click', remember);
     await load().finally(() => document.removeEventListener('click', remember));
@@ -108,7 +115,7 @@ function repeatTap(): void {
     delete window.duoTap;
 
     const button = tap.on instanceof Element ? tap.on.closest<HTMLElement>('button[type="button"]') : null;
-    const ours = button?.matches('[data-duo-menu] button, [data-duo-open], [data-duo-nav-toggle], [data-duo-theme-set], [data-duo-reveal], .duo-nav-fold, [role="tab"]');
+    const ours = button?.matches('[data-duo-menu] button, [data-duo-open], [data-duo-nav-toggle], [data-duo-theme-set], [data-duo-reveal], .duo-nav-fold, [data-duo-event], [role="tab"]');
 
     // Livewire and Alpine may have handled theirs already.
     if (ours && button!.isConnected && ![...button!.attributes].some(({ name }) => /^(wire:|x-on:|@)(click|mouse|pointer)/.test(name))) button!.click();
@@ -124,7 +131,8 @@ document.addEventListener('livewire:init', () => {
     window.Livewire!.hook('morph.updating', ({ el, toEl }) => {
         keepHeld(el, toEl);
         if (el instanceof HTMLDialogElement || (el instanceof HTMLDetailsElement && el.matches('.duo-accordion, .duo-section'))) toEl.toggleAttribute('open', el.open);
-        else if (el === openPanel()) toEl.setAttribute('style', el.getAttribute('style')!);
+        if (el instanceof HTMLDialogElement) toEl.toggleAttribute('data-duo-under', el.hasAttribute('data-duo-under'));
+        if (el === openPanel()) toEl.setAttribute('style', el.getAttribute('style')!);
     });
     listenForErrors();
     window.Livewire!.hook('morph.removing', ({ el, skip }) => { if (el instanceof HTMLElement && 'duoKeep' in el.dataset) skip(); });

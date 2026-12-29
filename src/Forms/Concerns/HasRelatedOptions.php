@@ -165,6 +165,31 @@ trait HasRelatedOptions
         return $this->getLabels($query->limit(self::FOUND));
     }
 
+    /** @return class-string<Model> */
+    protected function getRelatedModel(): string
+    {
+        return $this->getRelation()->getRelated()::class;
+    }
+
+    protected function getOptionValue(Model $record): mixed
+    {
+        return $this->hasRelationship() ? $record->getAttribute($this->getKeyColumn()) : $record->getKey();
+    }
+
+    /** The record that is chosen now, unless this user couldn't choose it. */
+    protected function getChosenRecord(): ?Model
+    {
+        $value = $this->isMultiple() ? null : $this->getState();
+
+        if (! is_scalar($value) || ! $this->couldBeKey($value)) {
+            return null;
+        }
+
+        $query = in_array((string) $value, array_map(strval(...), $this->getSavedKeys()), true) ? $this->getRelation()->getRelated()->newQuery() : $this->getOptionsQuery();
+
+        return $query->where($query->qualifyColumn($this->getKeyColumn()), $value)->first();
+    }
+
     /** @return list<mixed> What the record has in the database */
     private function getSavedKeys(): array
     {

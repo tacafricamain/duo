@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Duo\Schemas\Concerns;
 
+use Closure;
 use Duo\Schemas\Components\Field;
 use Duo\Schemas\Components\Wizard;
 use Duo\Schemas\Contracts\FindsOptions;
+use Duo\Schemas\Contracts\HoldsSchemas;
 use Duo\Schemas\Schema;
 use Illuminate\Support\ViewErrorBag;
 use Livewire\Attributes\Renderless;
@@ -24,26 +26,33 @@ use function Livewire\store;
  *
  *     protected function form(Form $form): Form     $this->form
  *
- * Duo\Forms\WithForms is this trait under a friendlier name.
+ * Duo\Forms\WithForms is this trait under a friendlier name. A class and its parent can both use it, so what it
+ * remembers is protected: private properties would exist twice.
  */
 trait InteractsWithSchemas
 {
+    /** Stands for all parts of a schema together. */
+    private const string WHOLE = '*';
+
     /** @var array<string, Schema> */
-    private array $duoSchemas = [];
+    protected array $duoSchemas = [];
+
+    /** @var array<string, HoldsSchemas> Where there are more schemas, such as in dialogs that are open */
+    protected array $duoPlaces = [];
 
     /** @var array<string, array<string, string>> What the page looked like, by schema and token. See Drawing */
-    private array $duoDrawn = [];
+    protected array $duoDrawn = [];
 
     /** @var array<string, array<string, mixed>>|null The values before this request changed them, by schema and path */
-    private ?array $duoBefore = null;
+    protected ?array $duoBefore = null;
 
-    private bool $duoOnlyForms = true;
+    protected bool $duoOnlyForms = true;
 
     /** @var list<string>|null HTML that replaces only parts of the page, or null if the whole page is drawn */
-    private ?array $duoChanges = null;
+    protected ?array $duoChanges = null;
 
     /** @var array<array-key, mixed> */
-    private array $duoIslands = [];
+    protected array $duoIslands = [];
 
     public function getSchema(string $name): ?Schema
     {
@@ -54,6 +63,12 @@ trait InteractsWithSchemas
         $class = self::getSchemaMethods()[$name] ?? null;
 
         if ($class === null) {
+            foreach ($this->duoPlaces as $place) {
+                if ($schema = $place->getSchemas()[$name] ?? null) {
+                    return $schema;
+                }
+            }
+
             return null;
         }
 
@@ -87,8 +102,8 @@ trait InteractsWithSchemas
         return $known[static::class];
     }
 
-    /** @return array<string, Schema> */
-    private function getSchemas(): array
+    /** @return array<string, Schema> Those that are a method of this component */
+    private function getOwnSchemas(): array
     {
         foreach (array_keys(self::getSchemaMethods()) as $name) {
             $this->getSchema($name);
@@ -97,12 +112,18 @@ trait InteractsWithSchemas
         return $this->duoSchemas;
     }
 
+    /** @return array<string, Schema> */
+    private function getSchemas(): array
+    {
+        return array_merge($this->getOwnSchemas(), ...array_map(fn (HoldsSchemas $place): array => $place->getSchemas(), array_values($this->duoPlaces)));
+    }
+
     // --- Livewire's hooks
 
     /** Runs after your own mount(), so the record is known. Forms that you didn't fill there are filled now. */
     public function mountInteractsWithSchemas(): void
     {
-        foreach ($this->getSchemas() as $schema) {
+        foreach ($this->getOwnSchemas() as $schema) {
             $schema->fillOnce();
         }
     }
@@ -123,7 +144,7 @@ trait InteractsWithSchemas
         $this->duoBefore = [];
 
         foreach ($before as $name => $values) {
-            $this->duoSchemas[$name]->acceptChanges($values);
+            $this->getSchema($name)?->acceptChanges($values);
         }
     }
 
@@ -150,23 +171,59 @@ trait InteractsWithSchemas
             throw new MethodNotFoundException($methodName);
         }
 
-        if ($methodName === '$commit' && $this->duoBefore !== null && $this->duoOnlyForms && $this->shouldSkipRender() === false) {
-            $this->duoChanges = $this->findChanges();
+        // What you do yourself may change anything on the page.
+        $this->duoOnlyForms = $this->duoOnlyForms && in_array($methodName, ['$commit', 'findDuoOptions', 'callDuoAction', 'submitDuoDialog', 'closeDuoDialog'], true);
 
-            if ($this->duoChanges !== null) {
-                $this->skipRender();
-                // A form inside an island would otherwise make Livewire draw that whole island.
-                [$this->duoIslands, $this->islands] = [$this->islands, []];
-            }
+        if ($methodName === '$commit' && $this->duoBefore !== null) {
+            $this->drawOnlyChanges();
         } elseif ($this->duoChanges !== null && $methodName !== '$commit') {
+            $this->drawEverything();
+        }
+    }
+
+    /** Takes drawOnlyChanges() back. */
+    protected function drawEverything(): void
+    {
+        if ($this->duoChanges !== null) {
             $this->duoChanges = null;
             $this->islands = $this->duoIslands;
             store($this)->set('skipRender', false);
         }
     }
 
+    /** Sends only what looks different, unless something outside of the schemas may have changed as well. */
+    protected function drawOnlyChanges(): void
+    {
+        if (! $this->duoOnlyForms || $this->shouldSkipRender() !== false) {
+            return;
+        }
+
+        $this->duoChanges = $this->findChanges();
+
+        if ($this->duoChanges !== null) {
+            $this->skipRender();
+            // A form inside an island would otherwise make Livewire draw that whole island.
+            [$this->duoIslands, $this->islands] = [$this->islands, []];
+        }
+    }
+
     /** @return list<string>|null */
     private function findChanges(): ?array
+    {
+        return $this->duringDrawing(fn (): ?array => $this->drawChanges());
+    }
+
+    /**
+     * Draws something outside of Livewire's own drawing of the page.
+     *
+     * @internal
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $draw
+     * @return T
+     */
+    protected function duringDrawing(Closure $draw): mixed
     {
         // Blade needs to know which component it draws for, as when Livewire draws the whole page.
         $blade = app(ExtendBlade::class);
@@ -177,7 +234,7 @@ trait InteractsWithSchemas
         ];
 
         try {
-            return $this->drawChanges();
+            return $draw();
         } finally {
             array_map(fn (callable $undo): mixed => $undo(), $restore);
             $blade->endLivewireRendering();
@@ -189,13 +246,31 @@ trait InteractsWithSchemas
     {
         $changes = [];
 
-        foreach ($this->getSchemas() as $name => $schema) {
-            if ($schema->isRedrawingPage() || ! isset($this->duoDrawn[$name])) {
+        foreach ($this->duoSchemas as $name => $schema) {
+            // Then it looks the same as before.
+            if (! $schema->isChanged()) {
+                continue;
+            }
+
+            $known = $this->duoDrawn[$name] ?? null;
+
+            if ($known === null || $schema->isRedrawingPage()) {
                 return null;
             }
 
             $view = $schema->view();
-            $found = $schema->getDrawing()->changes($view->getRoot(), $this->duoDrawn[$name]);
+            // A form without live fields has no marks around its parts. It can only be the same, or not.
+            $found = isset($known[self::WHOLE]) ? ($known[self::WHOLE] === $view->fingerprint() ? [] : null) : $schema->getDrawing()->changes($view->getRoot(), $known);
+
+            if ($found === null) {
+                return null;
+            }
+
+            $changes = [...$changes, ...$found];
+        }
+
+        foreach ($this->duoPlaces as $place) {
+            $found = $place->drawChanges($this->duoDrawn);
 
             if ($found === null) {
                 return null;
@@ -232,12 +307,24 @@ trait InteractsWithSchemas
         }
 
         foreach ($this->duoSchemas as $name => $schema) {
-            if ($schema->getDrawnView() !== null && $schema->isLive()) {
-                $this->duoDrawn[$name] = $schema->getDrawing()->fingerprints($schema->getDrawnView()->getRoot());
+            $view = $schema->getDrawnView();
+
+            if ($view !== null && $schema->isLive()) {
+                $this->duoDrawn[$name] = $schema->getDrawing()->fingerprints($view->getRoot());
+            } elseif ($view !== null && $this->duoPlaces !== []) {
+                $this->duoDrawn[$name] = [self::WHOLE => $view->fingerprint()];
             }
         }
 
-        return $this->duoDrawn;
+        $drawn = array_intersect_key($this->duoDrawn, self::getSchemaMethods());
+
+        foreach ($this->duoPlaces as $place) {
+            [$html, $known] = $place->finish($this->shouldSkipRender() === false);
+            $this->renderedIslandFragments = [...$this->renderedIslandFragments, ...$html];
+            $drawn = [...$drawn, ...$known];
+        }
+
+        return $drawn;
     }
 
     // --- What the browser can ask for

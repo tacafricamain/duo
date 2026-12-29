@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        foreach (['ada@example.com' => ['Ada Example', 'admin'], 'vera@example.com' => ['Vera Visitor', 'visitor']] as $email => [$name, $role]) {
+        foreach (['ada@example.com' => ['Ada Example', 'admin'], 'bola@example.com' => ['Bola Example', 'admin'], 'vera@example.com' => ['Vera Visitor', 'visitor']] as $email => [$name, $role]) {
             User::query()->forceCreate(['name' => $name, 'email' => $email, 'role' => $role, 'password' => Hash::make(self::PASSWORD), 'email_verified_at' => now()]);
         }
 

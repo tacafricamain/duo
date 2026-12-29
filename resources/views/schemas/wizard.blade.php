@@ -18,6 +18,9 @@
         <x-duo::button variant="text" data-duo-step-back hidden>{{ __('duo::forms.back') }}</x-duo::button>
         <span role="status" data-duo-step-count></span>
         <x-duo::button data-duo-step-next>{{ __('duo::forms.next') }}</x-duo::button>
-        @if ($canSubmit)<x-duo::button type="submit" data-duo-step-submit hidden>{{ $submitLabel }}</x-duo::button>@endif
+        @if ($canSubmit)
+            @foreach ($extraSubmits as $call => $text)<x-duo::button variant="tonal" wire:click="{{ $call }}" data-duo-step-submit hidden>{{ $text }}</x-duo::button>@endforeach
+            <x-duo::button type="submit" data-duo-step-submit hidden>{{ $submitLabel }}</x-duo::button>
+        @endif
     </div>
 </div>

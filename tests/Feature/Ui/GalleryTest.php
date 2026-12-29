@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$pages = ['/', ...array_map(fn (string $page) => "/gallery/{$page}", ['buttons', 'status', 'fields', 'choices', 'pickers', 'containers', 'overlays', 'icons', 'live']), '/examples/clients', '/examples/client', '/examples/focus', '/examples/sign-in'];
+$pages = ['/', ...array_map(fn (string $page) => "/gallery/{$page}", ['buttons', 'status', 'fields', 'choices', 'pickers', 'containers', 'overlays', 'icons', 'live']), '/actions/every', '/examples/clients', '/examples/client', '/examples/focus', '/examples/sign-in'];
 
 it('shows every gallery page', function (string $page) {
     $this->withoutExceptionHandling()->get($page)->assertOk();

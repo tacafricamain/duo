@@ -89,7 +89,8 @@ final class Wizard extends Layout
             'label' => $this->evaluate($this->label),
             'steps' => array_map(fn (Step $step): array => $step->getHead(), $this->getSteps()),
             'skippable' => $this->skippable,
-            'submitLabel' => $this->evaluate($this->submitLabel) ?? __('duo::forms.save'),
+            'submitLabel' => $this->evaluate($this->submitLabel) ?? $this->getSchema()->getSubmitLabel() ?? __('duo::forms.save'),
+            'extraSubmits' => $this->getSchema()->getExtraSubmits(),
             'schemaName' => $this->getSchema()->getName(),
             'canSubmit' => ! $this->isDisabled(),
         ];

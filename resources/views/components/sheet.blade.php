@@ -7,7 +7,7 @@
     $rest = $attributes->whereDoesntStartWith(['wire:submit', 'action', 'method', 'enctype']);
 @endphp
 {{-- The box around it tells the script when the server wants it open. While it is open, updates leave it open. --}}
-<div data-duo-host @if ($open) data-duo-shown @endif style="display: contents">
+<div data-duo-host @if ($id) wire:key="{{ $id }}-host" @endif @if ($open) data-duo-shown @endif style="display: contents">
     <dialog @if ($id) id="{{ $id }}" @endif aria-label="{{ $title }}" @if ($dismissible) data-duo-dismissible @endif {{ $rest->class(['duo-sheet', "is-{$side}" => $side !== 'end']) }}>
         @if ($form->isNotEmpty())<form {{ $form }}>@if ($form->has('action') && strtolower($form->get('method', 'get')) !== 'get')@csrf @endif @endif
         <div class="duo-dialog-head">

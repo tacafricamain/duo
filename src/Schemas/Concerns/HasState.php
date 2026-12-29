@@ -201,7 +201,11 @@ trait HasState
     /** The value in the record. A relationship looks for it somewhere else. */
     protected function fromRecord(): mixed
     {
-        return data_get($this->getRecord(), $this->getName());
+        $record = $this->getRecord();
+        $first = Str::before($this->getName(), '.');
+
+        // "notify" in a form about a client is something that the client knows nothing of.
+        return $record?->hasAttribute($first) || $record?->isRelation($first) ? data_get($record, $this->getName()) : $this->evaluate($this->default, ['state' => null]);
     }
 
     /** @internal */

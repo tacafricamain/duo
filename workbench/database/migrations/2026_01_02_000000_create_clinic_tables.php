@@ -37,6 +37,7 @@ return new class extends Migration
             $table->json('settings')->nullable();
             $table->json('languages')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('addresses', function (Blueprint $table): void {

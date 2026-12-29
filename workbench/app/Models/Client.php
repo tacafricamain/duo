@@ -10,15 +10,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Workbench\App\ClientKind;
 
 /**
  * Has no $fillable on purpose: a form only saves its own fields, so it works without.
  *
  * @property string $name
+ * @property array<string, mixed>|null $settings
  */
 class Client extends Model
 {
+    use SoftDeletes;
+
     protected function casts(): array
     {
         return ['kind' => ClientKind::class, 'born_on' => 'date', 'visits_at' => 'datetime', 'is_active' => 'boolean', 'wants_mail' => 'boolean', 'settings' => 'array', 'languages' => 'array'];

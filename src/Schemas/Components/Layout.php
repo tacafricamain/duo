@@ -7,6 +7,7 @@ namespace Duo\Schemas\Components;
 use Duo\Schemas\Concerns\HasChildren;
 use Duo\Schemas\Concerns\HasRelationship;
 use Duo\Schemas\Path;
+use Duo\Schemas\Schema;
 
 /** A component that arranges others. */
 abstract class Layout extends Component
@@ -17,6 +18,14 @@ abstract class Layout extends Component
     protected bool $isWide = true;
 
     private ?string $childPath = null;
+
+    public function attachTo(Schema $schema, ?Component $parent, string $key): void
+    {
+        parent::attachTo($schema, $parent, $key);
+
+        // What is inside belongs to another schema until it is attached again.
+        $this->attached = null;
+    }
 
     /** Keeps the values of what is inside in an array of their own: with "address", a field "city" is at address.city. */
     public function statePath(string $path): static

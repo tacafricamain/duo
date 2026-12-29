@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Duo\Panels\Pages;
 
+use Duo\Actions\WithActions;
 use Duo\Panels\Navigation\NavigationItem;
 use Duo\Panels\Panel;
 use Duo\Support\ReadsSettings;
@@ -38,6 +39,7 @@ abstract class Page extends Component
 {
     use AuthorizesPage;
     use ReadsSettings;
+    use WithActions;
 
     /** Whether the signed-in user may open this page. Checked on every request, and for the menu. */
     public static function canAccess(): bool
@@ -240,6 +242,7 @@ abstract class Page extends Component
             // The layout without a menu shows the title itself.
             'heading' => $this->getLayout() === 'duo::panels.focus' ? null : $this->getHeading(),
             'breadcrumbs' => Panel::get()->hasBreadcrumbs() ? $this->getBreadcrumbs() : [],
+            'actions' => $this->drawActions(),
             ...$this->getViewData(),
         ])->layout($this->getLayout(), [
             'title' => $this->getTitle(),

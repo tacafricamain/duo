@@ -35,6 +35,10 @@
             <x-duo::nav-item href="/forms/client" icon="person">Client</x-duo::nav-item>
             <x-duo::nav-item href="/forms/wizard" icon="list">In steps</x-duo::nav-item>
         </x-duo::nav-group>
+        <x-duo::nav-group label="Actions">
+            <x-duo::nav-item href="/actions/every" icon="touch_app">Every action</x-duo::nav-item>
+            <x-duo::nav-item href="/actions/clients" icon="group">On a list</x-duo::nav-item>
+        </x-duo::nav-group>
         <x-duo::nav-group label="Example screens">
             <x-duo::nav-item href="/examples/clients" icon="group">Clients</x-duo::nav-item>
             <x-duo::nav-item href="/examples/client" icon="person">Profile</x-duo::nav-item>

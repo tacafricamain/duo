@@ -5,13 +5,18 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Workbench\App\Clients;
 use Workbench\App\Livewire\ClientForm;
+use Workbench\App\Livewire\ClientList;
 use Workbench\App\Livewire\ClientWizard;
+use Workbench\App\Livewire\EveryAction;
 use Workbench\App\Livewire\EveryField;
 use Workbench\App\Livewire\Live;
 
 // Every page takes ?theme=dark, ?dir=rtl and ?color=%23c2410c.
 Route::view('/', 'workbench::gallery.home');
 Route::livewire('/gallery/live', Live::class);
+
+Route::livewire('/actions/every', EveryAction::class);
+Route::livewire('/actions/clients', ClientList::class);
 
 Route::livewire('/forms/fields', EveryField::class);
 Route::livewire('/forms/wizard', ClientWizard::class);

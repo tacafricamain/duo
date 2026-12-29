@@ -11,6 +11,7 @@ use Duo\Panels\Discovery\Manifest;
 use Duo\Panels\Panel;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
@@ -35,7 +36,12 @@ final class DoctorCommand extends Command
         $this->problems = 0;
         $live = $this->option('live') || app()->isProduction();
         $this->assets();
-        $this->check('There is a panel', Panel::all() !== [], 'Make one with: php artisan duo:install');
+
+        // Duo's components and forms work without one.
+        if (Panel::all() === []) {
+            $this->components->twoColumnDetail('Panels', 'none');
+            $this->line('  Only needed for an admin area. Make one with: php artisan duo:install');
+        }
 
         foreach (Panel::all() as $panel) {
             $this->panelIsFine($panel, $live);
@@ -101,6 +107,12 @@ final class DoctorCommand extends Command
             $table = config("auth.passwords.{$panel->getPasswordBrokerName()}.table");
             $exists = $this->attempt(fn (): bool => $this->attempt(fn () => $panel->passwordBroker()) !== null && ($table === null || Schema::hasTable($table)));
             $this->check("{$id}: passwords can be reset", $exists === true, 'Look at "passwords" in config/auth.php, and run: php artisan migrate');
+        }
+
+        if ($panel->hasDatabaseNotifications()) {
+            $table = $this->attempt(fn (): bool => Schema::hasTable('notifications'));
+            $this->check("{$id}: there is a table for notifications", $table === true, 'Run: php artisan make:notifications-table, and then: php artisan migrate');
+            $this->check("{$id}: {$model} can get notifications", method_exists($model, 'notifications'), 'Add to it: use '.Notifiable::class.';');
         }
 
         if ($live && ($panel->hasPasswordReset() || $panel->hasEmailVerification() || $panel->hasEmailChangeVerification())) {

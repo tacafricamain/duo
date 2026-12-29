@@ -33,19 +33,19 @@ function outline(array $groups): array
 
 it('lists the pages someone may see, in groups', function () {
     $page = $this->actingAs(user())->get('/admin')->assertOk();
-    expect(menu($page))->toBe(['*Dashboard', 'New doctor', 'Orders', 'Settings', 'Gallery'])
+    expect(menu($page))->toBe(['*Dashboard', 'New doctor', 'Orders', 'Clients', 'Settings', 'Gallery'])
         ->and($page->getContent())->toContain('>Shop</p>')->toContain('Below the menu')->not->toContain('Only for the owner');
 
-    expect(menu($this->flushSession()->actingAs(user(['role' => 'owner']))->get('/admin')))->toBe(['*Dashboard', 'Secret', 'New doctor', 'Orders', 'Settings', 'Gallery']);
+    expect(menu($this->flushSession()->actingAs(user(['role' => 'owner']))->get('/admin')))->toBe(['*Dashboard', 'Secret', 'New doctor', 'Orders', 'Clients', 'Settings', 'Gallery']);
 });
 
 it('marks where you are, and only there', function (string $path, array $menu) {
     expect(menu($this->actingAs(user())->get($path)->assertOk()))->toBe($menu);
 })->with([
-    'a page' => ['/admin/orders', ['Dashboard', 'New doctor', '*Orders', 'Returned orders', 'Settings', 'Gallery']],
-    'a page below another' => ['/admin/orders/returned', ['Dashboard', 'New doctor', 'Orders', '*Returned orders', 'Settings', 'Gallery']],
-    'a page of a cluster' => ['/admin/settings/billing', ['Dashboard', 'New doctor', 'Orders', '*Settings', 'Gallery']],
-    'a page that isn\'t in the menu' => ['/admin/profile', ['Dashboard', 'New doctor', 'Orders', 'Settings', 'Gallery']],
+    'a page' => ['/admin/orders', ['Dashboard', 'New doctor', '*Orders', 'Returned orders', 'Clients', 'Settings', 'Gallery']],
+    'a page below another' => ['/admin/orders/returned', ['Dashboard', 'New doctor', 'Orders', '*Returned orders', 'Clients', 'Settings', 'Gallery']],
+    'a page of a cluster' => ['/admin/settings/billing', ['Dashboard', 'New doctor', 'Orders', 'Clients', '*Settings', 'Gallery']],
+    'a page that isn\'t in the menu' => ['/admin/profile', ['Dashboard', 'New doctor', 'Orders', 'Clients', 'Settings', 'Gallery']],
 ]);
 
 it('sorts, groups and nests', function () {

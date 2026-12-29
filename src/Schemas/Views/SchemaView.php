@@ -82,6 +82,20 @@ final class SchemaView implements Htmlable
         return new HtmlString(implode('', array_map(fn (FieldView $field): string => $field->toHtml(), $fields)));
     }
 
+    /**
+     * Different whenever anything in it would look different.
+     *
+     * @internal
+     */
+    public function fingerprint(): string
+    {
+        $all = function (ComponentView $component) use (&$all): string {
+            return $component->fingerprint().implode('', array_map($all, $component->children));
+        };
+
+        return hash('xxh32', $all($this->root));
+    }
+
     /** @internal */
     public function getRoot(): ComponentView
     {

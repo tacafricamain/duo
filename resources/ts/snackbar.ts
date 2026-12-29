@@ -1,10 +1,27 @@
+import { topDialog } from './dom';
+
 /** Short messages at the bottom of the screen. */
+
+/** Such as Undo. It runs your function, sends an event that Livewire can listen to, or is a link. */
+export interface SnackbarButton {
+    label: string;
+    run?: () => void;
+    event?: string;
+    detail?: unknown;
+    url?: string;
+    newTab?: boolean;
+    /** What Duo's own Undo button sends to the component that deleted something, or to another one with actions. */
+    undo?: string;
+    component?: string;
+}
 
 export interface Snackbar {
     message: string;
-    tone?: 'success' | 'error';
-    /** A button, such as Undo. It runs your function, or sends an event that Livewire can listen to. */
-    action?: { label: string; run?: () => void; event?: string; detail?: unknown };
+    /** A line below the message. */
+    text?: string;
+    tone?: 'success' | 'warning' | 'error';
+    action?: SnackbarButton | SnackbarButton[];
+    /** 0 stays until someone closes it. */
     seconds?: number;
 }
 
@@ -23,14 +40,50 @@ function host(): HTMLElement | null {
 export function raise(): void {
     const box = host();
     if (!box) return;
-    const parent = [...document.querySelectorAll('dialog:modal')].at(-1) ?? document.body;
+    const parent = topDialog() ?? document.body;
     if (box.parentElement !== parent) parent.append(box);
     else if (box.matches(':popover-open')) box.hidePopover();
     box.showPopover();
 }
 
+/** A component on this page that can bring back what was deleted. The one that deleted it may be gone, after a redirect. */
+function undoer({ component = '' }: SnackbarButton): Wire | undefined {
+    return [component, ...[...document.querySelectorAll('[wire\\:id]')].map((element) => element.getAttribute('wire:id')!)]
+        .map((id) => window.Livewire?.find(id))
+        .find((wire) => wire?.get('duoDialogs') !== undefined);
+}
+
+function makeButton(button: SnackbarButton, close: () => void): HTMLElement {
+    const element = document.createElement(button.url ? 'a' : 'button');
+    element.className = 'duo-button is-text';
+    element.textContent = button.label;
+
+    if (element instanceof HTMLAnchorElement) {
+        element.href = button.url!;
+        if (button.newTab) Object.assign(element, { target: '_blank', rel: 'noopener' });
+    } else {
+        element.type = 'button';
+    }
+
+    if (button.undo && !undoer(button)) {
+        element.hidden = true;
+        // Straight after a redirect, Livewire hasn't started yet.
+        document.addEventListener('livewire:initialized', () => { element.hidden = !undoer(button); }, { once: true });
+    }
+
+    element.addEventListener('click', () => {
+        close();
+        button.run?.();
+        if (button.event) window.dispatchEvent(new CustomEvent(button.event, { detail: button.detail ?? {} }));
+        if (button.undo) void undoer(button)?.undoDuoDelete(button.undo);
+    });
+
+    return element;
+}
+
 export function snackbar(input: string | Snackbar): void {
-    const { message, tone, action, seconds = action ? 10 : 6 } = typeof input === 'string' ? { message: input } as Snackbar : input;
+    const { message, text, tone, action = [], seconds } = typeof input === 'string' ? { message: input } as Snackbar : input;
+    const buttons = Array.isArray(action) ? action : [action];
     const box = host();
 
     if (!box) {
@@ -42,22 +95,15 @@ export function snackbar(input: string | Snackbar): void {
     raise();
 
     const bar = document.createElement('div');
+    const close = (): void => bar.remove();
     bar.className = `duo-snackbar${tone ? ` is-${tone}` : ''}`;
-    const text = document.createElement('span');
-    text.textContent = message;
-    bar.append(text);
+    const words = document.createElement('span');
+    words.textContent = message;
 
-    if (action) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'duo-button is-text';
-        button.textContent = action.label;
-        button.onclick = () => {
-            bar.remove();
-            action.run?.();
-            if (action.event) window.dispatchEvent(new CustomEvent(action.event, { detail: action.detail ?? {} }));
-        };
-        bar.append(button);
+    if (text) {
+        const more = document.createElement('small');
+        more.textContent = text;
+        words.append(' ', more);
     }
 
     const dismiss = document.createElement('button');
@@ -65,26 +111,28 @@ export function snackbar(input: string | Snackbar): void {
     dismiss.className = 'duo-icon-button';
     dismiss.setAttribute('aria-label', box.dataset.duoCloseText!);
     dismiss.innerHTML = '<svg class="duo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
-    dismiss.onclick = () => bar.remove();
-    bar.append(dismiss);
+    dismiss.onclick = close;
+    bar.append(words, ...buttons.map((button) => makeButton(button, close)), dismiss);
     box.append(bar);
     if (box.childElementCount > 3) box.firstElementChild!.remove();
 
+    if (seconds === 0) return;
+
     // Stays while someone is reading it or about to use its button.
-    let left = seconds * 1000;
+    let left = (seconds ?? (buttons.length ? 10 : 6)) * 1000;
     const tick = window.setInterval(() => {
         if (!bar.isConnected) return clearInterval(tick);
-        if (!bar.matches(':hover, :focus-within') && !document.hidden && (left -= 250) <= 0) bar.remove();
+        if (!bar.matches(':hover, :focus-within') && !document.hidden && (left -= 250) <= 0) close();
     }, 250);
 }
 
 window.addEventListener('duo-snackbar', (event) => snackbar((event as CustomEvent<Snackbar>).detail));
 
-/** A message that came along with a redirect. */
+/** Messages that came along with the page, such as after a redirect. */
 export function showFlashed(): void {
     const box = host();
-    const message = box?.dataset.duoMessage;
-    if (!box || !message) return;
-    delete box.dataset.duoMessage;
-    snackbar(JSON.parse(message));
+    const messages = box?.dataset.duoMessages;
+    if (!box || !messages) return;
+    delete box.dataset.duoMessages;
+    (JSON.parse(messages) as (string | Snackbar)[]).forEach(snackbar);
 }

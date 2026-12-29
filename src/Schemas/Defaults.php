@@ -11,4 +11,7 @@ final class Defaults
 
     /** Whether a password field has a button to show what was typed. */
     public bool $revealsPasswords = true;
+
+    /** Whether going to another page keeps this one open until the next is there, as with wire:navigate. */
+    public bool $navigates = false;
 }

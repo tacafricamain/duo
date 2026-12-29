@@ -1,4 +1,4 @@
-<x-duo::page :title="$heading" :$breadcrumbs>
+<x-duo::page :title="$heading" :$breadcrumbs :$actions>
     @if ($widgets === [])
         <x-duo::empty :title="__('duo::panels.no_widgets')">{{ __('duo::panels.no_widgets_text') }}</x-duo::empty>
     @else

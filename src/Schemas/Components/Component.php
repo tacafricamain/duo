@@ -7,12 +7,14 @@ namespace Duo\Schemas\Components;
 use Closure;
 use Duo\Schemas\Concerns\HasConditions;
 use Duo\Schemas\Concerns\HasPlace;
+use Duo\Schemas\Contracts\Part;
 use Duo\Schemas\Get;
 use Duo\Schemas\Schema;
 use Duo\Schemas\Set;
 use Duo\Schemas\Views\ComponentView;
 use Duo\Support\Evaluator;
 use Duo\Ui\Attributes;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use LogicException;
@@ -158,15 +160,33 @@ abstract class Component
             return $value;
         }
 
+        [$named, $typed] = $this->getContext();
+
+        // An option of a select has a record of its own.
+        if (($more['record'] ?? null) instanceof Model) {
+            $typed[Model::class] = fn (): Model => $more['record'];
+        }
+
+        return Evaluator::run($value, [...$named, ...array_map(fn (mixed $item): Closure => fn (): mixed => $item, $more)], $typed, $this->describe());
+    }
+
+    /**
+     * What a closure of this component can ask for: by name, and by type.
+     *
+     * @internal
+     *
+     * @return array{array<string, Closure(): mixed>, array<class-string, Closure(): mixed>}
+     */
+    public function getContext(): array
+    {
         $schema = $this->getSchema();
         $get = fn (): Get => new Get($schema, $this->getContainerPath());
         $set = fn (): Set => new Set($schema, $this->getContainerPath());
         $self = fn (): Component => $this;
         $livewire = fn (): ?object => $schema->getLivewire();
 
-        return Evaluator::run($value, [
-            ...array_map(fn (mixed $item): Closure => fn (): mixed => $item, $more),
-            ...(array_key_exists('state', $more) ? [] : ['state' => fn (): mixed => $this->getState()]),
+        return [[
+            'state' => fn (): mixed => $this->getState(),
             'get' => $get,
             'set' => $set,
             'record' => fn (): ?Model => $this->getRecord(),
@@ -181,7 +201,7 @@ abstract class Component
             static::class => $self,
             ...($schema->getLivewire() === null ? [] : [$schema->getLivewire()::class => $livewire]),
             Model::class => fn (): ?Model => $this->getRecord(),
-        ], $this->describe());
+        ]];
     }
 
     /** What it holds: one value for a field, and all values inside for a layout. */
@@ -225,6 +245,40 @@ abstract class Component
     protected function describe(): string
     {
         return class_basename($this);
+    }
+
+    // --- What it holds besides other components, such as buttons
+
+    /** @return list<Part> */
+    protected function parts(): array
+    {
+        return [];
+    }
+
+    /**
+     * @internal
+     *
+     * @return list<Part>
+     */
+    final public function getParts(): array
+    {
+        $parts = $this->parts();
+
+        foreach ($parts as $part) {
+            $part->attachTo($this);
+        }
+
+        return $parts;
+    }
+
+    /**
+     * The parts as a screen may see them, without those that this user may not see.
+     *
+     * @return list<Htmlable>
+     */
+    protected function viewParts(): array
+    {
+        return array_values(array_filter(array_map(fn (Part $part): ?Htmlable => $part->toView(), $this->getParts())));
     }
 
     // --- Life of a value. Layouts pass these on to what is inside.

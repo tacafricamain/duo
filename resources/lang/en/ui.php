@@ -11,6 +11,7 @@ return [
     'clear' => 'Clear',
     'close' => 'Close',
     'dark' => 'Dark',
+    'failed' => 'That didn\'t work, so nothing has changed. Try it again.',
     'light' => 'Light',
     'loading' => 'Loading',
     'menu' => 'Main menu',

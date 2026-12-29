@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Duo\Forms\Components;
 
 use Closure;
+use Duo\Forms\Concerns\HasActions;
 use Duo\Schemas\Components\Field;
 use Duo\Schemas\Defaults;
 use Duo\Support\Symbol;
@@ -12,6 +13,8 @@ use Duo\Support\Symbol;
 /** One line of text, or a number. */
 final class TextInput extends Field
 {
+    use HasActions;
+
     protected string $view = 'duo::forms.text-input';
 
     private string $type = 'text';
@@ -312,6 +315,7 @@ final class TextInput extends Field
             'copyable' => (bool) $this->evaluate($this->copyable),
             'suggestions' => array_values((array) $this->evaluate($this->suggestions)),
             'count' => $this->counts ? $this->evaluate($this->maxLength) ?? 0 : null,
+            'actions' => $this->viewParts(),
         ];
     }
 }

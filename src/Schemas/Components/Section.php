@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Duo\Schemas\Components;
 
 use Closure;
+use Duo\Schemas\Contracts\Part;
 use Duo\Support\Symbol;
 use Illuminate\Contracts\Support\Htmlable;
 
@@ -44,12 +45,19 @@ final class Section extends Layout
         return $this;
     }
 
-    /** Puts something at the end of the title: a view or other HTML, such as a button. */
+    /** Puts something at the end of the title: a button such as Action::make('call'), or a view or other HTML. */
     public function end(Htmlable|Closure|null $end): static
     {
         $this->end = $end;
 
         return $this;
+    }
+
+    protected function parts(): array
+    {
+        $end = $this->remember('end', fn (): mixed => $this->evaluate($this->end));
+
+        return $end instanceof Part ? [$end] : [];
     }
 
     /** People can fold it. An error inside unfolds it. */
@@ -75,7 +83,7 @@ final class Section extends Layout
             'title' => $this->evaluate($this->title),
             'description' => $this->evaluate($this->description),
             'icon' => $this->evaluate($this->icon),
-            'end' => $this->evaluate($this->end),
+            'end' => $this->parts() === [] ? $this->remember('end', fn (): mixed => $this->evaluate($this->end)) : $this->viewParts()[0] ?? null,
             'level' => min(4, 2 + $this->countAround(self::class)),
             'columns' => $this->getColumns(),
             'collapsible' => $this->collapsible,

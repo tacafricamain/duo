@@ -47,6 +47,11 @@ class Schema implements Htmlable
 
     private bool|Closure $disabled = false;
 
+    private ?string $submitLabel = null;
+
+    /** @var array<string, string> */
+    private array $extraSubmits = [];
+
     private bool $marksOptional = true;
 
     private bool $redrawsPage = false;
@@ -65,6 +70,8 @@ class Schema implements Htmlable
     private int $fieldsAt = -1;
 
     private bool $isFilled = false;
+
+    private bool $isChanged = false;
 
     private ?Drawing $drawing = null;
 
@@ -276,6 +283,37 @@ class Schema implements Htmlable
         return (bool) $this->evaluate($this->disabled);
     }
 
+    /**
+     * What the buttons at the end say, for a wizard that has them at its last step.
+     *
+     * @internal
+     *
+     * @param  array<string, string>  $extra  Labels, by the call to Livewire that they make
+     */
+    public function submits(string $label, array $extra): static
+    {
+        $this->submitLabel = $label;
+        $this->extraSubmits = $extra;
+
+        return $this;
+    }
+
+    /** @internal */
+    public function getSubmitLabel(): ?string
+    {
+        return $this->submitLabel;
+    }
+
+    /**
+     * @internal
+     *
+     * @return array<string, string>
+     */
+    public function getExtraSubmits(): array
+    {
+        return $this->extraSubmits;
+    }
+
     public function isMarkingOptional(): bool
     {
         return $this->marksOptional;
@@ -302,12 +340,25 @@ class Schema implements Htmlable
             return $value;
         }
 
+        [$named, $typed] = $this->getContext();
+
+        return Evaluator::run($value, [...$named, ...array_map(fn (mixed $item): Closure => fn (): mixed => $item, $more)], $typed, "{$this->name}()");
+    }
+
+    /**
+     * What a closure at this level can ask for: by name, and by type.
+     *
+     * @internal
+     *
+     * @return array{array<string, Closure(): mixed>, array<class-string, Closure(): mixed>}
+     */
+    public function getContext(): array
+    {
         $get = fn (): Get => new Get($this, $this->getStatePath());
         $set = fn (): Set => new Set($this, $this->getStatePath());
         $livewire = fn (): ?object => $this->getLivewire();
 
-        return Evaluator::run($value, [
-            ...array_map(fn (mixed $item): Closure => fn (): mixed => $item, $more),
+        return [[
             'get' => $get,
             'set' => $set,
             'state' => fn (): mixed => $this->getRawValue($this->getStatePath()),
@@ -321,7 +372,7 @@ class Schema implements Htmlable
             self::class => fn (): self => $this,
             ...($this->hasLivewire ? [$this->holder::class => $livewire] : []),
             Model::class => fn (): ?Model => $this->getRecord(),
-        ], "{$this->name}()");
+        ]];
     }
 
     // --- Finding fields
@@ -475,7 +526,18 @@ class Schema implements Htmlable
         }
 
         data_set($this->holder, $path, $value);
+        $this->isChanged = true;
         $this->flush();
+    }
+
+    /**
+     * Whether a value changed in this request.
+     *
+     * @internal
+     */
+    public function isChanged(): bool
+    {
+        return $this->isChanged;
     }
 
     /**
@@ -560,6 +622,7 @@ class Schema implements Htmlable
     {
         $this->flush();
         $changed = $kept = [];
+        $wasChanged = $this->isChanged;
 
         foreach (array_keys($this->index()) as $path) {
             $field = $this->getFieldAt($path);
@@ -582,6 +645,8 @@ class Schema implements Htmlable
         foreach ($kept as $path => $value) {
             $this->setRawValue($path, $value);
         }
+
+        $this->isChanged = $wasChanged || $changed !== [];
 
         foreach ($changed as $path => $was) {
             $field = $this->getFieldAt($path);

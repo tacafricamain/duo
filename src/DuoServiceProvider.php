@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Duo;
 
 use Composer\InstalledVersions;
+use Duo\Actions\LivewireHooks as ActionHooks;
 use Duo\Forms\Commands\MakeFieldCommand;
+use Duo\Notifications\Inbox;
+use Duo\Notifications\Outbox;
 use Duo\Panels\Auth\SendVerificationEmail;
 use Duo\Panels\Commands;
 use Duo\Panels\CurrentPanel;
@@ -41,6 +44,7 @@ final class DuoServiceProvider extends ServiceProvider
         $this->app->scoped(Appearance::class);
         $this->app->scoped(CurrentPanel::class);
         $this->app->scoped(Defaults::class);
+        $this->app->scoped(Outbox::class);
         $this->app->singleton(PanelRegistry::class);
         $this->app->singleton(Manifest::class, fn (Application $app): Manifest => new Manifest($app->make('files'), $app->bootstrapPath('cache/duo.php')));
         $this->app->bind(SendEmailVerificationNotification::class, SendVerificationEmail::class);
@@ -53,6 +57,10 @@ final class DuoServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'duo');
 
         LivewireHooks::register();
+        ActionHooks::register();
+        // Last, because the others may have something to say.
+        Outbox::register();
+        Livewire::component('duo-notifications', Inbox::class);
         $this->bootPanels();
 
         if ($this->app->runningInConsole()) {

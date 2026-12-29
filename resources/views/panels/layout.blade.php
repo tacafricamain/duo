@@ -24,6 +24,9 @@
     @endif
     <x-slot:end>
         {{ $hook(Hook::TopbarEnd) }}
+        @if ($user !== null && ($panel->hasDatabaseNotifications() || $panel->hasBroadcasting()))
+            <livewire:duo-notifications :list="$panel->hasDatabaseNotifications()" :poll="$panel->getDatabaseNotificationsPolling()" :broadcasting="$panel->hasBroadcasting()" />
+        @endif
         @if ($panel->hasUserMenu() && $user !== null)
             <x-duo::account-menu :name="$user->name" :email="$user->email" :photo="$user->avatar" :themes="$panel->hasThemeSwitcher()">
                 @if ($panel->hasProfile())<x-duo::menu-item icon="person" :href="$panel->route('auth.profile')">{{ __('duo::panels.profile') }}</x-duo::menu-item>@endif

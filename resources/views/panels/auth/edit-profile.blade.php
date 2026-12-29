@@ -1,5 +1,5 @@
 @php($canReveal = \Duo\Panels\Panel::get()->hasRevealablePasswords())
-<x-duo::page :title="$heading" :$breadcrumbs>
+<x-duo::page :title="$heading" :$breadcrumbs :$actions>
     <form wire:submit="save" class="duo-stack">
         <x-duo::section :title="__('duo::panels.about_you')">
             <x-duo::input :label="__('duo::panels.name')" wire:model="name" autocomplete="name" required />

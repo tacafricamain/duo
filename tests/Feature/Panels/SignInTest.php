@@ -9,6 +9,7 @@ use Duo\Panels\Panel;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Auth\User as PlainUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Livewire\Livewire;
@@ -132,6 +133,8 @@ it('lets nobody in until the user model says who may, except on a developer\'s c
 
 final class ModelWithoutRule extends PlainUser
 {
+    use Notifiable;
+
     protected $table = 'users';
 }
 
