@@ -5,6 +5,8 @@ import { near } from './dom';
 const TARGETS = '[data-duo-tip], [data-duo-nav="rail"] .duo-nav-item';
 let tip: HTMLElement | null = null;
 let target: HTMLElement | null = null;
+/** What the mouse is on. */
+let over: HTMLElement | null = null;
 let timer = 0;
 
 function show(element: HTMLElement, described: Element): void {
@@ -49,12 +51,22 @@ function hide(): void {
     target = null;
 }
 
+/** Hides what is shown, and names what the mouse is on once it has been there for a moment. */
+function wait(): void {
+    hide();
+    if (over) timer = window.setTimeout(() => over?.isConnected && show(over, over), 400);
+}
+
+function dismiss(): void {
+    over = null;
+    hide();
+}
+
 document.addEventListener('pointerover', (event) => {
     const element = near(event, TARGETS);
 
-    if (element === target) return;
-    hide();
-    if (element && event.pointerType === 'mouse') timer = window.setTimeout(() => element.isConnected && show(element, element), 400);
+    over = event.pointerType === 'mouse' ? element : null;
+    if (element !== target) wait();
 });
 
 document.addEventListener('focusin', (event) => {
@@ -63,6 +75,7 @@ document.addEventListener('focusin', (event) => {
 });
 
 document.addEventListener('focusout', hide);
-document.addEventListener('pointerdown', hide, true);
-document.addEventListener('scroll', hide, { capture: true, passive: true });
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape') hide(); });
+document.addEventListener('pointerdown', dismiss, true);
+// The mouse may still be on the same button afterwards, and then the browser doesn't say so again.
+document.addEventListener('scroll', wait, { capture: true, passive: true });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') dismiss(); });

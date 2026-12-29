@@ -312,6 +312,18 @@ test('the drawer holds focus and closes on Escape', async ({ page }) => {
     await expect(page.locator('main')).not.toHaveAttribute('inert');
 });
 
+test('a tooltip still comes after scrolling', async ({ page }) => {
+    await page.goto('gallery/buttons');
+    await page.getByRole('button', { name: 'Edit', exact: true }).first().hover();
+    await page.evaluate(() => document.dispatchEvent(new Event('scroll')));
+    await expect(page.locator('.duo-tooltip')).toHaveText('Edit');
+
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.dispatchEvent(new Event('scroll')));
+    await page.waitForTimeout(600);
+    await expect(page.locator('.duo-tooltip')).toBeHidden();
+});
+
 test('tooltips show on keyboard focus and hide on Escape', async ({ page }) => {
     await page.goto('gallery/buttons');
     await button(page, 'Print').focus();
