@@ -240,6 +240,24 @@ test('a message is above an open dialog', async ({ page }) => {
     await expect(dialog(page, 'Only to read')).toBeVisible();
 });
 
+for (const [device, width, height] of [['phone', 375, 700], ['laptop', 1280, 560]] as const) {
+    test(`messages leave the buttons of a dialog free on a ${device}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        await open(page);
+        await page.evaluate(() => window.Duo.snackbar({ message: 'Before', seconds: 0 }));
+        await button(page, 'With fields').click();
+        await page.evaluate(() => ['One', 'Two'].forEach((message) => window.Duo.snackbar({ message, seconds: 0 })));
+
+        await expect(messages(page)).toHaveCount(3);
+        for (const message of await messages(page).all()) await expect(message).toBeInViewport({ ratio: 1 });
+
+        // Playwright refuses to click something that is covered.
+        await button(dialog(page, 'With fields'), 'Cancel').click();
+        await expect(dialog(page, 'With fields')).toHaveCount(0);
+        await expect(page.locator('.duo-snackbars')).not.toHaveClass(/is-top/);
+    });
+}
+
 test('a new client, with a new doctor and their title, without leaving the page', async ({ page }) => {
     const name = unique('Bisi');
     const surname = unique('Okon');

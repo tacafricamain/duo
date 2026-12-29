@@ -36,6 +36,16 @@ function host(): HTMLElement | null {
     return last = box ?? last;
 }
 
+/** Moves the messages to the top of the screen where they would cover the buttons of the open dialog. */
+function place(): void {
+    const box = host();
+    if (!box) return;
+    box.classList.remove('is-top');
+    const buttons = topDialog()?.querySelector('.duo-dialog-actions')?.getBoundingClientRect();
+    const own = box.getBoundingClientRect();
+    box.classList.toggle('is-top', !!buttons && own.top < buttons.bottom && own.bottom > buttons.top && own.left < buttons.right && own.right > buttons.left);
+}
+
 /** Puts the messages in the open dialog, because the browser blocks clicks on everything outside it, or back on the page. */
 export function raise(): void {
     const box = host();
@@ -44,6 +54,9 @@ export function raise(): void {
     if (box.parentElement !== parent) parent.append(box);
     else if (box.matches(':popover-open')) box.hidePopover();
     box.showPopover();
+    place();
+    // A dialog that is still moving isn't where it will be.
+    void Promise.allSettled((topDialog()?.getAnimations() ?? []).map((one) => one.finished)).then(place);
 }
 
 /** A component on this page that can bring back what was deleted. The one that deleted it may be gone, after a redirect. */
@@ -115,6 +128,7 @@ export function snackbar(input: string | Snackbar): void {
     bar.append(words, ...buttons.map((button) => makeButton(button, close)), dismiss);
     box.append(bar);
     if (box.childElementCount > 3) box.firstElementChild!.remove();
+    place();
 
     if (seconds === 0) return;
 

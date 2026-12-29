@@ -36,7 +36,7 @@ Notification::make('Booking moved')
 
 A Livewire component hears `dispatch('booking-undo', ...)` with `#[On('booking-undo')]`.
 
-Messages stack, appear above open dialogs, and wait while someone points at one.
+Messages stack, appear above open dialogs, and wait while someone points at one. Where they would cover the buttons of a dialog, they move to the top of the screen.
 
 For an [action](../actions/actions.md#afterwards) you rarely need this: `successMessage('Client saved')` does it. To say more, give it a `Notification` in place of the text.
 

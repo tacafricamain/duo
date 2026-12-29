@@ -102,6 +102,7 @@
 .duo-tooltip { position: fixed; inset: auto; max-width: 18rem; margin: 0; padding: 0.25rem 0.5rem; border: 1px solid transparent; border-radius: var(--duo-shape-xs); background: #313033; color: #f4eff4; font-size: 0.75rem; line-height: 1.125rem; pointer-events: none; }
 
 .duo-snackbars { position: fixed; inset: auto 0 max(1rem, calc(env(safe-area-inset-bottom) + var(--duo-bottom-space, 0rem) + 0.5rem)); width: min(36rem, calc(100vw - 2rem)); margin: 0 auto; padding: 0; border: 0; overflow: visible; background: none; }
+.duo-snackbars.is-top { inset-block: max(1rem, env(safe-area-inset-top)) auto; }
 .duo-snackbars:popover-open { display: grid; gap: 0.5rem; }
 .duo-snackbar { display: flex; align-items: center; gap: 0.5rem; min-height: 3rem; padding-block: 0.375rem; padding-inline: 1rem 0.25rem; border: 1px solid transparent; border-radius: var(--duo-shape-xs); background: #313033; color: #f4eff4; font-size: 0.875rem; line-height: 1.25rem; animation: duo-rise var(--duo-fast) var(--duo-ease); }
 .duo-snackbar.is-success { box-shadow: inset 4px 0 0 #6dd58c; }
