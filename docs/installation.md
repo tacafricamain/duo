@@ -4,7 +4,7 @@
 
 - PHP 8.3 or newer
 - Laravel 13
-- Livewire 4 (installed for you)
+- Livewire 4.4.14 or newer (installed for you). Versions 4.3.2 to 4.4.13 have a [serious security hole](https://github.com/livewire/livewire/security/advisories/GHSA-cj62-77f8-5j8p)
 - A browser from the last two years: Chrome or Edge 125, Safari 17.5, Firefox 125, or newer
 
 You don't need Node, npm or Tailwind.
@@ -111,11 +111,13 @@ You can also just set `DUO_COLOR` and `DUO_THEME` in `.env`. A [panel](panels/pa
 ## Updating and removing
 
 ```bash
-composer update duo/duo
+composer update duo/duo livewire/livewire
 php artisan duo:doctor
 ```
 
-The second command says whether everything still fits.
+Name both packages, as above. If a new Duo needs a newer Livewire and you only name Duo, Composer keeps the old Duo and doesn't say why.
+
+The second command shows the versions you have, and whether everything still fits.
 
 Files of older versions stay in `public/vendor/duo/parts`. They do no harm. To clean up, delete `public/vendor/duo` and publish again.
 
