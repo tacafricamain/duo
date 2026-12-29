@@ -1,3 +1,4 @@
+import { reachable } from './dom';
 import { snackbar } from './snackbar';
 
 /**
@@ -21,7 +22,7 @@ function offline(): void {
 }
 
 document.addEventListener('duo:offline', offline);
-window.addEventListener('offline', offline);
+window.addEventListener('offline', () => void reachable().then((ok) => ok || offline()));
 window.addEventListener('online', () => {
     const message = texts()?.online;
     if (wasOffline && message) snackbar({ message, tone: 'success' });

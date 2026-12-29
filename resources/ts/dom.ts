@@ -9,6 +9,11 @@ export const near = <T extends HTMLElement = HTMLElement>(event: Event, selector
 /** The dialog that someone can use now: the one on top. */
 export const topDialog = (): HTMLDialogElement | undefined => [...document.querySelectorAll('dialog')].find((dialog) => dialog.matches(':modal:not([data-duo-under])'));
 
+/** Whether the app answers. A browser without a network says it is offline, also if the app runs on the same computer. */
+export async function reachable(): Promise<boolean> {
+    return navigator.onLine || fetch(location.href, { method: 'HEAD', cache: 'no-store' }).then(() => true, () => false);
+}
+
 /** So that "jose" finds "José", and "eniola" finds "Ẹniọlá". */
 export const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 

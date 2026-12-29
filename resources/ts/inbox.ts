@@ -1,4 +1,4 @@
-import { afterUpdates, near, topDialog, wireOf } from './dom';
+import { afterUpdates, near, reachable, topDialog, wireOf } from './dom';
 import { snackbar } from './snackbar';
 
 /** The bell: gets the list when it opens, looks for new ones now and then, and at once if the app broadcasts them. Downloaded by pages that have it. */
@@ -41,7 +41,7 @@ function restart(): void {
 }
 
 function look(): void {
-    if (navigator.onLine) check(box('poll'));
+    void reachable().then((ok) => ok && check(box('poll')));
     restart();
 }
 

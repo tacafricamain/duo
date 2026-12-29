@@ -210,6 +210,18 @@ test('a click that fails says so, and keeps what was typed', async ({ inside: pa
     await expect.poll(() => stayed(page)).toBe(false);
 });
 
+test('a panel on your own computer works without a network', async ({ inside: page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'onLine', { get: () => false }));
+    await page.goto('admin');
+    await mark(page);
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+
+    await menu(page).getByRole('link', { name: 'Orders' }).click();
+    await expect(title(page, 'Orders')).toBeVisible();
+    expect(await stayed(page)).toBe(true);
+    await expect(page.locator('.duo-snackbar')).toHaveCount(0);
+});
+
 test('without a connection nothing is lost', async ({ inside: page, context }) => {
     await page.goto('admin/orders');
     await page.getByLabel('New order').fill('Order 1003');

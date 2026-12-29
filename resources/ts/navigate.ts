@@ -1,3 +1,5 @@
+import { reachable } from './dom';
+
 /**
  * Links within a panel change the page without reloading it. A panel asks for this with data-duo-spa on the
  * <body>, which holds its address. So it works for every link, not only for those with wire:navigate.
@@ -25,5 +27,5 @@ document.addEventListener('click', (event) => {
 
     event.preventDefault();
     // Offline, the browser would replace the page by an error of its own, and what someone typed would be gone.
-    navigator.onLine ? window.Livewire.navigate(url.href) : document.dispatchEvent(new CustomEvent('duo:offline'));
+    void reachable().then((ok) => ok ? window.Livewire!.navigate(url.href) : document.dispatchEvent(new CustomEvent('duo:offline')));
 });
