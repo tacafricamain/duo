@@ -10,6 +10,7 @@ use Duo\Panels\Panel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Notification as LaravelNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Workbench\App\Models\User;
 
@@ -96,7 +97,7 @@ it('shows more on request, and at most 99+', function () {
     $inbox->call('showMore')->assertSee('Message 23.')->assertDontSee('Show more');
 
     $row = (array) DB::table('notifications')->first();
-    DB::table('notifications')->insert(array_map(fn (int $number): array => [...$row, 'id' => "copy-{$number}"], range(1, 90)));
+    DB::table('notifications')->insert(array_map(fn (int $number): array => [...$row, 'id' => (string) Str::uuid()], range(1, 90)));
     Livewire::test(Inbox::class)->assertSee('Notifications, 99+ unread');
 });
 
@@ -139,7 +140,7 @@ it('shows notifications that the app made itself, and escapes them', function ()
             return ['message' => '<b>Hi</b>', 'tone' => 'nonsense', 'action' => ['nonsense', ['label' => 'Nothing to do']]];
         }
     });
-    DB::table('notifications')->insert([...(array) DB::table('notifications')->first(), 'id' => 'other', 'type' => 'App\Notifications\Other', 'data' => '{"message":"Not for the bell"}']);
+    DB::table('notifications')->insert([...(array) DB::table('notifications')->first(), 'id' => (string) Str::uuid(), 'type' => 'App\Notifications\Other', 'data' => '{"message":"Not for the bell"}']);
 
     Livewire::test(Inbox::class)->call('open')->assertSet('unread', 1)->assertSeeHtml('&lt;b&gt;Hi&lt;/b&gt;')->assertDontSee('Not for the bell');
 });
