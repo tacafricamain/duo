@@ -34,6 +34,24 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(() => page.close());
 
+test('gets the list, even if someone is quicker than Livewire', async () => {
+    let release = (): void => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    await page.route(/livewire[^/]*\.js/, async (route) => { await held; await route.continue(); });
+    await page.reload({ waitUntil: 'commit' });
+    await bell().click();
+    release();
+    await expect(list()).toContainText('No notifications');
+    await page.unroute(/livewire[^/]*\.js/);
+
+    // And again each time, because there may be something new.
+    await page.keyboard.press('Escape');
+    const asked = page.waitForRequest((request) => (request.postData() ?? '').includes('"open"'));
+    await bell().click();
+    await asked;
+    await page.keyboard.press('Escape');
+});
+
 test('looks for new ones by itself, but not in a page that nobody looks at', async () => {
     await page.clock.install();
     await page.reload({ waitUntil: 'networkidle' });

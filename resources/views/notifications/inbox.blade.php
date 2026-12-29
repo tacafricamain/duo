@@ -2,8 +2,9 @@
 
 <div class="duo-inbox" @if ($list && $poll !== null) data-duo-poll="{{ $poll }}" @endif @if ($channel !== null) data-duo-echo="{{ $channel }}" @endif>
     @if ($list)
-        <x-duo::icon-button icon="notifications" :label="__('duo::notifications.title')" :$badge :badge-label="$badge === null ? null : __('duo::notifications.unread', ['count' => $badge])" opens="duo-notifications" wire:click="open" />
+        <x-duo::icon-button icon="notifications" :label="__('duo::notifications.title')" :$badge :badge-label="$badge === null ? null : __('duo::notifications.unread', ['count' => $badge])" opens="duo-notifications" />
 
+        {{-- inbox.ts asks for the list when this opens, also if someone was quicker than Livewire. --}}
         <x-duo::sheet :title="__('duo::notifications.title')" id="duo-notifications" class="duo-inbox-sheet">
             @if (! $isOpen)
                 <x-duo::skeleton lines="6" />

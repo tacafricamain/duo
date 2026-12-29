@@ -20,6 +20,7 @@ declare global {
         checkDuoStep: (schema: string, token: string, step: string) => Promise<boolean | null>;
         undoDuoDelete: (token: string) => Promise<unknown>;
         check: () => Promise<unknown>;
+        open: () => Promise<unknown>;
     }
 
     interface Window {
@@ -65,7 +66,7 @@ const parts: [selector: string, buttons: string, load: () => Promise<unknown>][]
     ],
     ['[data-duo-action], [data-duo-event], dialog[id^="duo-dialog-"]', '[data-duo-event]', () => import('./actions')],
     ['[data-duo-keys]', '', () => import('./keys')],
-    ['[data-duo-poll], [data-duo-echo]', '', () => import('./inbox')],
+    ['.duo-inbox', '', () => import('./inbox')],
 ];
 
 /** Someone on a slow connection may tap before the script is there. Then the tap is repeated once it is. */

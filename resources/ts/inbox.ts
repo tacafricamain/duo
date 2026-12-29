@@ -1,10 +1,29 @@
 import { afterUpdates, near, topDialog, wireOf } from './dom';
 import { snackbar } from './snackbar';
 
-/** The bell: looks for new notifications now and then, and at once if the app broadcasts them. Downloaded by pages that have it. */
+/** The bell: gets the list when it opens, looks for new ones now and then, and at once if the app broadcasts them. Downloaded by pages that have it. */
 
 const box = (kind: 'poll' | 'echo'): HTMLElement | null => document.querySelector(`[data-duo-${kind}]`);
 const check = (element: HTMLElement | null): void => void (element && wireOf(element)?.check());
+
+/** The list is only looked up when someone opens it. That can be before Livewire is there. */
+let opened: HTMLDialogElement | null = null;
+
+function fill(): void {
+    const sheet = document.querySelector<HTMLDialogElement>('dialog.duo-inbox-sheet[open]');
+
+    if (sheet && sheet !== opened) {
+        const wire = wireOf(sheet);
+        if (!wire) return;
+        void wire.open();
+    }
+
+    opened = sheet;
+}
+
+document.addEventListener('duo:dialog', fill);
+document.addEventListener('livewire:initialized', fill);
+fill();
 
 let due = 0;
 let timer = 0;
