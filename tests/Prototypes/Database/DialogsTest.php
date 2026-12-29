@@ -9,21 +9,21 @@ use Duo\Prototypes\Testing\WireClient;
 
 // Prototype 0.11: dialogs opened from dialogs, with a form in each.
 
-function dialogs(string $uri = '/'): WireClient
+function openPrototype(string $uri = '/'): WireClient
 {
     return (new WireClient)->open($uri);
 }
 
 function openThree(): WireClient
 {
-    return dialogs()
+    return openPrototype()
         ->send(calls: [['openDialog', ['edit', '1', 0]]], island: 'dialogs')
         ->send(['dialogData.0.name' => 'Typed but not saved'], [['openDialog', ['doctor_id', null, 1]]], 'dialogs')
         ->send(['dialogData.1.name' => 'Dr New'], [['openDialog', ['speciality_id', null, 2]]], 'dialogs');
 }
 
 it('fills the first dialog from the record', function () {
-    $client = dialogs()->send(calls: [['openDialog', ['edit', '1', 0]]], island: 'dialogs');
+    $client = openPrototype()->send(calls: [['openDialog', ['edit', '1', 0]]], island: 'dialogs');
 
     expect($client->get('dialogData.0.name'))->toBe(Client::find(1)->name)
         ->and(substr_count($client->html, '<dialog'))->toBe(1);
@@ -80,7 +80,7 @@ it('shows errors only in the dialog that was submitted', function () {
 });
 
 it('opens one dialog for a double click and saves once for a double submit', function () {
-    $client = dialogs()->send(calls: [['openDialog', ['create', null, 0]], ['openDialog', ['create', null, 0]]], island: 'dialogs');
+    $client = openPrototype()->send(calls: [['openDialog', ['create', null, 0]], ['openDialog', ['create', null, 0]]], island: 'dialogs');
     expect($client->get('dialogs'))->toHaveCount(1);
 
     $before = Client::query()->count();
@@ -96,7 +96,7 @@ it('only submits the dialog on top', function () {
 });
 
 it('refuses a browser that edits the stack', function (array $updates) {
-    $client = dialogs()->send(calls: [['openDialog', ['edit', '1', 0]]], island: 'dialogs');
+    $client = openPrototype()->send(calls: [['openDialog', ['edit', '1', 0]]], island: 'dialogs');
     $client->send([...$updates, 'dialogData.0.name' => 'Stolen'], [['submitDialog', [0]]], 'dialogs');
 
     expect($client->status)->not->toBe(200)->and(Client::query()->where('name', 'Stolen')->exists())->toBeFalse();
@@ -107,7 +107,7 @@ it('refuses a browser that edits the stack', function (array $updates) {
 ]);
 
 it('saves only the fields the dialog declares, with allowed values', function () {
-    $client = dialogs()->send(calls: [['openDialog', ['edit', '1', 0]]], island: 'dialogs');
+    $client = openPrototype()->send(calls: [['openDialog', ['edit', '1', 0]]], island: 'dialogs');
 
     $client->send(['dialogData.0.clinic_id' => 2, 'dialogData.0.name' => 'Fine'], [['submitDialog', [0]]], 'dialogs');
     expect(Client::find(1))->name->toBe('Fine')->clinic_id->toBe(1);
@@ -119,7 +119,7 @@ it('saves only the fields the dialog declares, with allowed values', function ()
 });
 
 it('checks permission again when submitting', function () {
-    $client = dialogs()->send(calls: [['openDialog', ['delete', '1', 0]]], island: 'dialogs');
+    $client = openPrototype()->send(calls: [['openDialog', ['delete', '1', 0]]], island: 'dialogs');
 
     // Someone else makes the client active while the dialog is open. Active clients can't be deleted.
     Client::query()->whereKey(1)->update(['status' => 'active']);
@@ -129,7 +129,7 @@ it('checks permission again when submitting', function () {
 });
 
 it('hides and refuses a nested dialog the user may not open', function () {
-    $client = dialogs('/?as=staff')
+    $client = openPrototype('/?as=staff')
         ->send(calls: [['openDialog', ['edit', '1', 0]]], island: 'dialogs')
         ->send(calls: [['openDialog', ['doctor_id', null, 1]]], island: 'dialogs');
 
