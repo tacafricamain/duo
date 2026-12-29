@@ -16,6 +16,12 @@ If the message stays, your site's public folder isn't Laravel's `public`, which 
 
 **"There is no icon called …"** Run the command in the message, or look up the name on [fonts.google.com/icons](https://fonts.google.com/icons).
 
+**A button isn't there.** The person who looks may not use it, or `visible()` says no. `explainRefusal()` shows it with the reason. See [Who may use it](actions/actions.md#who-may-use-it).
+
+**"… asks who may … and nothing answers"** The policy of that model has no method for it. Add one, or say `->authorize(true)`. On a live site the button would just not be there.
+
+**"… can't be an action, because there is a property …"** Livewire components can't have a property and an action with the same name. Call the action `editClient` instead of `edit`, for example.
+
 **A dialog doesn't open.** The browser's console says so if there is no dialog with that `id`. If PHP opens it, check that the property in `:open` really is `true`.
 
 **A dialog that I closed can't be opened again.** Add `wire:close` so that your property goes back to `false`. See [Dialogs](livewire.md#dialogs).

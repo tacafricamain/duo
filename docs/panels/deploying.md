@@ -8,7 +8,7 @@
 php artisan duo:doctor
 ```
 
-It checks the styles and scripts, the address of every panel, who may enter, the settings for passwords and email, and says how to fix what it finds. Add `--live` to check on your own computer as if it were the live site.
+It checks the styles and scripts, the address of every panel, who may enter, the settings for passwords and email, the table for notifications, and says how to fix what it finds. Add `--live` to check on your own computer as if it were the live site.
 
 ## Before your site goes live
 

@@ -469,15 +469,15 @@ All four worked. Results, measurements and what changed: [docs/PROTOTYPE-FINDING
 - [x] 3.7 View model: `SchemaView` for the form and `FieldView` for each field, so a hand-written view gets only what this user may see.
 
 **Layouts**
-- [x] 3.8 Grid with responsive columns, group, flex, section (collapsible, with an icon and room at the end of its title), fieldset, fused group. Buttons in a section that run an action come with 4.8.
+- [x] 3.8 Grid with responsive columns, group, flex, section (collapsible, with an icon, and buttons at the end of its title), fieldset, fused group.
 - [x] 3.9 Tabs with badges and URL persistence. Tabs that contain errors are marked.
 - [x] 3.10 Wizard with per-step validation and a summary step.
 - [x] 3.11 Text, icon, image, HTML, list, callout, empty state, and custom Blade or Livewire components.
 
 **Fields**
-- [x] 3.12 Text input: email, number, password with reveal, telephone, URL, masks, prefix and suffix, copy, datalist. Buttons inside fields come with 4.8.
+- [x] 3.12 Text input: email, number, password with reveal, telephone, URL, masks, prefix and suffix, copy, datalist, buttons inside the field.
 - [x] 3.13 Textarea with autosize and a character count.
-- [x] 3.14 Select: search, multiple, option groups, async options, enums. Creating an option in a dialog comes with 4.16.
+- [x] 3.14 Select: search, multiple, option groups, async options, enums.
 - [x] 3.15 Checkbox, switch, checkbox list with search and select all, radio with descriptions, toggle buttons.
 - [x] 3.16 Date, time and date-time, with time zone and locale handling.
 - [x] 3.17 Hidden field, custom field API, `make:duo-field`.
@@ -497,26 +497,26 @@ All four worked. Results, measurements and what changed: [docs/PROTOTYPE-FINDING
 **Goal:** one `Action` object for every button in the system.
 
 **Engine**
-- [ ] 4.1 Action with label, icon, colour, size, badge, tooltip, keyboard shortcut and URL or closure.
-- [ ] 4.2 Drawn as button, icon button, link, chip or menu item. Action groups as a dropdown or button group.
-- [ ] 4.3 Dialogs: confirmation, form, wizard, read-only content, custom view. As centred dialog, side sheet or full screen.
-- [ ] 4.4 Dialogs opened from dialogs, with access to the parent's data. Browser tests for focus, Escape and double clicks. The page darkens once, however many are open.
-- [ ] 4.5 Lifecycle: before and after each step, halt, cancel, transactions, success and failure handling, redirects.
-- [ ] 4.6 Authorization through policies, checked when drawn and again when run. A refused action can be hidden or shown disabled with a reason.
-- [ ] 4.7 Rate limiting per action.
-- [ ] 4.8 Actions usable in pages, tables, form fields, infolists, notifications and any Livewire component.
-- [ ] 4.9 Optimistic mode for simple changes: the screen updates at once and reverts with a message if the server refuses.
-- [ ] 4.10 Deep links that open a page with a given action's dialog already open.
+- [x] 4.1 Action with label, icon, colour, size, badge, tooltip, keyboard shortcut and URL or closure.
+- [x] 4.2 Drawn as button, icon button, link, chip or menu item. Action groups as a dropdown or button group.
+- [x] 4.3 Dialogs: confirmation, form, wizard, read-only content, custom view. As centred dialog, side sheet or full screen.
+- [x] 4.4 Dialogs opened from dialogs, with access to the parent's data. Browser tests for focus, Escape and double clicks. The page darkens once, however many are open.
+- [x] 4.5 Lifecycle: before and after each step, halt, cancel, transactions, success and failure handling, redirects.
+- [x] 4.6 Authorization through policies, checked when drawn and again when run. A refused action can be hidden or shown disabled with a reason.
+- [x] 4.7 Rate limiting per action.
+- [x] 4.8 Actions usable in pages, form fields, sections, notifications and any Livewire component. Those in tables and infolists come with Phase 5.
+- [x] 4.9 Optimistic mode for simple changes: the screen updates at once and reverts with a message if the server refuses.
+- [x] 4.10 Deep links that open a page with a given action's dialog already open.
 
 **Built-in actions**
-- [ ] 4.11 Create (with "create another"), edit, view, delete, restore, permanently delete, replicate.
-- [ ] 4.12 Undo in the snackbar after a soft delete.
-- [ ] 4.16 Create and edit a select option in a dialog, from inside a form.
+- [x] 4.11 Create (with "create another"), edit, view, delete, restore, permanently delete, replicate.
+- [x] 4.12 Undo in the snackbar after a soft delete.
+- [x] 4.16 Create and edit a select option in a dialog, from inside a form.
 
 **Notifications**
-- [ ] 4.13 Snackbars with status, actions, duration and stacking. They survive redirects, show above open dialogs and can be sent from JavaScript.
-- [ ] 4.14 Database notifications in the side sheet: grouped by day, unread count, mark as read, clear.
-- [ ] 4.15 Polling that pauses when the tab is hidden. Broadcasting with Echo is optional.
+- [x] 4.13 Snackbars with status, actions, duration and stacking. They survive redirects, show above open dialogs and can be sent from JavaScript.
+- [x] 4.14 Database notifications in the side sheet: grouped by day, unread count, mark as read, clear.
+- [x] 4.15 Polling that pauses when the tab is hidden. Broadcasting with Echo is optional.
 
 **Done when:** the built-in actions work on a page, and a dialog three levels deep keeps its state, focus and validation correct.
 

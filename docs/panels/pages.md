@@ -54,6 +54,19 @@ class Reports extends Page
 
 A page is a [Livewire](https://livewire.laravel.com) component, so everything you know from there works. The view is yours: use Duo's [components](../README.md), or any HTML.
 
+### Actions of a page
+
+`getActions()` returns the buttons beside the title. `:$actions` in the view above draws them.
+
+```php
+protected function getActions(): array
+{
+    return [CreateAction::make()->model(Invoice::class)->schema([TextInput::make('number')->required()])];
+}
+```
+
+That is a button "New invoice", with its dialog. More about [actions](../actions/actions.md).
+
 ### Settings
 
 All are optional, except `$view`. Write them as `protected static`.
@@ -205,7 +218,7 @@ protected function getSubNavigation(): array
 From any page or widget:
 
 ```php
-$this->dispatch('duo-snackbar', message: 'Saved', tone: 'success');
+Notification::make('Saved')->success()->send();
 ```
 
-More in [Livewire and JavaScript](../livewire.md).
+More about [notifications](../notifications/notifications.md).

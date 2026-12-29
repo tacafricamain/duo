@@ -2,7 +2,7 @@
 
 An admin framework for Laravel. Describe your resources, forms and tables in PHP and get a complete panel, then take over any screen with your own Blade file and keep the engine underneath.
 
-> **Early days.** Panels work today, with a menu, a dashboard and everything for signing in. So do forms described in PHP, and more than 60 Blade components for the screens inside. Tables described in PHP are next. Names may change before 1.0.
+> **Early days.** Panels work today, with a menu, a dashboard and everything for signing in. So do forms, buttons, dialogs and notifications described in PHP, and more than 60 Blade components for the screens inside. Tables described in PHP are next. Names may change before 1.0.
 
 ## Use it now
 
@@ -46,7 +46,18 @@ protected function form(Form $form): Form
 }
 ```
 
-**[Read the documentation](docs/README.md)**, starting with [what Duo offers today](docs/what-duo-offers.md), [panels](docs/panels/panels.md) and [forms](docs/forms/forms.md). The components also work [without a panel](docs/installation.md#without-a-panel).
+So is a button, with its dialog, its permissions and an undo:
+
+```php
+protected function delete(DeleteAction $action): DeleteAction
+{
+    return $action->model(Client::class);
+}
+```
+
+In the view, `{{ $this->delete->for($client) }}` draws it.
+
+**[Read the documentation](docs/README.md)**, starting with [what Duo offers today](docs/what-duo-offers.md), [panels](docs/panels/panels.md), [forms](docs/forms/forms.md) and [actions](docs/actions/actions.md). The components also work [without a panel](docs/installation.md#without-a-panel).
 
 ## The plan
 

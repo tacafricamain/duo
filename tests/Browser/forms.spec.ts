@@ -163,7 +163,9 @@ test('the server looks for options while someone types', async ({ page }) => {
     await tab(page, 'Care').click();
     await expect(page.locator('main')).not.toContainText('Dr Funmi');
     await button(page, /^Doctor/).click();
-    await expect(page.getByRole('option')).toHaveCount(5);
+    // Other tests add doctors.
+    await expect(page.getByRole('option', { name: 'Dr Zainab Ibrahim' })).toBeVisible();
+    expect(await page.getByRole('option').count()).toBeGreaterThan(4);
     await page.keyboard.type('zai');
     await expect(page.getByRole('option')).toHaveCount(1);
     await page.keyboard.press('Enter');

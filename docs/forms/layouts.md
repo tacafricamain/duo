@@ -56,7 +56,7 @@ Section::make('Address')->description('Where we send the bill.')->icon(Symbol::H
 ]),
 ```
 
-`collapsible()` lets people close it, and `collapsed()` starts closed. If a field inside is wrong, it opens. `end()` puts something at the end of the title, such as a link.
+`collapsible()` lets people close it, and `collapsed()` starts closed. If a field inside is wrong, it opens. `end()` puts something at the end of the title: a link, or an [action](../actions/actions.md#in-a-form).
 
 ## Tabs
 

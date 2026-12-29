@@ -2,7 +2,7 @@
 
 ## In short
 
-Duo will do what Filament does: you describe your resources, forms and tables in PHP and get a complete admin panel. It isn't all there yet. What you can use **today** is the panel itself, with sign-in, menu and dashboard, forms that you describe in PHP, and the design system. You write the other screens as normal Blade or Livewire, and Duo makes them look and behave like a finished product.
+Duo will do what Filament does: you describe your resources, forms and tables in PHP and get a complete admin panel. It isn't all there yet. What you can use **today** is the panel itself, with sign-in, menu and dashboard, forms, buttons, dialogs and notifications that you describe in PHP, and the design system. You write the other screens as normal Blade or Livewire, and Duo makes them look and behave like a finished product.
 
 ## What works today
 
@@ -13,6 +13,14 @@ Duo will do what Filament does: you describe your resources, forms and tables in
 **Pages from one command.** `make:duo-page` gives you a class and a view. Who may open it, where it is in the menu and how wide it gets are one line each. [More](panels/pages.md)
 
 **Forms in PHP.** Say which fields there are. Duo draws them, fills them from your model, checks what people type and saves it, with related records. Fields can show, hide and require each other without a request. There are sections, tabs and steps. It works in any Livewire component, also without a panel. [More](forms/forms.md)
+
+**Buttons and dialogs in PHP.** One object says how a button looks, who may use it, what it asks first and what it does. Dialogs can have a form or steps, and open other dialogs. Creating, editing, viewing, copying, deleting and restoring a record are ready to use. [More](actions/actions.md)
+
+**Undo.** After deleting, the message has an "Undo" button. Small changes, such as a star, show at once and go back if the server refuses.
+
+**Nobody misses anything.** Messages survive a redirect and show above dialogs. A bell in the panel keeps what someone should still read. It works without a websocket, and faster with one. [More](notifications/notifications.md)
+
+**Checked twice.** Your policies decide who sees a button, and are asked again when it is pressed. If you forget one, Duo tells you while you are developing.
 
 **Nothing jumps while you type.** When a field changes something else, only that part is sent and drawn again, also in a long form.
 
@@ -34,13 +42,12 @@ Duo will do what Filament does: you describe your resources, forms and tables in
 
 **Easy to override.** All of Duo's CSS is in a cascade layer, so your own CSS always wins, without `!important`.
 
-**Small.** About 75 KB of CSS and JavaScript before compression, plus fonts. The calendar, the select and what only forms need are only loaded by pages that use them.
+**Small.** About 80 KB of CSS and JavaScript before compression, plus fonts. The calendar, the select and what only forms or actions need are only loaded by pages that use them.
 
 ## What isn't there yet
 
 | | Comes in |
 |---|---|
-| Actions: a button with a confirmation or form, in one class | Phase 4 |
 | Tables described in PHP, with filters, sorting and bulk actions | Phase 5 |
 | Resources: list, create, edit and view from one class | Phase 6 |
 | Signing in with a second step, tenants | Phase 9 |

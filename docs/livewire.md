@@ -33,6 +33,8 @@ A button that calls the server shows a spinner until the answer is back, and can
 
 ## Dialogs
 
+The quickest way is an [action](actions/actions.md): it has the button, the dialog, the fields and the permissions in one place. To write a dialog yourself:
+
 **Opened by PHP.** Tie `open` to a property, and use `wire:close` to hear when someone closes it with Escape, Cancel or the cross:
 
 ```blade
@@ -62,7 +64,15 @@ Focus goes into the dialog, stays there, and returns to the button afterwards. I
 
 ## Messages
 
-From a Livewire component:
+From PHP, also before a redirect:
+
+```php
+Notification::make('Client saved')->success()->send();
+```
+
+That is `Duo\Notifications\Notification`. [It can do more](notifications/notifications.md): text, buttons, and a list behind a bell.
+
+The same without that class, as an event from a Livewire component:
 
 ```php
 $this->dispatch('duo-snackbar', message: 'Client saved', tone: 'success');
@@ -74,7 +84,7 @@ $this->dispatch('duo-snackbar', message: 'Client deleted', action: [
 ]);
 ```
 
-After a redirect:
+Or in the session:
 
 ```php
 return redirect('/clients')->with('duo.snackbar', 'Client saved');
@@ -82,7 +92,7 @@ return redirect('/clients')->with('duo.snackbar', 'Client saved');
 return redirect('/clients')->with('duo.snackbar', ['message' => 'That did not work', 'tone' => 'error']);
 ```
 
-`tone` is `success`, `error` or left out. `seconds` sets how long it stays: 6 by default, or 10 with an action. It waits while someone points at it.
+`tone` is `success`, `warning`, `error` or left out. `text` is a line below it. `action` is one button or a list of them, with an `event` or a `url`. `seconds` sets how long it stays: 6 by default, 10 with a button, and 0 until someone closes it. It waits while someone points at it.
 
 ## Moving between pages without reloading
 

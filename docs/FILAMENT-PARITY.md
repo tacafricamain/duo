@@ -39,7 +39,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | [ ] | `resourceCreatePageRedirect`, `resourceEditPageRedirect` | same | 6.3 | 1.0 |
 | [ ] | `renderHook` | same | 2.9, 11.3 | 1.0 |
 | [x] | `assets`, `FilamentAsset` registration, lazy scripts | `Asset` | 2.9 | 1.0 |
-| [ ] | `broadcasting` | same | 4.15 | 1.0 |
+| [x] | `broadcasting` | same | 4.15 | 1.0 |
 | [ ] | `plugin`, `plugins` | same | 11.1 | 1.0 |
 | [ ] | `defaultAvatarProvider` | Initials drawn locally, no outside service | 1.7 | 1.0 |
 | [ ] | CSS hooks (`fi-*` classes) | `duo-*` classes, documented | 11.3 | 1.0 |
@@ -79,7 +79,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | [ ] | `ManageRecords` (dialogs only) | same | 6.2 | 1.0 |
 | [ ] | List tabs | same | 6.4 | 1.0 |
 | [ ] | Lifecycle hooks and data mutation | same | 6.3 | 1.0 |
-| [ ] | Create with a wizard, "create another" | same | 3.10, 4.11 | 1.0 |
+| [x] | Create with a wizard, "create another" | same | 3.10, 4.11 | 1.0 |
 | [ ] | Singular resources | same | 6.5 | 1.0 |
 | [ ] | Nested resources | same | 6.5 | 1.0 |
 | [ ] | Relation managers, groups, lazy loading, combined with content tabs | same | 8.3 | 1.0 |
@@ -113,7 +113,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | [x] | `TextInput` | same | 3.12 | 1.0 |
 | [x] | `Textarea` | same | 3.13 | 1.0 |
 | [x] | `Select` | same | 3.14 | 1.0 |
-| [ ] | `Select` with create and edit option dialogs | same | 4.16 | 1.0 |
+| [x] | `Select` with create and edit option dialogs | same | 4.16 | 1.0 |
 | [x] | `MultiSelect` (deprecated in Filament) | `Select::multiple()` | 3.14 | no: one way is enough |
 | [x] | `Checkbox`, `CheckboxList`, `Radio`, `Toggle`, `ToggleButtons` | same | 3.15 | 1.0 |
 | [x] | `DatePicker`, `TimePicker`, `DateTimePicker` | same | 3.16 | 1.0 |
@@ -169,10 +169,10 @@ Where Duo's name is the same as Filament's, the second column says "same".
 |---|---|---|---|---|
 | [ ] | `Action`, `ActionGroup`, `BulkAction`, `BulkActionGroup` | same | 4.1, 4.2, 5.16 | 1.0 |
 | [ ] | `SelectAction` | Display mode of `Action` | 4.2 | 1.0 |
-| [ ] | `ButtonAction`, `IconButtonAction` (deprecated in Filament) | `Action::button()`, `Action::iconButton()` | 4.2 | no: replaced |
-| [ ] | Dialogs: confirmation, form, wizard, content, slide-over, nested | same | 4.3, 4.4 | 1.0 |
-| [ ] | Lifecycle hooks, `halt`, `cancel`, rate limiting, key bindings | same | 4.1, 4.5, 4.7 | 1.0 |
-| [ ] | `CreateAction`, `EditAction`, `ViewAction`, `DeleteAction`, `ReplicateAction`, `RestoreAction`, `ForceDeleteAction` | same | 4.11 | 1.0 |
+| [x] | `ButtonAction`, `IconButtonAction` (deprecated in Filament) | `Action::button()`, `Action::iconButton()` | 4.2 | no: replaced |
+| [x] | Dialogs: confirmation, form, wizard, content, slide-over, nested | same | 4.3, 4.4 | 1.0 |
+| [x] | Lifecycle hooks, `halt`, `cancel`, rate limiting, key bindings | same | 4.1, 4.5, 4.7 | 1.0 |
+| [x] | `CreateAction`, `EditAction`, `ViewAction`, `DeleteAction`, `ReplicateAction`, `RestoreAction`, `ForceDeleteAction` | same | 4.11 | 1.0 |
 | [ ] | `DeleteBulkAction`, `RestoreBulkAction`, `ForceDeleteBulkAction` | same | 5.17 | 1.0 |
 | [ ] | `AttachAction`, `DetachAction`, `AssociateAction`, `DissociateAction`, `DetachBulkAction`, `DissociateBulkAction` | same | 8.4 | 1.0 |
 | [ ] | `ImportAction`, importers | same, plus XLSX | 8.12 | 1.0 |
@@ -182,9 +182,9 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | Flash notifications, actions, JavaScript API | Snackbars | 4.13 | 1.0 |
-| [ ] | `databaseNotifications`, `databaseNotificationsPolling`, `lazyLoadedDatabaseNotifications` | Side sheet | 4.14, 4.15 | 1.0 |
-| [ ] | Broadcast notifications | same | 4.15 | 1.0 |
+| [x] | Flash notifications, actions, JavaScript API | Snackbars | 4.13 | 1.0 |
+| [x] | `databaseNotifications`, `databaseNotificationsPolling`, `lazyLoadedDatabaseNotifications` | Side sheet | 4.14, 4.15 | 1.0 |
+| [x] | Broadcast notifications | same | 4.15 | 1.0 |
 
 ## Widgets
 
@@ -235,7 +235,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | [ ] | View models and `duo:eject`: any screen in your own Blade, same engine | 3.7, 5.7, 6.9 | 1.0 |
 | [ ] | Automatic phone lists, bottom bar, full-screen dialogs | 1.14, 5.21 | 1.0 |
 | [ ] | One seed colour for the whole palette | 1.2 | 1.0 |
-| [ ] | Optimistic actions and undo | 4.9, 4.12 | 1.0 |
+| [x] | Optimistic actions and undo | 4.9, 4.12 | 1.0 |
 | [ ] | Passkeys, session list, invitations | 9.8, 9.10, 9.11 | 1.0 |
 | [ ] | Tenant isolation assertion | 9.6 | 1.0 |
 | [ ] | Saved views | 8.7 | 1.0 |

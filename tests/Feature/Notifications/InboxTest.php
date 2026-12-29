@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Duo\Actions\Action;
 use Duo\Notifications\Inbox;
 use Duo\Notifications\Notification;
+use Duo\Panels\Pages\Dashboard;
 use Duo\Panels\Panel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Notification as LaravelNotification;
@@ -148,12 +149,12 @@ it('is at the top of a panel that has them', function () {
     $this->actingAs($user)->get('/admin')->assertOk()->assertSee('data-duo-poll="30"', false)->assertDontSee('data-duo-echo', false);
     $this->flushSession()->actingAs($user)->get('/staff/shifts')->assertOk()->assertDontSee('duo-inbox');
 
-    panel(fn (Panel $panel): Panel => $panel->id('news')->path('news')->databaseNotifications()->databaseNotificationsPolling(null)->broadcasting());
+    panel(fn (Panel $panel): Panel => $panel->id('news')->path('news')->pages([Dashboard::class])->databaseNotifications()->databaseNotificationsPolling(null)->broadcasting());
     $this->flushSession()->actingAs($user)->get('/news')->assertOk()->assertDontSee('data-duo-poll', false)->assertSee('data-duo-echo="Workbench.App.Models.User.'.$user->id.'"', false);
 
     // Messages without a list.
-    panel(fn (Panel $panel): Panel => $panel->id('echo')->path('echo')->broadcasting());
-    $this->flushSession()->actingAs($user)->get('/echo')->assertOk()->assertSee('data-duo-echo', false)->assertDontSee('duo-notifications"', false);
+    panel(fn (Panel $panel): Panel => $panel->id('echo')->path('echo')->pages([Dashboard::class])->broadcasting());
+    $this->flushSession()->actingAs($user)->get('/echo')->assertOk()->assertSee('data-duo-echo', false)->assertDontSee('duo-inbox-sheet', false)->assertDontSee('data-duo-poll', false);
 });
 
 it('explains what a user model needs', function () {

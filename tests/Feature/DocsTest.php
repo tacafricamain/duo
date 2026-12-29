@@ -2,9 +2,14 @@
 
 declare(strict_types=1);
 
+use Duo\Actions\Action;
+use Duo\Actions\ActionGroup;
+use Duo\Actions\Components\Actions;
+use Duo\Actions\EditAction;
 use Duo\Forms\Components\TextInput;
 use Duo\Forms\Components\ViewField;
 use Duo\Forms\Form;
+use Duo\Notifications\Notification;
 use Duo\Panels\Density;
 use Duo\Panels\Hook;
 use Duo\Panels\Navigation\Builder;
@@ -23,7 +28,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
@@ -33,17 +40,28 @@ use Livewire\Livewire;
 use Workbench\App\ClientKind;
 use Workbench\App\Models\Client;
 use Workbench\App\Models\Doctor;
+use Workbench\App\Policies\ClientPolicy;
 
 require_once __DIR__.'/Forms/helpers.php';
+require_once __DIR__.'/Actions/helpers.php';
 
 uses(RefreshDatabase::class);
+
+/** Stands in for a class of the app in an example. */
+final class ExampleSetting
+{
+    public static function colours(): array
+    {
+        return ['red' => 'Red'];
+    }
+}
 
 /** @return array<string, string> path => contents */
 function docs(): array
 {
     $root = dirname(__DIR__, 2);
 
-    return collect([...glob("{$root}/docs/*.md"), ...glob("{$root}/docs/components/*.md"), ...glob("{$root}/docs/panels/*.md"), ...glob("{$root}/docs/forms/*.md"), "{$root}/README.md"])
+    return collect([...glob("{$root}/docs/*.md"), ...glob("{$root}/docs/{actions,components,forms,notifications,panels}/*.md", GLOB_BRACE), "{$root}/README.md"])
         ->mapWithKeys(fn (string $file) => [str_replace([$root.'/', $root.'\\'], '', $file) => (string) file_get_contents($file)])->all();
 }
 
@@ -85,12 +103,12 @@ it('shows Blade examples that work', function (string $blade) {
 
     $html = Blade::render($blade, [
         'client' => $client, 'clients' => new LengthAwarePaginator([$client], 1, 10), 'tasks' => new LengthAwarePaginator([$task], 1, 10),
-        'states' => ['Lagos' => 'Lagos'], 'doctors' => collect([1 => 'Dr Bello']), 'search' => '', 'adding' => false, 'deleting' => null, 'slot' => 'Content', 'heading' => 'Reports', 'breadcrumbs' => [], 'total' => 5,
+        'states' => ['Lagos' => 'Lagos'], 'doctors' => collect([1 => 'Dr Bello']), 'search' => '', 'adding' => false, 'deleting' => null, 'slot' => 'Content', 'heading' => 'Reports', 'breadcrumbs' => [], 'actions' => null, 'total' => 5,
     ]);
 
     expect(ob_get_level())->toBe($level)->and($html)->not->toContain('<x-')->not->toContain('</x-');
-    // Those about forms need a form, and have their own tests below.
-})->with(array_filter(examples('blade'), fn (string $name) => ! str_starts_with($name, 'docs/forms'), ARRAY_FILTER_USE_KEY));
+    // Those about forms and actions need a Livewire component, and have their own tests below.
+})->with(array_filter(examples('blade'), fn (string $name) => ! str_starts_with($name, 'docs/forms') && ! str_starts_with($name, 'docs/actions'), ARRAY_FILTER_USE_KEY));
 
 it('shows PHP examples without mistakes', function (string $php) {
     // Lines from the middle of a class or a method are fine inside one.
@@ -302,7 +320,7 @@ it('shows a first form that works', function () {
 });
 
 it('describes every setting of a field or layout', function () {
-    $pages = implode("\n", array_filter(docs(), fn (string $page) => str_starts_with($page, 'docs/forms') || $page === 'docs/panels/panels.md', ARRAY_FILTER_USE_KEY));
+    $pages = implode("\n", array_filter(docs(), fn (string $page) => str_starts_with($page, 'docs/forms') || str_starts_with($page, 'docs/actions') || $page === 'docs/panels/panels.md', ARRAY_FILTER_USE_KEY));
     $missing = [];
 
     $classes = [Form::class];
@@ -318,6 +336,115 @@ it('describes every setting of a field or layout', function () {
 
         foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
             if (in_array((string) $method->getReturnType(), ['static', 'self'], true) && ! str_contains((string) $method->getDocComment(), '@internal') && ! preg_match("/(->|`|::){$method->name}(\(|`)/", $pages)) {
+                $missing[] = "{$class}::{$method->name}()";
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
+});
+
+/** @return array<string, array{string}> Examples that are actions, settings of one, or fields with actions */
+function actionExamples(): array
+{
+    return array_filter(examples('php'), fn (array $example, string $name): bool => str_starts_with($name, 'docs/actions') && preg_match('/^(\$action\b|[A-Z]\w+::make\()/', $example[0]) === 1, ARRAY_FILTER_USE_BOTH);
+}
+
+/** Runs code from an example as if it were in the component. */
+function inComponent(TestPage $page, string $code): mixed
+{
+    $files = [...glob(dirname(__DIR__, 2).'/src/Actions/*Action.php'), ...glob(dirname(__DIR__, 2).'/src/*/Components/*.php')];
+    $classes = array_map(fn (string $file): string => 'Duo\\'.str_replace('/', '\\', substr($file, strlen(dirname(__DIR__, 2).'/src/'), -4)), $files);
+    $uses = implode('; use ', [...$classes, ActionGroup::class, Get::class, Set::class, Symbol::class, Client::class, Str::class, Log::class]);
+
+    return Closure::bind(fn (): mixed => eval("use {$uses}; {$code}"), $page, TestPage::class)();
+}
+
+it('shows actions that work', function (string $code) {
+    $client = client('Ada', ['is_active' => true])->setAttribute('is_starred', false);
+    // A view that belongs to the app in the example.
+    View::addNamespace('docs', dirname(__DIR__).'/Fixtures/views');
+    $code = str_replace(["view('clients.history', ['client' => \$record])", 'Setting::'], ["view('docs::card', ['title' => \$record->name, 'inside' => fn () => null])", '\\ExampleSetting::'], $code);
+    $isForm = preg_match('/^(Section|Select)::/', $code) === 1;
+
+    $page = page(
+        fn (TestPage $page): array => match (true) {
+            $isForm => [],
+            str_starts_with($code, '$action') => inComponent($page, "\$action = Action::make('example')->record(\$this->client); {$code} return [\$action];"),
+            default => array_map(fn (Action|ActionGroup $action) => $action instanceof ActionGroup ? $action : $action->record($page->client), inComponent($page, "return [{$code}];")),
+        },
+        $isForm ? '<x-duo::form :for="$this->form" />' : '',
+        fn (Form $form, TestPage $page): Form => $form->model(Client::class)->schema($isForm ? inComponent($page, "return [{$code}];") : []),
+        $client,
+    );
+
+    expect($page->html())->toContain('data-duo-action');
+    preg_match_all('/wire:key="action-(\w+)"/', $page->html(), $names);
+
+    foreach (array_unique($names[1]) as $name) {
+        if (! $isForm && $page->instance()->getAction($name)?->hasDialog()) {
+            expect(dialogs(press($page, $name)))->toHaveCount(1);
+            $page->call('closeDuoDialog', dialogs($page)[0]);
+        }
+    }
+})->with(fn () => actionExamples());
+
+it('shows a first action that works', function () {
+    $folder = storage_path('framework/testing/first-action');
+    File::ensureDirectoryExists("{$folder}/livewire");
+    File::put("{$folder}/livewire/show-client.blade.php", exampleFile('resources/views/livewire/show-client.blade.php'));
+    File::put("{$folder}/livewire/list-clients.blade.php", exampleFile('resources/views/livewire/list-clients.blade.php'));
+    View::addLocation($folder);
+
+    try {
+        class_exists('App\Models\Client') || class_alias(Client::class, 'App\Models\Client');
+        Gate::policy('App\Models\Client', ClientPolicy::class);
+        eval(exampleFile('app/Livewire/ShowClient.php'));
+        eval(exampleFile('app/Livewire/ListClients.php'));
+        eval(exampleFile('app/Actions/SendInvoice.php'));
+
+        $page = Livewire::test('App\Livewire\ShowClient', ['client' => $client = client('Ada', ['is_active' => true])])->assertSee('Active');
+        expect(html(press($page, 'archive')))->toContain('Are you sure you want to do this?');
+        submit($page)->assertSee('Archived');
+        expect(said($page))->toBe(['Client archived'])->and($client->refresh()->is_active)->toBeFalse();
+
+        $page = press(Livewire::test('App\Livewire\ListClients'), 'create');
+        submit($page->set('duoDialogs.0.name', 'Bola'))->assertHasNoErrors()->assertSee('Bola');
+        press($page, 'edit', 1)->assertSet('duoDialogs.0.name', 'Ada');
+        submit($page->set('duoDialogs.0.name', 'Ada Obi'));
+        submit(press($page, 'delete', 1));
+        expect(Client::query()->pluck('name')->all())->toBe(['Bola'])->and(Client::withTrashed()->find($client->id)->name)->toBe('Ada Obi');
+
+        $action = call_user_func(['App\Actions\SendInvoice', 'make']);
+        expect($action->getName())->toBe('sendInvoice');
+    } finally {
+        File::deleteDirectory($folder);
+    }
+});
+
+it('shows views with actions that work', function (string $blade) {
+    client('Ada');
+    $page = page(
+        [EditAction::make()->model(Client::class)->authorize(true)->schema([TextInput::make('name')]), Action::make('print')->action(fn () => null)],
+        str_replace(['$this->edit->', '$this->edit,', '$this->archive]'], ["\$this->getAction('edit')->", '$this->rename,', "\$this->getAction('print')]"], "@php(\$clients = Workbench\App\Models\Client::all()) {$blade}"),
+        client: client('Bola'),
+    );
+    expect($page->html())->toContain('data-duo-action')->not->toContain('<x-');
+})->with(fn () => array_filter(examples('blade'), fn (array $example, string $name): bool => str_starts_with($name, 'docs/actions') && ! str_starts_with($example[0], '{{--'), ARRAY_FILTER_USE_BOTH));
+
+it('describes every setting of an action and of a notification', function () {
+    $pages = implode("\n", array_filter(docs(), fn (string $page) => preg_match('#^docs/(actions|notifications|components)/#', $page) === 1, ARRAY_FILTER_USE_KEY));
+    $classes = array_map(fn (string $file): string => 'Duo\\Actions\\'.basename($file, '.php'), glob(dirname(__DIR__, 2).'/src/Actions/*Action.php'));
+    $missing = [];
+
+    foreach ([...$classes, ActionGroup::class, Actions::class, Notification::class] as $class) {
+        str_contains($pages, class_basename($class)) || $missing[] = $class;
+
+        foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+            // What a row of actions shares with other parts of a form is described there.
+            $isOwn = $class !== Actions::class || $method->class === $class;
+
+            if ($isOwn && in_array((string) $method->getReturnType(), ['static', 'self', 'never'], true) && ! str_contains((string) $method->getDocComment(), '@internal') && ! preg_match("/(->|`|::){$method->name}(\(|`)/", $pages)) {
                 $missing[] = "{$class}::{$method->name}()";
             }
         }

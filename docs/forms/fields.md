@@ -154,6 +154,8 @@ Select::make('postcode')->searchUsing(
 ),
 ```
 
+A select from another table can also have buttons that make a new record or change the chosen one, in a dialog: [`createOption()` and `editOption()`](../actions/built-in.md#a-new-option-in-a-select).
+
 `search` returns the options for what was typed. `labels` returns the text for values that were chosen before. It also decides what is valid: a value it doesn't return is refused.
 
 ### Radio

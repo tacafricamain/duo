@@ -26,6 +26,10 @@ Use one `filled` button per screen, for the main thing to do there.
 | `closes` | `false` | Closes the dialog that the button is in |
 | `disabled` | `false` | Works for links too |
 | `busy` | `false` | Shows a spinner. With Livewire this happens by itself |
+| `badge`, `badge-tone` | | A small number or word after the text, and its colour: `error`, `success`, `warning`, `primary` or `neutral` |
+| `pressed-icon` | | The icon while `aria-pressed` is `true`, for a button that is on or off |
+
+A button that needs a permission, a question first or a dialog is easier as an [action](../actions/actions.md).
 
 ### `<x-duo::icon-button>`
 
@@ -36,7 +40,11 @@ A round button with only an icon. The `label` is required: it is read aloud, and
 <x-duo::icon-button icon="delete" label="Delete" variant="danger" />
 ```
 
-`variant` is `tonal`, `danger` or left out. `size`, `href`, `type`, `opens`, `closes` and `disabled` work as for a button.
+`variant` is `tonal`, `danger` or left out. `size`, `href`, `type`, `opens`, `closes`, `disabled`, `badge`, `badge-tone` and `pressed-icon` work as for a button. The badge is in the corner, and read aloud after the label. `badge-label` says it better than only a number:
+
+```blade
+<x-duo::icon-button icon="mail" label="Messages" badge="3" badge-label="3 unread" />
+```
 
 ### `<x-duo::fab>`
 

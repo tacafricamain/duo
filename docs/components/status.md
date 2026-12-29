@@ -20,6 +20,8 @@ A word or two about something.
 | `size` | `md` | `sm` or `md` |
 | `icon` | | |
 | `href` | | Makes it a link |
+| `button` | `false` | Makes it a button |
+| `disabled` | `false` | For a button |
 
 To let people remove it, for example a filter, add the `remove` slot. Its attributes go to the button with the cross. `remove-label` changes what is read aloud, "Remove Lagos" by default.
 

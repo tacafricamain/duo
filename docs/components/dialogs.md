@@ -29,6 +29,8 @@ If you give it `action`, `method` or `wire:submit`, it puts a form around its fi
 
 A dialog can open another dialog. On a phone, all but `sm` fill the screen.
 
+Buttons with a dialog can also be [described in PHP](../actions/dialogs.md), which is less to write if they do something.
+
 **Asking before deleting:**
 
 ```blade
@@ -95,6 +97,7 @@ The same, but from the side. Good for notifications and filters.
 | `opens` | The `id` of a dialog to open |
 | `type` | `button`, or `submit` to send the form it is in, or the one named in `form` |
 | `disabled` | |
+| `badge`, `badge-tone` | A small number or word at the end, and its colour, as for a [button](buttons.md) |
 
 ### `<x-duo::tooltip>`
 

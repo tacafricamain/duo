@@ -20,7 +20,8 @@ A page never scrolls sideways. A wide table scrolls inside itself.
 | Tabs with panels | Left, Right, Home, End |
 | Select | Type to search. Up, Down, Page Up, Page Down, Enter. Escape closes |
 | Calendar | Arrows for days, Page Up and Page Down for months, with Shift for years |
-| Dialogs | Escape closes. Tab stays inside |
+| Dialogs | Escape closes the one on top. Tab stays inside |
+| Actions | [Shortcuts of your own](actions/actions.md#with-the-keyboard), which screen readers mention |
 | Every page | The first Tab offers "Skip to content" |
 
 You can also type dates straight into the field.

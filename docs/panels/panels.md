@@ -181,6 +181,17 @@ $panel
     ->revealablePasswords(false); // no button to show a password, also when signing in
 ```
 
+## Notifications
+
+```php
+$panel
+    ->databaseNotifications() // a bell with what someone may have missed
+    ->databaseNotificationsPolling(60) // looks every minute instead of every 30 seconds
+    ->broadcasting(); // shows them at once, if your app broadcasts
+```
+
+It needs one table. [How to set it up](../notifications/notifications.md#the-list-behind-the-bell).
+
 ## When something goes wrong
 
 A page that doesn't exist, isn't allowed or fails looks like the rest of the panel. While `APP_DEBUG` is on, failures show Laravel's page instead, because it tells you more. `errorPages(false)` leaves all of them to Laravel.
