@@ -12,4 +12,5 @@
 /dist
 /playwright-report
 /screenshots
+/server.log
 /test-results

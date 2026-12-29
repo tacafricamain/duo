@@ -15,7 +15,8 @@ export default defineConfig({
         { name: 'screenshots', testDir: 'tests/Screenshots', use: devices['Desktop Chrome'], snapshotPathTemplate: 'screenshots/{arg}{ext}' },
     ],
     webServer: [
-        { command: 'php vendor/bin/testbench serve --port=8200', url: 'http://127.0.0.1:8200', stderr: 'ignore', reuseExistingServer: !ci },
+        // On GitHub, what it says is kept: if it stops, every test after that fails and none of them says why.
+        { command: `php vendor/bin/testbench serve --port=8200${ci ? ' > server.log 2>&1 || echo The demo server stopped by itself >> server.log' : ''}`, url: 'http://127.0.0.1:8200', stderr: 'ignore', reuseExistingServer: !ci },
         { command: 'php -S 127.0.0.1:8201 prototypes/server.php', url: 'http://127.0.0.1:8201', stderr: 'ignore', reuseExistingServer: !ci },
     ],
 });

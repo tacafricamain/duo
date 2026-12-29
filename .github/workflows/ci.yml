@@ -111,11 +111,20 @@ jobs:
       - run: composer build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
+      # On the summary page, which can be read without signing in.
+      - name: What the demo server said last
+        if: failure()
+        run: |
+          { php -v | head -1; php -i | grep -E '^opcache\.(enable|enable_cli|jit|jit_buffer_size) '; sudo dmesg | grep -iE 'segfault|general protection|out of memory|killed process|trap ' | tail -5
+            sed 's/\x1b\[[0-9;]*m//g; s/\.\.\.\.*/ /g' server.log | grep -v '^ *$' | tail -15; } | cut -c1-300 > said.txt || true
+          php -r 'echo "::error title=The demo server::", str_replace(["%", "\r", "\n"], ["%25", "%0D", "%0A"], file_get_contents("said.txt")), "\n";'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: playwright-report
-          path: playwright-report
+          path: |
+            playwright-report
+            server.log
           retention-days: 7
 
   # Takes pictures of the gallery before and after the change. If it fails, look at them in the report:
