@@ -90,6 +90,16 @@ trait HasConditions
         return $this;
     }
 
+    /**
+     * Whether something on the server decides if it is there.
+     *
+     * @internal
+     */
+    public function isConditional(): bool
+    {
+        return isset($this->states['visible']) || isset($this->states['hidden']) || ($this->getParent()?->isConditional() ?? false);
+    }
+
     /** Whether this user may see it at all. */
     public function isVisible(): bool
     {

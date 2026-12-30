@@ -24,12 +24,13 @@ trait PreparesTables
      */
     final public static function prepareTable(Table $table, ?Model $parent, array $parents): Table
     {
-        $table->query(fn () => static::queryFor($parent))
-            ->label(static::getLabel(), static::getPluralLabel())
+        $table->label(static::getLabel(), static::getPluralLabel())
             ->recordTitle(fn (Model $record): string => static::getRecordTitle($record));
 
         static::needsPolicy() || $table->withoutPolicy();
         $table = static::table($table);
+        // After table(), because nothing in there may show a record that query() leaves out. To add to it: modifyQuery().
+        $table->hasRows() || $table->query(fn () => static::queryFor($parent));
 
         foreach ($table->getAllActions() as $action) {
             static::prepareAction($action, $parent, $parents);

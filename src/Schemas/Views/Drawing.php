@@ -76,7 +76,7 @@ final class Drawing
                 $found = $this->changes($child, $known);
             } else {
                 $was = $known[$token] ?? '-';
-                $found = ltrim($was, '-') === self::HIDDEN ? [] : (str_starts_with($was, '-') ? null : [$this->wrap($token, '')]);
+                $found = ltrim($was, '-') === self::HIDDEN ? [] : (str_starts_with($was, '-') ? null : [$this->wrap((string) $token, '')]);
 
                 if (! str_starts_with($was, '-')) {
                     $this->drawn[$token] = true;

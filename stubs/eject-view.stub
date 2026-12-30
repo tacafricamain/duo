@@ -1,0 +1,6 @@
+{{-- The page that shows a {{ label }}. The fields can't be changed here, whatever you do with them. --}}
+{{-- Delete this file to get Duo's own page back. All you can ask of $form: docs/forms/forms.md --}}
+<x-duo::page :title="$heading" :$breadcrumbs :$actions>
+{{ fields }}
+    @foreach ($tables ?? [] as $table){{ $table }}@endforeach
+</x-duo::page>

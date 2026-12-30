@@ -1,0 +1,11 @@
+<?php
+
+namespace {{ namespace }};
+
+{{ imports }}
+
+/** Who may do what with {{ plural }}. For now everyone who can sign in to the panel may do everything. */
+class {{ class }}
+{
+{{ methods }}
+}

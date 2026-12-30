@@ -87,7 +87,9 @@ abstract class RecordPage extends ResourcePage
 
     protected function getUrlTo(string $page, array $parameters = []): string
     {
-        return parent::getUrlTo($page, ['record' => $this->record, ...$parameters]);
+        $needsRecord = str_contains($this->getResource()::getPathOf($page), '{record}');
+
+        return parent::getUrlTo($page, [...($needsRecord ? ['record' => $this->record] : []), ...$parameters]);
     }
 
     protected function getListUrl(): ?string

@@ -142,6 +142,15 @@ trait HasContents
         return array_map(fn (array $classes): array => array_values(array_unique($classes)), $found);
     }
 
+    /** @internal Whether a new file in this place becomes a resource of this panel. */
+    public function findsResourcesIn(string $path): bool
+    {
+        $clean = fn (string $path): string => str_replace('\\', '/', $path);
+        $folder = app_path('Duo/'.Str::studly($this->id).'/Resources');
+
+        return array_any($this->folders, fn (array $entry): bool => $entry['kind'] === 'resources' && str_starts_with($clean($path), rtrim($clean($entry['in'] ?? $folder), '/').'/'));
+    }
+
     /** @return Contents */
     private function contents(): array
     {

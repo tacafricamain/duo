@@ -24,40 +24,10 @@ require_once __DIR__.'/helpers.php';
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    // An empty app of its own, so that nothing is written into the demo app.
-    $this->base = sys_get_temp_dir().DIRECTORY_SEPARATOR.'duo-'.bin2hex(random_bytes(6));
-    mkdir("{$this->base}/bootstrap/cache", 0755, true);
-    mkdir("{$this->base}/app");
-    mkdir("{$this->base}/dist");
-    file_put_contents("{$this->base}/dist/duo.css", 'styles');
-    file_put_contents("{$this->base}/dist/duo.js", 'script');
-    file_put_contents("{$this->base}/bootstrap/providers.php", "<?php\n\nreturn [\n    App\\Providers\\AppServiceProvider::class,\n];\n");
-    file_put_contents("{$this->base}/composer.json", '{"autoload": {"psr-4": {"App\\\\": "app/"}}}');
-
-    $this->app->setBasePath($this->base);
-    $this->app->usePublicPath("{$this->base}/public");
-    // The app decided where to copy the assets when it started, so this has to be told as well.
-    ServiceProvider::$publishGroups['duo-assets'] = ["{$this->base}/dist" => "{$this->base}/public/vendor/duo"];
-    $this->app->singleton(Manifest::class, fn () => new Manifest(new Filesystem, "{$this->base}/bootstrap/cache/duo.php"));
+    $this->base = emptyApp();
 });
 
 afterEach(fn () => (new Filesystem)->deleteDirectory($this->base));
-
-/** An app with one panel called admin, as after duo:install. */
-function appWithPanel(?Closure $describe = null): Panel
-{
-    app()->instance(PanelRegistry::class, $registry = new PanelRegistry);
-    $registry->add(fn () => ($describe ?? fn (Panel $panel) => $panel->login()->discoverPages()->discoverWidgets())(Panel::make('admin')->path('admin')->default()));
-
-    return Panel::get();
-}
-
-function output(string $command, array $with = []): string
-{
-    Artisan::call($command, ['--no-interaction' => true, ...$with]);
-
-    return Artisan::output();
-}
 
 it('installs with one command', function () {
     app()->instance(PanelRegistry::class, new PanelRegistry);

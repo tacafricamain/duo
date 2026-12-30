@@ -60,7 +60,8 @@ class ComponentView implements Htmlable
         $html = '';
 
         foreach ($this->slots as $token => $child) {
-            $html .= $child?->toHtml() ?? $this->schema->getDrawing()->wrap($token, '');
+            // PHP makes a number of a key with only digits, and some tokens have no letters.
+            $html .= $child?->toHtml() ?? $this->schema->getDrawing()->wrap((string) $token, '');
         }
 
         return new HtmlString($html);

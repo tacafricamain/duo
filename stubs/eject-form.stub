@@ -1,0 +1,8 @@
+{{-- The pages to add a {{ label }} and to change one. Duo still fills in, checks and saves: here you only say how it looks. --}}
+{{-- Delete this file to get Duo's own page back. All you can ask of $form: docs/forms/forms.md --}}
+<x-duo::page :title="$heading" :$breadcrumbs :$actions>
+    <x-duo::form :for="$form" submit="save">
+{{ fields }}{{ buttons }}    </x-duo::form>
+
+    @foreach ($tables ?? [] as $table){{ $table }}@endforeach
+</x-duo::page>

@@ -1,0 +1,10 @@
+<?php
+
+namespace {{ namespace }};
+
+{{ imports }}
+
+class {{ class }} extends Resource
+{
+    protected static string $model = {{ model }}::class;
+{{ settings }}{{ form }}{{ table }}{{ pages }}}

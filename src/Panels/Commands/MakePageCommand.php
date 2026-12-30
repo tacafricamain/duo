@@ -13,11 +13,14 @@ final class MakePageCommand extends Command
 {
     use ChoosesPanel;
     use GeneratesFiles;
+    use WritesResourcePage;
 
     protected $signature = 'make:duo-page
         {name? : Such as "Reports"}
         {--panel= : The id of the panel}
         {--cluster= : The cluster it belongs to, such as "Settings"}
+        {--resource= : The resource it is a page of, such as "ClientResource"}
+        {--type= : For a page of a resource: list, create, view, edit, record or other. Without it, the name decides}
         {--force : Replace the files if they exist}';
 
     protected $description = 'Make a page for a Duo panel: a class and a view';
@@ -29,6 +32,11 @@ final class MakePageCommand extends Command
         }
 
         $name = (string) ($this->argument('name') ?? text('What is the page called?', placeholder: 'Reports', required: true));
+
+        if ($this->option('resource') !== null) {
+            return $this->writeResourcePage($panel, $name) ? self::SUCCESS : self::FAILURE;
+        }
+
         $cluster = $this->option('cluster');
         $clusterClass = null;
 

@@ -458,6 +458,30 @@ class Schema implements Htmlable
         return $this->getFieldAt(Path::join($this->getStatePath(), $name));
     }
 
+    /**
+     * Every field by its name, also those that this user may not see, and whether something decides if it is there.
+     *
+     * @internal
+     *
+     * @return array<string, bool>
+     */
+    public function listFields(): array
+    {
+        $found = [];
+
+        foreach ($this->index() as $fields) {
+            $found[$fields[0]->getName()] = count($fields) > 1 || $fields[0]->isConditional();
+        }
+
+        return $found;
+    }
+
+    /** @internal Whether it has a wizard */
+    public function hasSteps(): bool
+    {
+        return $this->hasWizard($this->getChildren());
+    }
+
     /** @internal */
     public function getFieldAt(string $path): ?Field
     {

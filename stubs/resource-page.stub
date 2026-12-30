@@ -1,0 +1,9 @@
+<?php
+
+namespace {{ namespace }};
+
+{{ imports }}
+class {{ class }} extends {{ base }}
+{
+{{ body }}
+}

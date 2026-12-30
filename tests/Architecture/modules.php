@@ -20,5 +20,7 @@ return [
     'Widgets' => [...$base, 'Forms', 'Tables'], // Dashboard filters, and tables on dashboards.
 
     'Panels' => [...$base, 'Forms', 'Infolists', 'Tables', 'Widgets'],
+    // For the tests of an app, so it is about everything that a page can have.
+    'Testing' => [...$base, 'Forms', 'Tables'],
     'Extras' => [...$base, 'Forms', 'Infolists', 'Tables', 'Widgets', 'Panels'],
 ];

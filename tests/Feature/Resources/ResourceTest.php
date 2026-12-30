@@ -34,8 +34,8 @@ test('one class gives a list, and pages to add and change a record', function ()
         ->assertSee('href="'.url('/test/people/create').'"', false)->assertSee('New client')
         ->assertSee('<a class="duo-row-link" href="'.url("/test/people/{$ada->id}/edit").'">', false);
 
-    $this->get('/test/people/create')->assertOk()->assertSee('<h1>New client</h1>', false)->assertSee('Create and start another');
-    $this->get("/test/people/{$ada->id}/edit")->assertOk()->assertSee('<h1>Edit Ada</h1>', false);
+    $this->get('/test/people/create')->assertOk()->assertSee('<h1>New client</h1>', false)->assertSee('wire:model="data.name"', false)->assertSee('Create and start another')->assertSee('Cancel');
+    $this->get("/test/people/{$ada->id}/edit")->assertOk()->assertSee('<h1>Edit Ada</h1>', false)->assertSee('wire:model="data.name"', false)->assertSee('>Save<', false);
     $this->get("/test/people/{$ada->id}")->assertNotFound();
 });
 
@@ -72,7 +72,7 @@ test('a page to view a record shows the form, and nothing in it can be changed',
     resources(['pages' => ALL_PAGES]);
     $ada = client('Ada', ['phone' => '0800']);
 
-    $this->get("/test/people/{$ada->id}")->assertOk()->assertSee('<h1>Ada</h1>', false)->assertSee('href="'.url("/test/people/{$ada->id}/edit").'"', false)->assertDontSee('type="submit">');
+    $this->get("/test/people/{$ada->id}")->assertOk()->assertSee('<h1>Ada</h1>', false)->assertSee('href="'.url("/test/people/{$ada->id}/edit").'"', false)->assertSee('Phone')->assertDontSee('wire:submit', false);
     $page = open(PersonResource::page('view'), ['record' => $ada])->set('data.name', 'Someone else');
     expect($page->get('data.name'))->toBe('Ada')->and($ada->refresh()->name)->toBe('Ada');
 

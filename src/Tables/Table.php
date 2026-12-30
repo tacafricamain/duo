@@ -772,6 +772,12 @@ final class Table implements Htmlable
         return $this->livewire;
     }
 
+    /** @internal Whether they don't come from the database */
+    public function hasRows(): bool
+    {
+        return $this->rows !== null;
+    }
+
     /** @internal */
     public function getSource(): Source
     {

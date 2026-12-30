@@ -25,6 +25,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\HtmlString;
 use LogicException;
 
 /**
@@ -786,6 +787,12 @@ final class TableView
         ));
     }
 
+    /** The page numbers, how many there are, and how many to show, as Duo draws them. */
+    public function pagination(): HtmlString
+    {
+        return new HtmlString($this->rows() === [] ? '' : $this->shareIcons($this->part('pages')));
+    }
+
     /** Only the records and the pages: what changes when someone searches. A view of your own can print this between its own HTML. */
     public function body(): string
     {
@@ -813,6 +820,12 @@ final class TableView
         $end = (int) strpos($html, '>') + 1;
 
         return substr($html, 0, $end).'<svg class="duo-shared-icons" aria-hidden="true">'.implode('', $defined).'</svg>'.strtr(substr($html, $end), $uses);
+    }
+
+    /** @internal */
+    public function getRowUrl(Model $record): ?string
+    {
+        return $this->table->getRowUrl($record);
     }
 
     /** @internal */

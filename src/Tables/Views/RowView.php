@@ -61,6 +61,12 @@ final class RowView
         return $found->toCell($this->model, $link, $end);
     }
 
+    /** Where a click on the row leads. Null if that is nowhere, or a button of the row. */
+    public function url(): ?string
+    {
+        return $this->view->getRowUrl($this->model);
+    }
+
     /** The round photo, or the first letters. Null if the table has none. */
     public function avatar(): ?HtmlString
     {

@@ -15,9 +15,19 @@ final class Signature
     /** @param  array<string, mixed>  $arguments */
     public static function sign(Place $place, string $action, ?string $key, array $arguments): string
     {
+        return self::signPath($place->livewire, $place->pathOf($action), $key, $arguments);
+    }
+
+    /**
+     * @internal
+     *
+     * @param  array<string, mixed>  $arguments
+     */
+    public static function signPath(object $livewire, string $path, ?string $key, array $arguments): string
+    {
         $details = rtrim(strtr(base64_encode(json_encode($arguments === [] ? [$key] : [$key, $arguments], JSON_THROW_ON_ERROR)), '+/', '-_'), '=');
 
-        return $details.'.'.self::hash($place->livewire, $place->pathOf($action), $details);
+        return $details.'.'.self::hash($livewire, $path, $details);
     }
 
     /** @return array{string|null, array<string, mixed>}|null Null if someone made it up */

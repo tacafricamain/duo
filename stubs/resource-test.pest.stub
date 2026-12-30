@@ -1,0 +1,11 @@
+<?php
+
+{{ imports }}
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs({{ user }}::factory()->create());{{ panel }}
+});
+
+{{ tests }}

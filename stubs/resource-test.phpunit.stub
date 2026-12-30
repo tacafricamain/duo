@@ -1,0 +1,19 @@
+<?php
+
+namespace Tests\Feature\Duo;
+
+{{ imports }}
+
+class {{ class }} extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs({{ user }}::factory()->create());{{ panel }}
+    }
+
+{{ tests }}
+}

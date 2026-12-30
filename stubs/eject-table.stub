@@ -1,0 +1,24 @@
+{{-- The list of {{ plural }}. Duo still searches, filters, sorts and asks the policy: here you only say how it looks. --}}
+{{-- Delete this file to get Duo's own table back. All you can ask of $table and $row: docs/tables/custom.md --}}
+<section id="{{ $table->id }}" wire:key="{{ $table->id }}" class="duo-stack">
+{{ tabs }}    <div class="duo-row">
+        @if ($table->isSearchable())<x-duo::search :label="$table->placeholder()" wire:model.live.debounce.300ms="{{ $table->path('search') }}" />@endif
+{{ filterButton }}        {{ $table->actions() }}
+    </div>
+
+    <div class="duo-grid">
+        @foreach ($table->rows() as $row)
+            <x-duo::card wire:key="{{ $row->key }}">
+                <h2>@if ($row->url())<a class="duo-link" href="{{ $row->url() }}" wire:navigate>{{ $row->cell('{{ main }}') }}</a>@else{{ $row->cell('{{ main }}') }}@endif</h2>
+{{ cells }}                <div class="duo-row">{{ $row->actions() }}</div>
+            </x-duo::card>
+        @endforeach
+    </div>
+
+    @if ($table->rows() === [])
+        @php($empty = $table->emptyState())
+        <x-duo::empty :title="$empty['title']" :picture="$empty['picture']">{{ $empty['text'] }}</x-duo::empty>
+    @endif
+
+    {{ $table->pagination() }}
+{{ filterSheet }}</section>

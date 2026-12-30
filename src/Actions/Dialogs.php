@@ -18,6 +18,8 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Symfony\Component\HttpFoundation\Response;
 
+use function Livewire\store;
+
 /**
  * The dialogs of one Livewire component, from the lowest to the one on top, and what happens when a button is pressed.
  *
@@ -273,6 +275,8 @@ final class Dialogs implements HoldsSchemas
             return null;
         } catch (ValidationException $failure) {
             $this->livewire->setErrorBag($failure->validator->errors());
+            // For assertHasErrors() in tests, which reads which rule it was from an exception that nobody caught.
+            app()->runningUnitTests() && store($this->livewire)->set('testing.validator', $failure->validator);
             $this->onlyDialogs();
 
             return null;

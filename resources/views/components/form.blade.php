@@ -2,7 +2,8 @@
 @php($form = $for instanceof \Duo\Schemas\Schema ? $for->view() : $for)
 {{-- novalidate: the server checks everything, and a browser can't point at a field in a closed tab. --}}
 <form wire:submit="{{ $submit }}" novalidate {{ $attributes->class('duo-form') }}>
-    {{ $slot->isEmpty() ? $form : $slot }}
+    {{-- Livewire leaves a comment for every @if, also for one around the slot of the actions. --}}
+    {{ $slot->hasActualContent() ? $slot : $form }}
     @if (isset($actions))
         <div class="duo-form-actions">{{ $actions }}</div>
     @elseif (! $form->hasWizard && $form->canSubmit)

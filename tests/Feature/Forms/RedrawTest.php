@@ -91,3 +91,14 @@ it('can draw the whole page every time', function () {
     type($form, ['data.title' => 'a']);
     expect($form->effects['html'] ?? '')->toContain('Title: a')->and(sent($form))->toBe([]);
 });
+
+it('hides any field, whatever its number is', function () {
+    // Some of the numbers that stand for a field have only digits, and PHP makes another kind of key of those.
+    $form = form(fn (Form $form) => $form->schema([
+        TextInput::make('title')->live(),
+        ...array_map(fn (int $i): TextInput => TextInput::make("field{$i}")->hidden(), range(1, 400)),
+    ]));
+
+    expect($form->html())->toContain('data.title')->not->toContain('data.field');
+    type($form, ['data.title' => 'Hello']);
+});

@@ -7,6 +7,7 @@ namespace Duo;
 use Composer\InstalledVersions;
 use Duo\Actions\LivewireHooks as ActionHooks;
 use Duo\Forms\Commands\MakeFieldCommand;
+use Duo\Forms\Commands\MakeFormCommand;
 use Duo\Notifications\Inbox;
 use Duo\Notifications\Outbox;
 use Duo\Panels\Auth\SendVerificationEmail;
@@ -30,6 +31,7 @@ use Duo\Tables\Commands\MakeColumnCommand;
 use Duo\Tables\Commands\MakeTableCommand;
 use Duo\Tables\Contracts\ColumnChoices;
 use Duo\Tables\LivewireHooks as TableHooks;
+use Duo\Testing\PageTester;
 use Duo\Ui\Commands\IconCommand;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -74,6 +76,7 @@ final class DuoServiceProvider extends ServiceProvider
         Outbox::register();
         Livewire::component('duo-notifications', Inbox::class);
         $this->bootPanels();
+        $this->app->runningUnitTests() && PageTester::register();
 
         if ($this->app->runningInConsole()) {
             $this->addCommands();
@@ -116,10 +119,13 @@ final class DuoServiceProvider extends ServiceProvider
             Commands\InstallCommand::class,
             Commands\DoctorCommand::class,
             Commands\MakePanelCommand::class,
+            Commands\MakeResourceCommand::class,
+            Commands\EjectCommand::class,
             Commands\MakePageCommand::class,
             Commands\MakeClusterCommand::class,
             Commands\MakeWidgetCommand::class,
             Commands\MakeUserCommand::class,
+            MakeFormCommand::class,
             MakeFieldCommand::class,
             MakeTableCommand::class,
             MakeColumnCommand::class,

@@ -60,7 +60,7 @@ class EditRecord extends RecordPage
         $url = $this->getRedirectUrl();
 
         // Somebody changed the part of the record that is in the address.
-        if ($url === null && $before !== $this->record->getRouteKey()) {
+        if ($url === null && $before !== $this->record->getRouteKey() && str_contains(static::getSlug(), '{record}')) {
             $url = $this->getUrlTo($this->getPageName());
         }
 

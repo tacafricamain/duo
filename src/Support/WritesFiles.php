@@ -41,6 +41,15 @@ trait WritesFiles
         return true;
     }
 
+    /** @param  list<string>  $classes */
+    private function imports(array $classes): string
+    {
+        $classes = array_unique($classes);
+        sort($classes);
+
+        return implode("\n", array_map(fn (string $class): string => "use {$class};", $classes));
+    }
+
     private function short(string $path): string
     {
         return str_replace('\\', '/', Str::after($path, base_path().DIRECTORY_SEPARATOR));
