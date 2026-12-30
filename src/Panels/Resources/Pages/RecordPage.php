@@ -59,7 +59,7 @@ abstract class RecordPage extends ResourcePage
         return $record !== null && parent::isOpenTo($resource, $record);
     }
 
-    public function takeAddress(array $given): array
+    protected function takeAddress(array $given): array
     {
         $taken = parent::takeAddress($given);
         $this->address = self::toKey($given['record'] ?? null);

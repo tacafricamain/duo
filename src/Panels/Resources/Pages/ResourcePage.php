@@ -122,14 +122,15 @@ abstract class ResourcePage extends Page
     }
 
     /**
-     * Takes what is in the address. Livewire calls this before anything else, so your own mount() can use the record.
+     * Takes what is in the address. This comes before anything else, so your own mount() can use the record.
+     * Not public, because the browser can call what is.
      *
      * @internal
      *
      * @param  array<string, mixed>  $given
      * @return list<string> What it took
      */
-    public function takeAddress(array $given): array
+    protected function takeAddress(array $given): array
     {
         $taken = [];
 

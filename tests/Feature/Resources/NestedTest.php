@@ -11,6 +11,7 @@ use Duo\Tables\Columns\TextColumn;
 use Duo\Tables\Table;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Exceptions\MethodNotFoundException;
 use Workbench\App\Models\Client;
 use Workbench\App\Models\Doctor;
 use Workbench\App\Models\Program;
@@ -162,3 +163,7 @@ test('the pages about the parent are beside the list', function () {
 
     expect($links("{$of}/edit"))->toBe(["*{$of}/edit", "{$of}/patients"])->and($links("{$of}/patients"))->toBe(["{$of}/edit", "*{$of}/patients"]);
 });
+
+test('the browser can\'t say which parent it is about', function () {
+    open(PatientResource::page('list'), ['doctor' => (string) $this->ada->id])->call('takeAddress', ['doctor' => (string) $this->tunde->id]);
+})->throws(MethodNotFoundException::class);

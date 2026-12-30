@@ -94,7 +94,8 @@ final class DuoServiceProvider extends ServiceProvider
                 // Livewire only gives mount() what it asks for, and here it asks for nothing.
                 $route = request()->route();
                 $address = $route instanceof Route && $route->getAction('livewire_component') === $component->getName() ? $route->parameters() : [];
-                $component->withHtmlAttributes(array_diff_key($attributes, array_flip($component->takeAddress([...$address, ...$attributes, ...$params]))));
+                $taken = (fn (): array => $this->takeAddress([...$address, ...$attributes, ...$params]))->call($component);
+                $component->withHtmlAttributes(array_diff_key($attributes, array_flip($taken)));
             }
         });
 
