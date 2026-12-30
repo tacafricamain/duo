@@ -132,6 +132,8 @@ test('a few filters open at their button', async ({ page }) => {
     await open(page, 'tables/every');
     const cards = table(page, 'cards');
     await button(cards, 'Filters').click();
+    // It rises while it opens, so measure once it stands still.
+    await dialog(page, 'Filters').first().evaluate((one) => Promise.all(one.getAnimations().map((animation) => animation.finished)));
     const [from, box] = [await button(cards, 'Filters').boundingBox(), await dialog(page, 'Filters').first().boundingBox()];
     expect(Math.abs(box!.y - from!.y - from!.height)).toBeLessThan(8);
     expect(Math.abs(box!.x + box!.width - from!.x - from!.width)).toBeLessThan(8);
