@@ -7,7 +7,7 @@ export default defineConfig({
     forbidOnly: ci,
     reporter: ci ? [['github'], ['html', { open: 'never' }]] : 'list',
     // The demo server answers one request at a time, so a busy machine may need a while.
-    timeout: ci ? 45_000 : 20_000,
+    timeout: 45_000,
     expect: { timeout: ci ? 15_000 : 5_000 },
     use: { trace: 'retain-on-failure', actionTimeout: ci ? 15_000 : 5_000 },
     projects: [

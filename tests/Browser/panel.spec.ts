@@ -259,10 +259,13 @@ test('a compact panel is denser with a mouse, but not on a phone', async ({ insi
 });
 
 test('a tap before the script has loaded still counts', async ({ inside: page }) => {
-    await page.route('**/duo.js*', async (route) => { await new Promise((wait) => setTimeout(wait, 1500)); await route.continue(); });
+    let send = (): void => {};
+    const tapped = new Promise<void>((done) => { send = done; });
+    await page.route('**/duo.js*', async (route) => { await tapped; await route.continue(); });
     await page.goto('admin/orders', { waitUntil: 'commit' });
     await page.getByRole('button', { name: 'Account: Ada Example' }).click();
     expect(await page.evaluate(() => 'Duo' in window)).toBe(false);
+    send();
     await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
 });
 

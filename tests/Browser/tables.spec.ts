@@ -425,18 +425,20 @@ test('a table in a form does its own work, and leaves the form alone', async ({ 
     await expect(table.locator('tr[data-duo-key]').first()).toContainText('Okafor');
     await expect(table.locator('tr[data-duo-key]').filter({ hasNotText: 'Okafor' })).toHaveCount(0);
 
-    const room = table.getByRole('textbox', { name: /^Room of/ }).first();
-    const saved = page.waitForResponse((response) => response.request().method() === 'POST');
-    await room.fill('Room 9');
+    // Not one of those in the waiting line, because other tests put them in order at the same time.
+    const room = table.getByRole('textbox', { name: 'Room of Chidera Okafor' });
+    const name = unique('Room');
+    const saved = page.waitForResponse((response) => response.request().postData()?.includes('saveDuoCell') ?? false);
+    await room.fill(name);
     await room.press('Enter');
-    await saved;
+    expect((await saved).status()).toBe(200);
     await expect(page.getByText('Saved 0 times')).toBeVisible();
 
     await page.getByRole('tab', { name: 'Details' }).click();
     await page.getByRole('textbox', { name: 'Name' }).press('Enter');
     await expect(page.getByText('Saved 1 times')).toBeVisible();
     await page.getByRole('tab', { name: 'Visits' }).click();
-    await expect(room).toHaveValue('Room 9');
+    await expect(room).toHaveValue(name);
 });
 
 test('a text can be copied', async ({ page, context }) => {
