@@ -23,6 +23,9 @@ use Duo\Panels\PanelRegistry;
 use Duo\Schemas\Defaults;
 use Duo\Schemas\LivewireHooks;
 use Duo\Support\Appearance;
+use Duo\Tables\CachedColumnChoices;
+use Duo\Tables\Contracts\ColumnChoices;
+use Duo\Tables\LivewireHooks as TableHooks;
 use Duo\Ui\Commands\IconCommand;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -45,6 +48,7 @@ final class DuoServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentPanel::class);
         $this->app->scoped(Defaults::class);
         $this->app->scoped(Outbox::class);
+        $this->app->bindIf(ColumnChoices::class, CachedColumnChoices::class);
         $this->app->singleton(PanelRegistry::class);
         $this->app->singleton(Manifest::class, fn (Application $app): Manifest => new Manifest($app->make('files'), $app->bootstrapPath('cache/duo.php')));
         $this->app->bind(SendEmailVerificationNotification::class, SendVerificationEmail::class);
@@ -58,6 +62,7 @@ final class DuoServiceProvider extends ServiceProvider
 
         LivewireHooks::register();
         ActionHooks::register();
+        TableHooks::register();
         // Last, because the others may have something to say.
         Outbox::register();
         Livewire::component('duo-notifications', Inbox::class);

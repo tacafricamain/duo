@@ -17,6 +17,24 @@ export async function reachable(): Promise<boolean> {
 /** So that "jose" finds "José", and "eniola" finds "Ẹniọlá". */
 export const plain = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** Puts a text on the clipboard. */
+export async function copyText(text: string): Promise<void> {
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch {
+        // Without https there is no clipboard, but this still works. In the open dialog, because nothing outside it can be selected.
+        const field = document.createElement('textarea');
+        const active = document.activeElement as HTMLElement | null;
+        field.value = text;
+        field.className = 'duo-sr';
+        (topDialog() ?? document.body).append(field);
+        field.select();
+        document.execCommand('copy');
+        field.remove();
+        active?.focus();
+    }
+}
+
 /** Tells the browser, Livewire and Alpine that a value changed. */
 export function changed(field: HTMLElement): void {
     field.dispatchEvent(new Event('input', { bubbles: true }));

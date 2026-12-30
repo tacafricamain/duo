@@ -77,6 +77,22 @@ final class ActionGroup implements Htmlable, Part
         return $copy;
     }
 
+    /**
+     * The kind of record, for actions that don't have one already.
+     *
+     * @internal
+     *
+     * @param  class-string<Model>  $model
+     */
+    public function about(string $model, ?string $label = null): self
+    {
+        foreach ($this->getActions() as $action) {
+            $action->about($model, $label);
+        }
+
+        return $this;
+    }
+
     /** @return list<Action|ActionGroup> */
     public function getActions(): array
     {

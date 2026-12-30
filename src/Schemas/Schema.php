@@ -56,6 +56,8 @@ class Schema implements Htmlable
 
     private bool $redrawsPage = false;
 
+    private bool $makesLive = false;
+
     private ?bool $warns = null;
 
     /** @var array<string, list<Closure>> */
@@ -135,6 +137,20 @@ class Schema implements Htmlable
         $this->marksOptional = $marks;
 
         return $this;
+    }
+
+    /** Makes every field live(), as in a form that is used to search. */
+    public function live(bool $live = true): static
+    {
+        $this->makesLive = $live;
+
+        return $this;
+    }
+
+    /** @internal */
+    public function isMakingLive(): bool
+    {
+        return $this->makesLive;
     }
 
     /** Draws the whole page after every change, for a page that shows values of the form outside of it. */

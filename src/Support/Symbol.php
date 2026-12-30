@@ -172,6 +172,7 @@ enum Symbol: string
     case SchoolFill = 'school-fill';
     case Search = 'search';
     case SearchOff = 'search_off';
+    case SelectAll = 'select_all';
     case Send = 'send';
     case SentimentSatisfied = 'sentiment_satisfied';
     case Settings = 'settings';
@@ -181,11 +182,13 @@ enum Symbol: string
     case ShoppingCart = 'shopping_cart';
     case ShoppingCartFill = 'shopping_cart-fill';
     case Sort = 'sort';
+    case Splitscreen = 'splitscreen';
     case Star = 'star';
     case StarFill = 'star-fill';
     case Stethoscope = 'stethoscope';
     case Storefront = 'storefront';
     case StorefrontFill = 'storefront-fill';
+    case SwapVert = 'swap_vert';
     case Sync = 'sync';
     case TableRows = 'table_rows';
     case TaskAlt = 'task_alt';
@@ -197,11 +200,13 @@ enum Symbol: string
     case TrendingDown = 'trending_down';
     case TrendingFlat = 'trending_flat';
     case TrendingUp = 'trending_up';
+    case Tune = 'tune';
     case Undo = 'undo';
     case UnfoldMore = 'unfold_more';
     case Upload = 'upload';
     case VerifiedUser = 'verified_user';
     case Videocam = 'videocam';
+    case ViewColumn = 'view_column';
     case Visibility = 'visibility';
     case VisibilityOff = 'visibility_off';
     case Warning = 'warning';

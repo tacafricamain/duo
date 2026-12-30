@@ -1,0 +1,297 @@
+/*
+ * A table that is described in PHP. The rows are a list at first: a photo, the name, what is below it and buttons. Where there
+ * is enough room, however wide the screen itself is, the same HTML becomes a table with a column for everything.
+ */
+.duo-records { display: grid; gap: 0.75rem; min-width: 0; scroll-margin-top: calc(var(--duo-topbar) + 1rem); }
+.duo-records > * { min-width: 0; }
+/* Not the whole table, because in some browsers a container also holds on to what is fixed to the screen. */
+:is(.duo-records-tools, .duo-records-body) { container: duo-records / inline-size; }
+
+/* --- Above the records */
+
+.duo-records-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; }
+.duo-records-tools > .duo-search { flex: 1; min-width: min(100%, 12rem); }
+.duo-records-tools > .duo-actions { margin-inline-start: auto; }
+.duo-records-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.duo-records-chips > .duo-link { min-height: 2rem; padding-inline: 0.5rem; }
+.duo-records-above { display: grid; gap: 0.75rem; }
+.duo-records-above > .duo-button { justify-self: start; }
+
+.duo-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; min-height: 3rem; padding-inline: 0.25rem 0.5rem; border-radius: var(--duo-shape-full); background: var(--duo-active); color: var(--duo-on-active); }
+.duo-selection-count { font-weight: 500; white-space: nowrap; }
+.duo-selection > .duo-link { color: inherit; text-decoration: underline; }
+.duo-selection > .duo-actions { margin-inline-start: auto; }
+
+/* --- What can be in a cell */
+
+.duo-none { color: var(--duo-text-muted); }
+.duo-strong { font-weight: 600; }
+.duo-mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 0.925em; }
+.duo-text-primary { color: var(--duo-primary); }
+.duo-text-success { color: var(--duo-on-success-soft); }
+.duo-text-warning { color: var(--duo-on-warning-soft); }
+.duo-text-error { color: var(--duo-error); }
+.duo-cell-link { color: var(--duo-primary); text-decoration: none; }
+.duo-cell-link:hover { text-decoration: underline; }
+.duo-cell-note { display: block; color: var(--duo-text-muted); font-size: 0.8125rem; font-weight: 400; line-height: 1.125rem; }
+.duo-cell-icon { display: inline-flex; align-items: center; gap: 0.375rem; vertical-align: middle; }
+.duo-cell-icon > .duo-icon { width: 1.25rem; height: 1.25rem; }
+.duo-cell-lines { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--duo-lines); white-space: normal; }
+.duo-cell-list { margin: 0; padding-inline-start: 1.125rem; }
+.duo-cell-chips { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; vertical-align: middle; }
+.duo-cell-copy { display: inline-flex; align-items: center; gap: 0.25rem; max-width: 100%; vertical-align: middle; }
+.duo-cell-copy > .duo-icon-button { margin-block: -0.375rem; }
+.duo-cell-stack { display: grid; gap: 0.125rem; }
+.duo-cell-stack.is-beside { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.duo-picture { border-radius: var(--duo-shape-sm); object-fit: cover; vertical-align: middle; }
+.duo-picture.is-round { border-radius: 50%; }
+.duo-pictures { display: inline-flex; align-items: center; gap: 0.25rem; }
+.duo-pictures.is-stacked > .duo-picture { box-shadow: 0 0 0 2px var(--duo-sheet); }
+.duo-pictures.is-stacked > .duo-picture + .duo-picture { margin-inline-start: -0.875rem; }
+.duo-swatch { display: inline-flex; align-items: center; gap: 0.5rem; vertical-align: middle; }
+.duo-swatch::before { content: ''; width: 1.25rem; height: 1.25rem; border: 1px solid var(--duo-hairline); border-radius: 50%; background: var(--duo-swatch); }
+
+:is(.duo-cell-input, .duo-cell-select) {
+    width: 100%;
+    min-width: 6rem;
+    min-height: 2.5rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--duo-hairline);
+    border-radius: var(--duo-shape-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+:is(.duo-cell-input, .duo-cell-select):hover { border-color: var(--duo-outline); }
+:is(.duo-cell-input, .duo-cell-select):focus-visible { outline: 2px solid var(--duo-primary); outline-offset: -1px; }
+:is(.duo-cell-input, .duo-cell-select)[aria-invalid='true'] { border-color: var(--duo-error); }
+.duo-cell-input::-webkit-search-cancel-button { appearance: none; }
+.duo-cell-select { cursor: pointer; }
+.duo-cell-select option { background: var(--duo-sheet); color: var(--duo-text); }
+.duo-cell-error { display: block; margin-top: 0.25rem; color: var(--duo-error); font-size: 0.8125rem; line-height: 1.125rem; white-space: normal; }
+[data-duo-cell][aria-busy='true'] { opacity: 0.6; }
+
+/* --- The records, as a list */
+
+.duo-records-body { position: relative; }
+.duo-shared-icons { position: absolute; width: 0; height: 0; }
+/* After a moment, so that a quick answer doesn't make the page flicker. */
+.duo-records-body.is-loading > :is(.duo-table-wrap, .duo-records-phone, .duo-empty) { opacity: 0.5; transition: opacity var(--duo-fast) linear; }
+.duo-records-phone { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding-inline: 0.875rem 0; border-bottom: 1px solid var(--duo-hairline); }
+.duo-records-phone > .duo-menu-anchor { margin-inline-start: auto; }
+
+.duo-records .duo-table { --duo-row: transparent; display: block; }
+.duo-records .duo-table > :is(tbody, tfoot) { display: block; }
+.duo-records .duo-table > thead { display: none; }
+.duo-records .duo-table > tbody > tr { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; min-height: 4rem; padding: 0.5rem; border-bottom: 1px solid var(--duo-hairline); background: var(--duo-row); }
+.duo-records .duo-table > tbody:last-child > tr:last-child { border-bottom: 0; }
+.duo-records .duo-table > tbody > tr:hover:not(:has(.duo-row-link)) { background: var(--duo-row); }
+.duo-records .duo-table > tbody > tr:has(.duo-row-link):hover { background-image: linear-gradient(var(--duo-hover), var(--duo-hover)); }
+.duo-records .duo-table :is(th, td) { display: block; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+.duo-records .duo-table .is-wide-only { display: none; }
+.duo-records .duo-table tbody th { color: var(--duo-text); font-weight: 400; white-space: normal; }
+.duo-records .duo-table tbody .is-primary { grid-area: 1 / 2; font-size: 1rem; line-height: 1.5rem; }
+.duo-records .duo-table tbody :is(.is-secondary, .is-status, .is-extra) { grid-column: 2; order: 1; }
+.duo-records .duo-table tbody .is-secondary { color: var(--duo-text-muted); font-size: 0.8125rem; line-height: 1.25rem; }
+.duo-records .duo-table tbody .is-status { order: 2; margin-top: 0.25rem; }
+.duo-records .duo-table tbody :is(.is-extra, [data-duo-open] > .is-wide-only) { display: flow-root; grid-column: 2; order: 3; margin-top: 0.375rem; padding-inline-start: 6.25rem; font-size: 0.875rem; line-height: 1.25rem; text-align: start; }
+.duo-records .duo-table tbody [data-duo-open] > .is-wide-only { grid-column: 2 / -1; order: 4; }
+.duo-records .duo-table tbody [data-label]::before { content: attr(data-label); float: inline-start; width: 5.5rem; margin-inline-start: -6.25rem; color: var(--duo-text-muted); }
+.duo-records .duo-table tbody [data-label]:has(> .duo-switch)::before { padding-top: 0.375rem; }
+.duo-records .duo-table tbody [data-label]:has(> .duo-cell-input, > .duo-cell-select)::before { padding-top: 0.75rem; }
+.duo-records .duo-table tbody td:has(> .duo-none:only-child):not([data-label]) { display: none; }
+/* What is in it goes to different places: the photo to the start, the arrow for more to the end. */
+.duo-records .duo-table .duo-cell-more { grid-area: 1 / 3; margin-inline-start: 0.25rem; }
+.duo-records .duo-table .duo-cell-start { display: contents; }
+.duo-records .duo-cell-start > * { grid-area: 1 / 1; margin-inline-end: 0.75rem; }
+.duo-records .duo-cell-start > .duo-more { grid-column: 3; margin-inline: 0.25rem 0; }
+.duo-records .duo-table .duo-cell-end { grid-area: 1 / 4; }
+.duo-records .duo-cell-end > div { display: flex; justify-content: flex-end; gap: 0.25rem; }
+.duo-records .duo-table tr:has(> .is-secondary, > .is-status) :is(.duo-cell-start > *, .duo-cell-more, .duo-cell-end) { grid-row-end: span 2; }
+.duo-records .duo-table tr:has(> .is-secondary):has(> .is-status) :is(.duo-cell-start > *, .duo-cell-more, .duo-cell-end) { grid-row-end: span 3; }
+
+/* The link covers the whole row, and whatever else can be pressed or has a tooltip is above it. */
+.duo-records .duo-row-link::after { z-index: 1; }
+.duo-records .duo-table :is(a, button, input, select, label, [data-duo-tip]):not(.duo-row-link) { position: relative; z-index: 2; }
+button.duo-row-link { padding: 0; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
+
+.duo-records .duo-table > tbody > tr.has-tone { --duo-row: color-mix(in srgb, var(--duo-tone-soft) 45%, transparent); box-shadow: inset 3px 0 0 var(--duo-tone-strong); }
+[dir='rtl'] .duo-records .duo-table > tbody > tr.has-tone { box-shadow: inset -3px 0 0 var(--duo-tone-strong); }
+.duo-records .duo-table > tbody > tr:has(.duo-pick > :checked) { --duo-row: var(--duo-primary-tint); }
+
+/* A photo turns into a checkbox when someone points at it, or once anything is selected. */
+.duo-pick { display: grid; place-items: center; min-width: 2.5rem; min-height: 2.5rem; cursor: pointer; }
+.duo-pick:has(:disabled) { cursor: default; }
+.duo-pick > .duo-checkbox:disabled { opacity: 0.38; }
+.duo-pick.has-avatar > * { grid-area: 1 / 1; }
+.duo-pick.has-avatar:not(:hover, :has(:focus-visible)) > .duo-checkbox { opacity: 0; }
+.duo-pick.has-avatar:is(:hover, :has(:focus-visible)) > .duo-avatar { visibility: hidden; }
+.duo-records[data-duo-picking] .duo-pick.has-avatar > .duo-checkbox:not(:disabled) { opacity: 1; }
+.duo-records[data-duo-picking] .duo-pick.has-avatar > .duo-checkbox:not(:disabled) + .duo-avatar { visibility: hidden; }
+.duo-pick.has-avatar:has(:disabled) > .duo-avatar { visibility: visible; }
+.duo-pick.has-avatar > .duo-checkbox:disabled { opacity: 0 !important; }
+
+.duo-more > .duo-icon, .duo-fold > .duo-icon { transition: rotate var(--duo-fast) var(--duo-ease); }
+.duo-fold[aria-expanded='false'] > .duo-icon, .duo-more[aria-expanded='false'] > .duo-icon { rotate: -90deg; }
+[dir='rtl'] :is(.duo-more, .duo-fold)[aria-expanded='false'] > .duo-icon { rotate: 90deg; }
+.duo-records .duo-table > tbody > tr.duo-row-details { display: block; min-height: 0; padding: 0 0 0.75rem; padding-inline: 4rem 0.5rem; }
+.duo-records .duo-table tr:has(+ .duo-row-details:not([hidden])) { border-bottom-color: transparent; }
+
+.duo-records .duo-table > tbody > .duo-row-group { display: block; min-height: 0; padding: 0.75rem 0.5rem 0.5rem; background: transparent; }
+.duo-records .duo-table .duo-row-group > th { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
+.duo-fold { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2rem; padding: 0; border: 0; background: none; color: var(--duo-text); font: inherit; font-size: 0.9375rem; font-weight: 500; text-align: start; }
+button.duo-fold { margin-inline-start: -0.25rem; cursor: pointer; }
+.duo-group-sum { color: var(--duo-text-muted); font-size: 0.8125rem; font-weight: 400; }
+.duo-group-sum > b { color: var(--duo-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+[data-duo-folded] > tr:not(.duo-row-group) { display: none !important; }
+
+.duo-records .duo-table > tfoot { border-top: 1px solid var(--duo-hairline); }
+.duo-records .duo-table > tfoot > tr { display: grid; gap: 0.25rem; padding: 0.75rem 0.5rem; }
+.duo-records .duo-table > tfoot td:not(.has-sum) { display: none; }
+.duo-records .duo-table > tfoot td.has-sum { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.duo-records .duo-table > tfoot td::before { content: attr(data-label); color: var(--duo-text-muted); }
+.duo-sum { display: inline-flex; align-items: baseline; gap: 0.375rem; font-variant-numeric: tabular-nums; }
+.duo-sum > small { color: var(--duo-text-muted); font-size: 0.75rem; }
+.duo-sum > b { font-weight: 500; }
+
+.duo-records .duo-table > tbody > .duo-row-empty { display: block; }
+.duo-records .duo-table :is(.duo-switch, .duo-checkbox) { vertical-align: middle; }
+.duo-handle { touch-action: none; cursor: grab; }
+.duo-handle:active { cursor: grabbing; }
+.duo-records .sortable-ghost { opacity: 0.4; }
+
+/* A phone number or a date in English reads from left to right, also in the middle of Arabic. */
+[dir='rtl'] .duo-records :is(td:not(.duo-cell-start, .duo-cell-end), th, dd, .duo-cell-note, .duo-cell-copy, .duo-cell-stack > div) { unicode-bidi: plaintext; text-align: right; }
+[dir='rtl'] .duo-records .duo-table tbody td[data-label] { text-align: right; }
+
+/* --- Cards: the same list, beside each other */
+
+.duo-records.is-cards .duo-table > tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.75rem; }
+/* The photo beside the name, however much is below it. */
+.duo-records.is-cards :is(.duo-cell-start > *, .duo-cell-more, .duo-cell-end) { align-self: start; }
+.duo-records.is-cards .duo-records-phone { border: 0; }
+.duo-records.is-cards .duo-table > tbody + tbody { margin-top: 0.75rem; }
+.duo-records.is-cards .duo-table > tbody > tr:not(.duo-row-group, .duo-row-details, .duo-row-empty) { align-content: start; padding: 0.875rem; border: 1px solid var(--duo-hairline); border-radius: var(--duo-shape-lg); overflow: hidden; }
+.duo-records.is-cards .duo-table > tbody > :is(.duo-row-group, .duo-row-empty, .duo-row-details) { grid-column: 1 / -1; border: 0; }
+
+/* --- The records, as a table */
+
+@container duo-records (min-width: 40rem) {
+    .duo-phone-only { display: none; }
+
+    .duo-records:not(.is-cards) {
+        .duo-records-phone { display: none; }
+        .duo-table { display: table; }
+        .duo-table > thead { display: table-header-group; }
+        .duo-table > tbody { display: table-row-group; }
+        .duo-table > tfoot { display: table-footer-group; }
+        .duo-table > :is(tbody, tfoot) > tr:not(.duo-row-group, .duo-row-details, .duo-row-empty) { display: table-row; }
+        .duo-table > tbody > :is(.duo-row-group, .duo-row-details, .duo-row-empty) { display: table-row; }
+        .duo-table > tbody > tr > * { border-bottom: 1px solid var(--duo-hairline); }
+        .duo-table > tbody:last-child > tr:last-child > * { border-bottom: 0; }
+        .duo-table tr:has(+ .duo-row-details:not([hidden])) > * { border-bottom-color: transparent; }
+        .duo-table :is(th, td), .duo-table .is-wide-only, .duo-table tbody :is(.is-extra, [data-duo-open] > .is-wide-only, td:has(> .duo-none:only-child):not([data-label])) { display: table-cell; padding: 0.625rem 0.75rem; margin: 0; vertical-align: middle; }
+        .duo-table .duo-cell-more { display: none; }
+        .duo-table thead :is(th, td) { padding-block: 0.25rem; border-bottom: 1px solid var(--duo-hairline); }
+        .duo-table tbody :is(.is-primary, .is-secondary, .is-extra) { color: var(--duo-text); font-size: 0.875rem; line-height: 1.25rem; }
+        .duo-table tbody .is-primary { font-weight: 500; }
+        .duo-table tbody :is(td, th):not(.is-wrapping) { white-space: nowrap; }
+        .duo-table tbody .is-wrapping { min-width: 14rem; }
+        .duo-table tbody [data-label]::before, .duo-table > tfoot td::before { content: none; }
+        .duo-table tbody .is-end, .duo-table .is-end { text-align: end; font-variant-numeric: tabular-nums; }
+        .duo-table tbody .is-center, .duo-table .is-center { text-align: center; }
+        .is-end > .duo-cell-input { text-align: end; }
+        .duo-table tbody :not(.is-wrapping) > .duo-cell-chips { flex-wrap: nowrap; }
+        .duo-table .duo-cell-start { display: table-cell; width: 1px; padding-inline: 0.5rem 0; text-align: end; white-space: nowrap; }
+        .duo-table .duo-cell-start > * { display: inline-grid; margin: 0; vertical-align: middle; }
+        .duo-table .duo-cell-end { width: 1px; padding-block: 0.25rem; }
+        .duo-table > tbody > .duo-row-details > td { padding: 0 0.75rem 0.75rem; padding-inline-start: 3.5rem; white-space: normal; }
+        .duo-table .duo-row-group > th { display: table-cell; padding-block: 0.75rem 0.375rem; white-space: normal; }
+        .duo-row-group > th > * { margin-inline-end: 1rem; vertical-align: middle; }
+        .duo-row-group > th > .duo-cell-note { display: inline; }
+        .duo-table .duo-row-empty > td { padding: 0; }
+        .duo-table > tfoot td, .duo-table > tfoot td:not(.has-sum), .duo-table > tfoot td.has-sum { display: table-cell; border-top: 1px solid var(--duo-hairline); vertical-align: top; }
+        .duo-table > tfoot .duo-sum { display: flex; flex-wrap: wrap; }
+        .duo-table > tfoot .is-end .duo-sum { justify-content: flex-end; }
+        /* Buttons that would only be noise in every row, until someone looks at that row. */
+        @media (hover: hover) { .duo-table tr:not(:hover, :focus-within) .duo-cell-copy > .duo-icon-button:not(.is-done) { opacity: 0; } }
+
+        &.is-striped .duo-table > tbody > tr:nth-child(even):not(.has-tone, :has(.duo-pick > :checked)) { --duo-row: var(--duo-hover); }
+        &.is-compact .duo-table tbody :is(td, th) { padding-block: 0.25rem; }
+    }
+}
+
+@container duo-records (min-width: 40rem) {
+    [dir='rtl'] .duo-records:not(.is-cards) .duo-table tr > .is-end { text-align: left; }
+    [dir='rtl'] .duo-records:not(.is-cards) .duo-table tr > .is-center { text-align: center; }
+}
+
+@container duo-records (max-width: 39.999rem) { .duo-wide-only { display: none; } }
+
+.duo-column-group { color: var(--duo-text); text-align: start; }
+.duo-sort { display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.25rem; margin-inline: -0.5rem; padding: 0 0.5rem; border: 0; border-radius: var(--duo-shape-sm); background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.duo-sort:hover { background: var(--duo-hover-tint); }
+.duo-sort > .duo-icon { width: 1rem; height: 1rem; opacity: 0; }
+.duo-sort:is(:hover, :focus-visible) > .duo-icon { opacity: 0.6; }
+:is([aria-sort='ascending'], [aria-sort='descending']) > .duo-sort { color: var(--duo-text); }
+:is([aria-sort='ascending'], [aria-sort='descending']) > .duo-sort > .duo-icon { opacity: 1; }
+.is-end > .duo-sort { flex-direction: row-reverse; }
+
+/* --- Pages */
+
+.duo-pages { display: flex; align-items: center; gap: 0.125rem; }
+.duo-page-number { min-width: 2.25rem; height: 2.25rem; padding: 0 0.5rem; border: 0; border-radius: var(--duo-shape-full); background: none; color: var(--duo-text); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.duo-page-number:hover { background: var(--duo-hover-tint); }
+.duo-page-number[aria-current] { background: var(--duo-active); color: var(--duo-on-active); font-weight: 500; }
+.duo-page-gap { min-width: 1.5rem; text-align: center; }
+.duo-per-page { display: inline-flex; align-items: center; gap: 0.5rem; margin-inline-end: auto; }
+.duo-per-page > .duo-cell-select { width: auto; min-width: 4rem; }
+
+@container duo-records (max-width: 39.999rem) {
+    .duo-records .duo-pagination { justify-content: space-between; }
+    .duo-records .duo-pagination > p { margin: 0; }
+    .duo-records .duo-pages { flex-basis: 100%; justify-content: space-between; }
+    .duo-per-page { margin: 0; }
+}
+
+/* Only this page and those beside it fit. */
+@container duo-records (max-width: 29.999rem) {
+    .duo-page-gap, .duo-page-number:not([aria-current], [aria-current] + *, :has(+ [aria-current])) { display: none; }
+}
+
+@media (max-width: 63.999rem), (pointer: coarse) {
+    .duo-page-number { min-width: 2.5rem; height: 3rem; }
+    :is(.duo-cell-input, .duo-cell-select) { min-height: 3rem; font-size: 1rem; }
+    .duo-pick { min-width: 3rem; min-height: 3rem; margin: -0.25rem; }
+    .duo-fold { min-height: 3rem; }
+}
+
+/* --- A sheet that opens at its button, where there is room for that */
+
+@media (min-width: 40rem) {
+    .duo-sheet.is-anchored { position: fixed; inset: auto; top: var(--duo-y, 4rem); left: var(--duo-x, auto); width: 22rem; height: fit-content; max-height: calc(100dvh - var(--duo-y, 4rem) - 1rem); margin: 0; border-radius: var(--duo-shape-lg); }
+    .duo-sheet.is-anchored::backdrop { background: transparent; }
+    .duo-sheet.is-anchored .duo-dialog-head { padding: 1rem 1.25rem 0.5rem; }
+    .duo-sheet.is-anchored .duo-dialog-title { font-size: 1.125rem; }
+    .duo-sheet.is-anchored .duo-dialog-body { padding-inline: 1.25rem; padding-bottom: 1rem; }
+    .duo-sheet.is-anchored .duo-dialog-actions { padding: 0.75rem 1.25rem 1rem; }
+    @media (prefers-reduced-motion: no-preference) { .duo-sheet.is-anchored[open], [dir='rtl'] .duo-sheet.is-anchored[open] { animation: duo-rise var(--duo-fast) var(--duo-ease); } }
+}
+
+@media (max-width: 39.999rem) {
+    .duo-sheet:is(.is-anchored, .is-filters) { width: 100%; height: fit-content; max-height: 85dvh; margin: auto auto 0; border-radius: var(--duo-shape-xl) var(--duo-shape-xl) 0 0; }
+    .duo-sheet:is(.is-anchored, .is-filters) .duo-dialog-actions { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    @media (prefers-reduced-motion: no-preference) { .duo-sheet:is(.is-anchored, .is-filters)[open], [dir='rtl'] .duo-sheet:is(.is-anchored, .is-filters)[open] { animation-name: duo-rise-far; } }
+
+    /* What is selected takes the place of the bar at the top of the app. */
+    .duo-selection { position: fixed; z-index: 30; inset: 0 0 auto; min-height: 4rem; padding: max(0.5rem, env(safe-area-inset-top)) 0.5rem 0.5rem; border-radius: 0; box-shadow: 0 1px 0 var(--duo-hairline); }
+    .duo-selection > .duo-actions { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .duo-records-above:not([data-duo-shown]) { display: none; }
+}
+
+.duo-column-choices { display: grid; margin: 0; padding: 0; list-style: none; }
+.duo-column-choices > li { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
+.duo-column-choices .duo-choice { flex: 1; align-items: center; }
+
+@media (min-width: 40rem) { .duo-records[data-duo-picking] > .duo-records-tools { display: none; } }

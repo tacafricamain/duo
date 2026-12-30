@@ -1,4 +1,4 @@
-import { afterUpdates, changed, hold, near, plain } from '../dom';
+import { afterUpdates, changed, copyText, hold, near, plain } from '../dom';
 import { snackbar } from '../snackbar';
 
 /** Small helpers in fields: copying, counting letters, and long lists of checkboxes. */
@@ -6,17 +6,7 @@ import { snackbar } from '../snackbar';
 // --- Copying
 
 async function copy(button: HTMLElement): Promise<void> {
-    const field = document.getElementById(button.getAttribute('aria-controls')!) as HTMLInputElement;
-
-    try {
-        await navigator.clipboard.writeText(field.value);
-    } catch {
-        // Without https there is no clipboard, but this still works.
-        field.select();
-        document.execCommand('copy');
-        button.focus();
-    }
-
+    await copyText((document.getElementById(button.getAttribute('aria-controls')!) as HTMLInputElement).value);
     snackbar({ message: button.dataset.duoCopy! });
 }
 

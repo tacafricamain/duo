@@ -1,4 +1,4 @@
-import { near, topDialog } from './dom';
+import { hold, near, rtl, topDialog } from './dom';
 import { close as closePanel } from './panel';
 
 /**
@@ -21,6 +21,19 @@ function darkenOnce(): void {
     [...openers.keys()].filter((dialog) => dialog.open).forEach((dialog, at, all) => dialog.toggleAttribute('data-duo-under', at < all.length - 1));
 }
 
+/** A small sheet that opens below its button, where the screen has room for that. */
+function placeAt(dialog: HTMLDialogElement, button: HTMLElement | null): void {
+    const from = button?.getBoundingClientRect();
+
+    if (!from) return;
+
+    const width = 22 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    hold(dialog, 'style');
+    dialog.style.setProperty('--duo-x', `${Math.max(8, Math.min(rtl(dialog) ? from.left : from.right - width, innerWidth - width - 8))}px`);
+    // Never so low that there is hardly any room left.
+    dialog.style.setProperty('--duo-y', `${Math.max(8, Math.min(from.bottom + 4, innerHeight - 320))}px`);
+}
+
 export function openDialog(dialog: HTMLDialogElement): void {
     if (dialog.open) return;
 
@@ -30,6 +43,7 @@ export function openDialog(dialog: HTMLDialogElement): void {
     openers.set(dialog, from?.closest('[popover]')?.closest('[data-duo-menu]')?.querySelector<HTMLElement>('button, a') ?? from);
 
     closePanel();
+    if (dialog.matches('.is-anchored')) placeAt(dialog, openers.get(dialog) ?? null);
     dialog.showModal();
     darkenOnce();
     (dialog.querySelector<HTMLElement>('[autofocus]')

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 test.use({ baseURL: 'http://127.0.0.1:8200' });
 test.describe.configure({ mode: 'parallel' });
 
-const pages = ['', 'gallery/buttons', 'gallery/status', 'gallery/fields', 'gallery/choices', 'gallery/pickers', 'gallery/containers', 'gallery/overlays', 'gallery/icons', 'gallery/live', 'forms/fields', 'forms/client', 'forms/wizard', 'actions/every', 'actions/clients', 'examples/clients', 'examples/client', 'examples/focus', 'examples/sign-in'];
+const pages = ['', 'gallery/buttons', 'gallery/status', 'gallery/fields', 'gallery/choices', 'gallery/pickers', 'gallery/containers', 'gallery/overlays', 'gallery/icons', 'gallery/live', 'forms/fields', 'forms/client', 'forms/wizard', 'actions/every', 'actions/clients', 'tables/every', 'tables/visits', 'examples/clients', 'examples/client', 'examples/focus', 'examples/sign-in'];
 
 for (const path of pages) {
     test(`${path || 'home'} loads without errors`, async ({ page }) => {

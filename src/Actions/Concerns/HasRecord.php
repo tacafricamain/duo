@@ -43,6 +43,21 @@ trait HasRecord
         return $this;
     }
 
+    /**
+     * The kind of record, unless the action has one already.
+     *
+     * @internal
+     *
+     * @param  class-string<Model>  $model
+     */
+    public function about(string $model, ?string $label = null): static
+    {
+        $this->model ??= $model;
+        $this->modelLabel ??= $this->model === $model ? $label : null;
+
+        return $this;
+    }
+
     /** What people call such a record, for texts like "Delete client?". Without it: the name of the class. */
     public function modelLabel(string|Closure|null $label): static
     {
@@ -82,7 +97,12 @@ trait HasRecord
             return $copy;
         }
 
-        $record = $this->findOnPage($key) ?? ($this->model === null ? null : self::query($this->model)->find($key));
+        $place = $this->getPlace();
+        $record = match (true) {
+            // Only what the list itself can show. The object on the page may be older than that.
+            $place?->findsRecords() => ($found = $place->findRecord($key)) === null ? null : $this->findOnPage($key) ?? $found,
+            default => $this->findOnPage($key) ?? ($this->model === null ? null : self::query($this->model)->find($key)),
+        };
 
         return $record === null ? null : $copy->for($record);
     }

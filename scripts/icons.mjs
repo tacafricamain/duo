@@ -16,8 +16,8 @@ medication menu menu_open mic monitor_heart monitor_weight monitoring more_horiz
 nutrition open_in_new palette payments person person_add photo_camera pie_chart play_arrow print priority_high
 progress_activity public keep qr_code receipt_long refresh remove restart_alt save schedule school search
 search_off send sentiment_satisfied settings share shield shopping_cart mobile sort star stethoscope storefront sync
-table_rows task_alt thermostat thumb_up timer touch_app translate trending_down trending_flat trending_up undo unfold_more upload
-verified_user videocam visibility visibility_off warning water_drop wifi work
+select_all splitscreen swap_vert table_rows task_alt thermostat thumb_up timer touch_app translate trending_down trending_flat trending_up tune undo unfold_more upload
+verified_user videocam view_column visibility visibility_off warning water_drop wifi work
 `.trim().split(/\s+/);
 
 // Solid versions, for the current page in navigation.

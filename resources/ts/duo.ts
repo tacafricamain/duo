@@ -19,6 +19,11 @@ declare global {
         findDuoOptions: (schema: string, token: string, search: string) => Promise<[value: string, label: string][] | null>;
         checkDuoStep: (schema: string, token: string, step: string) => Promise<boolean | null>;
         undoDuoDelete: (token: string) => Promise<unknown>;
+        $set: (path: string, value: unknown, now?: boolean) => Promise<unknown>;
+        /** Gives what is wrong with the new value, or null. */
+        saveDuoCell: (table: string, key: string, column: string, value: string | boolean) => Promise<string | null>;
+        moveDuoRecord: (table: string, key: string, position: number) => Promise<unknown>;
+        moveDuoColumn: (table: string, column: string, position: number) => Promise<unknown>;
         check: () => Promise<unknown>;
         open: () => Promise<unknown>;
     }
@@ -65,6 +70,7 @@ const parts: [selector: string, buttons: string, load: () => Promise<unknown>][]
         () => import('./forms'),
     ],
     ['[data-duo-action], [data-duo-event], dialog[id^="duo-dialog-"]', '[data-duo-event]', () => import('./actions')],
+    ['[data-duo-table]', '[data-duo-table] :is([data-duo-fold], [data-duo-details], [data-duo-above], [data-duo-copy-text])', () => import('./table')],
     ['[data-duo-keys]', '', () => import('./keys')],
     ['.duo-inbox', '', () => import('./inbox')],
 ];

@@ -51,12 +51,14 @@ return new class extends Migration
         Schema::create('programs', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
+            $table->unsignedInteger('sort')->default(0);
         });
 
         Schema::create('client_program', function (Blueprint $table): void {
             $table->foreignId('client_id')->constrained()->cascadeOnDelete();
             $table->foreignId('program_id')->constrained()->cascadeOnDelete();
             $table->string('added_by')->nullable();
+            $table->unsignedInteger('place')->default(0);
             $table->primary(['client_id', 'program_id']);
         });
 

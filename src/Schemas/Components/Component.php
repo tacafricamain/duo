@@ -88,6 +88,12 @@ abstract class Component
         return $this->schema ?? throw new LogicException('Duo: '.$this->describe().' isn\'t part of a schema yet.');
     }
 
+    /** Whether it is in a schema yet. */
+    protected function isAttached(): bool
+    {
+        return $this->schema !== null;
+    }
+
     public function getParent(): ?Component
     {
         return $this->parent;

@@ -8,24 +8,40 @@ use Closure;
 use Duo\Actions\Components\Actions;
 use Duo\Schemas\Components\Component;
 use Duo\Schemas\Components\Field;
+use Illuminate\Database\Eloquent\Model;
 
-/** Where an action is: on a page, in a component of a form, or at the bottom of the dialog of another action. */
+/** Where an action is: on a page, in a list of records, in a component of a form, or at the bottom of the dialog of another action. */
 final class Place
 {
     /**
      * @param  object  $livewire  The Livewire component
-     * @param  string  $owner  Finds the place again: "" for the component itself, "form:1a2b3c4d" for something in a form, and "dialog-0:" for a dialog
+     * @param  string  $owner  Finds the place again: "" for the component itself, "table:row" for the rows of a table, "form:1a2b3c4d" for something in a form, and "dialog-0:" for a dialog
      */
     private function __construct(
         public readonly object $livewire,
         private readonly string $owner = '',
         private readonly ?Component $component = null,
         public readonly ?Action $parent = null,
+        private readonly ?Closure $finder = null,
+        private readonly ?string $variant = null,
+        public readonly bool $prefersIcons = false,
     ) {}
 
     public static function onPage(object $livewire): self
     {
         return new self($livewire);
+    }
+
+    /**
+     * In a list of records, such as a table.
+     *
+     * @param  Closure(string): ?Model  $finder  Finds the record with this key, but only among those that the list may show
+     * @param  string|null  $variant  How buttons look here, unless they say so themselves
+     * @param  bool  $prefersIcons  Whether a button with an icon is only that icon
+     */
+    public static function inList(object $livewire, string $list, string $kind, Closure $finder, ?string $variant = null, bool $prefersIcons = false): self
+    {
+        return new self($livewire, "{$list}:{$kind}", finder: $finder, variant: $variant, prefersIcons: $prefersIcons);
     }
 
     public static function inDialog(object $livewire, string $dialog, Action $parent): self
@@ -53,6 +69,17 @@ final class Place
         return $this->owner === '' ? $action : "{$this->owner}:{$action}";
     }
 
+    /** Whether records are looked up here, instead of among all there are. */
+    public function findsRecords(): bool
+    {
+        return $this->finder !== null;
+    }
+
+    public function findRecord(string $key): ?Model
+    {
+        return $this->finder === null ? null : ($this->finder)($key);
+    }
+
     /** Whether what it is in is there for this user. */
     public function isReachable(): bool
     {
@@ -75,7 +102,7 @@ final class Place
     /** How a button looks here, unless it says so itself. Null if the place doesn't care. */
     public function getVariant(): ?string
     {
-        return match (true) {
+        return $this->variant ?? match (true) {
             $this->component instanceof Actions => 'tonal',
             // At the end of a section, in a field, or beside the buttons of a dialog.
             $this->component !== null, $this->parent !== null => 'text',

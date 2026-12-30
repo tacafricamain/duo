@@ -9,6 +9,7 @@ use Duo\Panels\Navigation\NavigationItem;
 use Duo\Panels\Panel;
 use Duo\Support\ReadsSettings;
 use Duo\Support\Symbol;
+use Duo\Tables\WithTables;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -218,7 +219,13 @@ abstract class Page extends Component
 
     protected function getView(): string
     {
-        return static::setting('view') ?? throw new LogicException('Duo: '.static::class.' needs a view. Add: protected static string $view = \'...\';');
+        // A page with tables shows them, unless it has a view of its own.
+        return static::setting('view') ?? ($this->hasTables() ? 'duo::panels.tables' : throw new LogicException('Duo: '.static::class.' needs a view. Add: protected static string $view = \'...\';'));
+    }
+
+    private function hasTables(): bool
+    {
+        return in_array(WithTables::class, class_uses_recursive($this), true);
     }
 
     /** The page around this one. Yours gets the same data as duo::panels.layout. */
@@ -243,6 +250,7 @@ abstract class Page extends Component
             'heading' => $this->getLayout() === 'duo::panels.focus' ? null : $this->getHeading(),
             'breadcrumbs' => Panel::get()->hasBreadcrumbs() ? $this->getBreadcrumbs() : [],
             'actions' => $this->drawActions(),
+            ...($this->hasTables() && method_exists($this, 'getTables') ? ['tables' => $this->getTables()] : []),
             ...$this->getViewData(),
         ])->layout($this->getLayout(), [
             'title' => $this->getTitle(),

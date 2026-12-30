@@ -15,6 +15,7 @@
 @import './containers.css' layer(duo);
 @import './overlays.css' layer(duo);
 @import './actions.css' layer(duo);
+@import './tables.css' layer(duo);
 @import './shell.css' layer(duo);
 @import './compact.css' layer(duo);
 @import './contrast.css' layer(duo);

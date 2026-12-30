@@ -43,7 +43,7 @@ class Client extends Model
     /** @return BelongsToMany<Program, $this> */
     public function programs(): BelongsToMany
     {
-        return $this->belongsToMany(Program::class)->withPivot('added_by');
+        return $this->belongsToMany(Program::class)->withPivot('added_by', 'place');
     }
 
     /** @return MorphToMany<Tag, $this> */

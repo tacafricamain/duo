@@ -13,6 +13,13 @@ interface HoldsSchemas
     public function getSchemas(): array;
 
     /**
+     * Called for every value that the browser changes, before it changes.
+     *
+     * @return bool Whether it belongs to this place, so that nothing outside of it can look different because of it
+     */
+    public function accepts(string $path): bool;
+
+    /**
      * What looks different since the page was last drawn, as HTML. Null if only drawing the whole page can tell.
      *
      * @param  array<string, array<string, string>>  $known  What finish() returned at the end of the last request

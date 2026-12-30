@@ -39,6 +39,10 @@
             <x-duo::nav-item href="/actions/every" icon="touch_app">Every action</x-duo::nav-item>
             <x-duo::nav-item href="/actions/clients" icon="group">On a list</x-duo::nav-item>
         </x-duo::nav-group>
+        <x-duo::nav-group label="Tables">
+            <x-duo::nav-item href="/tables/every" icon="table_rows">Every table</x-duo::nav-item>
+            <x-duo::nav-item href="/tables/visits" icon="calendar_month">Visits</x-duo::nav-item>
+        </x-duo::nav-group>
         <x-duo::nav-group label="Example screens">
             <x-duo::nav-item href="/examples/clients" icon="group">Clients</x-duo::nav-item>
             <x-duo::nav-item href="/examples/client" icon="person">Profile</x-duo::nav-item>

@@ -113,6 +113,17 @@ class Action implements Button, Htmlable, Part
         return $copy;
     }
 
+    /**
+     * Called when someone presses the button, before anything else. Arguments that are added here stay the same until the
+     * dialog is sent.
+     *
+     * @internal
+     */
+    public function start(): static
+    {
+        return $this;
+    }
+
     /** @return array<string, mixed> */
     public function getArguments(): array
     {

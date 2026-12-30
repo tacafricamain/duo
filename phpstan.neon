@@ -21,6 +21,12 @@ parameters:
           paths:
             - prototypes/src/Tables/Table.php
             - src/Support/Search.php
+        # The same for what a table counts, sums and groups by.
+        - identifier: argument.type
+          message: '#literal-string#'
+          paths:
+            - src/Tables/Group.php
+            - src/Tables/Sources
         # The views of the demo app are added when it runs.
         - identifier: argument.type
           message: '#expects view-string#'
@@ -31,8 +37,12 @@ parameters:
             - src/Schemas/LivewireHooks.php
             - src/Actions/LivewireHooks.php
             - src/Actions/Dialogs.php
+            - src/Tables/LivewireHooks.php
+            - src/Tables/Tables.php
         - identifier: property.notFound
-          path: src/Actions/Dialogs.php
+          paths:
+            - src/Actions/Dialogs.php
+            - src/Tables/Tables.php
         # Its users come from the workbench too, and the prototypes have their own.
         - identifiers: [instanceof.alwaysFalse, function.impossibleType]
           path: prototypes/src/Demo/ClientsTable.php

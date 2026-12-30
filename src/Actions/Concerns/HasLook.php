@@ -8,6 +8,7 @@ use Closure;
 use Duo\Actions\Shortcut;
 use Duo\Schemas\Components\Field;
 use Duo\Support\Symbol;
+use Duo\Support\Url;
 use Illuminate\Support\Str;
 
 /** What the button looks like, and what a click does if that needs no PHP. */
@@ -247,7 +248,9 @@ trait HasLook
     /** @return 'button'|'icon-button'|'link'|'chip' */
     protected function getShape(): string
     {
-        return $this->shape ?? ($this->getPlace()?->getComponent() instanceof Field && $this->icon !== null ? 'icon-button' : 'button');
+        $place = $this->getPlace();
+
+        return $this->shape ?? ($this->icon !== null && ($place?->prefersIcons || $place?->getComponent() instanceof Field) ? 'icon-button' : 'button');
     }
 
     protected function getVariant(): string
@@ -298,7 +301,7 @@ trait HasLook
 
     public function getUrl(): ?string
     {
-        return $this->evaluate($this->url);
+        return Url::safe($this->evaluate($this->url));
     }
 
     protected function opensNewTab(): bool

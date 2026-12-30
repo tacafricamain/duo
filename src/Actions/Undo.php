@@ -20,11 +20,18 @@ final class Undo
     /** Null if this record can't be restored, or not by this person. */
     public static function for(Model $record): ?string
     {
-        if (! method_exists($record, 'restore') || ! Gate::allows('restore', $record)) {
-            return null;
-        }
+        return method_exists($record, 'restore') && Gate::allows('restore', $record) ? self::forKeys($record::class, [$record->getKey()]) : null;
+    }
 
-        return Crypt::encryptString((string) json_encode([$record::class, [$record->getKey()], auth()->id(), now()->addMinutes(self::MINUTES)->getTimestamp()]));
+    /**
+     * For records of one kind that this person may restore. That is asked again before they are.
+     *
+     * @param  class-string<Model>  $class
+     * @param  list<int|string>  $keys
+     */
+    public static function forKeys(string $class, array $keys): string
+    {
+        return Crypt::encryptString((string) json_encode([$class, $keys, auth()->id(), now()->addMinutes(self::MINUTES)->getTimestamp()]));
     }
 
     public static function run(string $token): void

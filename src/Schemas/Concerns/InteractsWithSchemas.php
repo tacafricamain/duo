@@ -134,7 +134,8 @@ trait InteractsWithSchemas
             $this->duoBefore = array_map(fn (Schema $schema): array => $schema->getFieldValues(), $this->getSchemas());
         }
 
-        $this->duoOnlyForms = $this->duoOnlyForms && $this->isInSchema($path);
+        $isInPlace = array_filter(array_map(fn (HoldsSchemas $place): bool => $place->accepts($path), $this->duoPlaces)) !== [];
+        $this->duoOnlyForms = ($isInPlace || $this->isInSchema($path)) && $this->duoOnlyForms;
     }
 
     /** Livewire calls this once for every change, when all of them have been made. */
@@ -171,12 +172,14 @@ trait InteractsWithSchemas
             throw new MethodNotFoundException($methodName);
         }
 
-        // What you do yourself may change anything on the page.
-        $this->duoOnlyForms = $this->duoOnlyForms && in_array($methodName, ['$commit', 'findDuoOptions', 'callDuoAction', 'submitDuoDialog', 'closeDuoDialog'], true);
+        $isChange = in_array($methodName, ['$commit', '$set'], true);
 
-        if ($methodName === '$commit' && $this->duoBefore !== null) {
+        // What you do yourself may change anything on the page. Duo's own methods, such as callDuoAction(), know what they change.
+        $this->duoOnlyForms = $this->duoOnlyForms && ($isChange || preg_match('/^[a-z]+Duo[A-Z]/', $methodName) === 1);
+
+        if ($isChange && $this->duoBefore !== null) {
             $this->drawOnlyChanges();
-        } elseif ($this->duoChanges !== null && $methodName !== '$commit') {
+        } elseif ($this->duoChanges !== null && ! $isChange) {
             $this->drawEverything();
         }
     }

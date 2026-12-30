@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Duo\Actions;
 
 use Closure;
+use Duo\Actions\Contracts\HoldsActions;
 use Duo\Actions\Views\DialogView;
 use Duo\Notifications\Notification;
 use Duo\Schemas\Contracts\HoldsSchemas;
@@ -51,6 +52,12 @@ final class Dialogs implements HoldsSchemas
     private array $views = [];
 
     public function __construct(private readonly Component $livewire) {}
+
+    /** What the browser changes in a dialog is in its schema. */
+    public function accepts(string $path): bool
+    {
+        return false;
+    }
 
     /** @param  list<array{string, string, string|null, array<string, mixed>}>  $entries */
     public function restore(array $entries): void
@@ -132,6 +139,12 @@ final class Dialogs implements HoldsSchemas
             return $this->getAction($owner)?->getDialogAction($owner, $name);
         }
 
+        foreach ($this->getPlaces() as $place) {
+            if ($place instanceof HoldsActions && ($action = $place->findAction($owner, $token, $name)) !== null) {
+                return $action;
+            }
+        }
+
         $component = $this->livewire->getSchema($owner)?->getComponent($token);
 
         return $component === null ? null : Finder::find($component->getParts(), $name);
@@ -150,7 +163,7 @@ final class Dialogs implements HoldsSchemas
         }
 
         [$key, $arguments] = $signed === null ? [null, []] : Signature::read($this->livewire, $path, $signed) ?? [null, null];
-        $action = $arguments === null ? null : $this->findAction($path)?->resume($key, $arguments);
+        $action = $arguments === null ? null : $this->findAction($path)?->resume($key, $arguments)?->start();
 
         if ($action === null || ! $action->canRun() || $action->getUrl() !== null) {
             // The page that this person has is older than what they may do now.
@@ -163,10 +176,16 @@ final class Dialogs implements HoldsSchemas
             return $this->run($action, null, null, null);
         }
 
-        $this->open($action, $path, $key, $arguments);
+        $this->open($action, $path, $key, $action->getArguments());
         $this->onlyDialogs();
 
         return null;
+    }
+
+    /** @return array<string, HoldsSchemas> */
+    private function getPlaces(): array
+    {
+        return (fn (): array => $this->duoPlaces)->call($this->livewire);
     }
 
     private static function explain(?Action $action): string

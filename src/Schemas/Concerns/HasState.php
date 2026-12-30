@@ -105,7 +105,13 @@ trait HasState
 
     public function isLive(): bool
     {
-        return $this->live !== null;
+        return $this->getLive() !== null;
+    }
+
+    private function getLive(): ?string
+    {
+        // The whole form can be live too.
+        return $this->live ?? ($this->isAttached() && $this->getSchema()->isMakingLive() ? ($this->isTyped() ? 'live.debounce.300ms' : 'live') : null);
     }
 
     /** @internal */
@@ -122,7 +128,9 @@ trait HasState
 
     private function getModelAttribute(): string
     {
-        return 'wire:model'.($this->live === null ? '' : ".{$this->live}");
+        $live = $this->getLive();
+
+        return 'wire:model'.($live === null ? '' : ".{$live}");
     }
 
     // --- For kinds of fields to override
