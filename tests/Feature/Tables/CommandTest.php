@@ -95,10 +95,10 @@ it('says what is wrong', function () {
 });
 
 it('makes a column that works', function () {
-    make('make:duo-column', ['name' => 'Star rating']);
-    require "{$this->base}/app/Duo/Columns/StarRating.php";
+    make('make:duo-column', ['name' => 'Pain scale']);
+    require "{$this->base}/app/Duo/Columns/PainScale.php";
     app('view')->addLocation("{$this->base}/resources/views");
-    $class = 'App\Duo\Columns\StarRating';
+    $class = 'App\Duo\Columns\PainScale';
     client('Ada', ['balance' => 2]);
     client('Bola', ['balance' => null]);
 
