@@ -1,6 +1,6 @@
 # Duo documentation
 
-Duo is an admin framework for Laravel, in the making. Today it gives you a **panel** with a menu, a dashboard and everything for signing in, forms, buttons, dialogs and notifications that you describe in PHP, and more than 60 ready-made parts for the screens you put in it. Tables that you describe in PHP come next.
+Duo is an admin framework for Laravel, in the making. Today it gives you a **panel** with a menu, a dashboard and everything for signing in, tables, forms, buttons, dialogs and notifications that you describe in PHP, and more than 60 ready-made parts for the screens you put in it. Complete resources, with a list and a form from one class, come next.
 
 **Start here**
 
@@ -15,6 +15,15 @@ Duo is an admin framework for Laravel, in the making. Today it gives you a **pan
 - [Navigation](panels/navigation.md): the menu, the account menu, breadcrumbs
 - [Users and signing in](panels/users.md): who may enter, registration, passwords, profile
 - [Commands and going live](panels/deploying.md)
+
+**Tables in PHP**
+
+- [Your first table](tables/tables.md): search, sort and go through records, in a panel or without one
+- [Columns](tables/columns.md): text, dates, money, pictures, and cells that can be changed
+- [Filters](tables/filters.md)
+- [Buttons, selecting many and moving records](tables/actions.md)
+- [Groups and totals](tables/groups.md)
+- [Your own columns and views, and very long tables](tables/custom.md)
 
 **Forms in PHP**
 
@@ -58,4 +67,4 @@ Duo is an admin framework for Laravel, in the making. Today it gives you a **pan
 - [Why it is built this way](decisions/README.md)
 - [Contributing](../CONTRIBUTING.md)
 
-The test suite checks every example in these pages, and fails if a component, a field, an action, or a setting of one of them or of a panel isn't described here.
+The test suite checks every example in these pages, and fails if a component, a field, an action, a column, a filter, or a setting of one of them or of a panel isn't described here.

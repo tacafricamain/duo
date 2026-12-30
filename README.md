@@ -2,7 +2,7 @@
 
 An admin framework for Laravel. Describe your resources, forms and tables in PHP and get a complete panel, then take over any screen with your own Blade file and keep the engine underneath.
 
-> **Early days.** Panels work today, with a menu, a dashboard and everything for signing in. So do forms, buttons, dialogs and notifications described in PHP, and more than 60 Blade components for the screens inside. Tables described in PHP are next. Names may change before 1.0.
+> **Early days.** Panels work today, with a menu, a dashboard and everything for signing in. So do tables, forms, buttons, dialogs and notifications described in PHP, and more than 60 Blade components for the screens inside. Resources, which make a list and a form from one class, are next. Names may change before 1.0.
 
 ## Use it now
 
@@ -31,6 +31,23 @@ Open `/admin` and sign in. Then add a page with `php artisan make:duo-page Clien
 
 That is a finished screen: light and dark, on a phone and with a keyboard, in your brand colour, with no Node or build step.
 
+A table is a list of columns. People can search, sort and filter this one, and on a phone it is a list:
+
+```php
+protected function table(Table $table): Table
+{
+    return $table->query(Client::class)->columns([
+        TextColumn::make('name')->avatar()->searchable()->sortable(),
+        TextColumn::make('phone')->searchable(),
+        TextColumn::make('doctor.name')->sortable(),
+        TextColumn::make('balance')->money('NGN'),
+        ToggleColumn::make('is_active'),
+    ])->filters([
+        SelectFilter::make('doctor_id')->relationship(),
+    ])->rowActions([EditAction::make()->schema([TextInput::make('name')->required()]), DeleteAction::make()]);
+}
+```
+
 A form is a list of fields. This one fills itself, checks what people type and saves it:
 
 ```php
@@ -57,7 +74,7 @@ protected function delete(DeleteAction $action): DeleteAction
 
 In the view, `{{ $this->delete->for($client) }}` draws it.
 
-**[Read the documentation](docs/README.md)**, starting with [what Duo offers today](docs/what-duo-offers.md), [panels](docs/panels/panels.md), [forms](docs/forms/forms.md) and [actions](docs/actions/actions.md). The components also work [without a panel](docs/installation.md#without-a-panel).
+**[Read the documentation](docs/README.md)**, starting with [what Duo offers today](docs/what-duo-offers.md), [panels](docs/panels/panels.md), [tables](docs/tables/tables.md), [forms](docs/forms/forms.md) and [actions](docs/actions/actions.md). The components also work [without a panel](docs/installation.md#without-a-panel).
 
 ## The plan
 

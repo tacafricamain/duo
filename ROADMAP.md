@@ -525,43 +525,45 @@ All four worked. Results, measurements and what changed: [docs/PROTOTYPE-FINDING
 **Goal:** the best part of the product. Fast on a laptop, natural on a phone.
 
 **Query pipeline**
-- [ ] 5.1 Table built from an Eloquent query, a relationship, or an array or API source.
-- [ ] 5.2 Search: global and per column, across relations, split terms, and case-insensitive on all databases.
-- [ ] 5.3 Sorting, including by relation and by custom query. Default sort with a stable tie-breaker.
-- [ ] 5.4 Pagination: numbered, simple and cursor. Page sizes are limited on the server.
-- [ ] 5.5 Automatic eager loading for the columns shown.
-- [ ] 5.6 Search, sort, filters and page kept in the URL, and optionally in the session.
-- [ ] 5.7 `TableView` view model. Rows give cells, not records, unless the table opts in. Hidden columns can't be searched or sorted. Tables and actions carry their model type for static analysis.
+- [x] 5.1 Table built from an Eloquent query, a relationship, or an array or API source.
+- [x] 5.2 Search: global and per column, across relations, split terms, and case-insensitive on all databases.
+- [x] 5.3 Sorting, including by relation and by custom query. Default sort with a stable tie-breaker.
+- [x] 5.4 Pagination: numbered, simple and cursor. Page sizes are limited on the server.
+- [x] 5.5 Automatic eager loading for the columns shown.
+- [x] 5.6 Search, sort, filters and page kept in the URL, and optionally in the session.
+- [x] 5.7 `TableView` view model. Rows give cells, not records, unless the table opts in. Hidden columns can't be searched or sorted. Tables and actions carry their model type for static analysis.
 
 **Columns**
-- [ ] 5.8 Text column: dates, money, numbers, "2 days ago", lists, limits, prefix and suffix, description, copy, chip.
-- [ ] 5.9 Icon, image (stacked, round), colour, tags and custom view columns.
-- [ ] 5.10 Editable columns: text, select, switch, checkbox, with validation and policy checks.
-- [ ] 5.11 Column groups, alignment, width, wrapping, tooltips, links.
-- [ ] 5.12 Column manager: show, hide and reorder, saved per user.
+- [x] 5.8 Text column: dates, money, numbers, "2 days ago", lists, limits, prefix and suffix, description, copy, chip.
+- [x] 5.9 Icon, image (stacked, round), colour, tags and custom view columns.
+- [x] 5.10 Editable columns: text, select, switch, checkbox, with validation and policy checks.
+- [x] 5.11 Column groups, alignment, width, wrapping, tooltips, links.
+- [x] 5.12 Column manager: show, hide and reorder, saved per user.
 
 **Filters**
-- [ ] 5.13 Select, yes/no/any, trashed, date range and custom form filters.
-- [ ] 5.14 Active filters shown as removable chips.
-- [ ] 5.15 Filter placement: menu, side sheet, above the table. Apply at once or on a button.
+- [x] 5.13 Select, yes/no/any, trashed, date range and custom form filters.
+- [x] 5.14 Active filters shown as removable chips.
+- [x] 5.15 Filter placement: menu, side sheet, above the table. Apply at once or on a button.
 
 **Rows and actions**
-- [ ] 5.16 Row, header, toolbar and bulk actions. Whole-row click.
-- [ ] 5.17 Bulk selection: page, all matching, shift-click range. "All matching" runs as a query, in chunks, authorized per record.
-- [ ] 5.18 Drag to reorder, with a keyboard alternative.
-- [ ] 5.19 Grouping with collapsible groups. Summaries: count, sum, average, range, custom.
-- [ ] 5.20 Empty states, skeletons, deferred loading, polling, striping, read-only mode.
+- [x] 5.16 Row, header, toolbar and bulk actions. Whole-row click.
+- [x] 5.17 Bulk selection: page, all matching, shift-click range. "All matching" runs as a query, in chunks, authorized per record.
+- [x] 5.18 Drag to reorder, with a keyboard alternative.
+- [x] 5.19 Grouping with collapsible groups. Summaries: count, sum, average, range, custom.
+- [x] 5.20 Empty states, skeletons, deferred loading, polling, striping, read-only mode.
 
 **Phone and layout**
-- [ ] 5.21 Automatic list view below 40 rem, using `primary()`, `secondary()`, avatar and chip.
-- [ ] 5.22 Card grid layout, and split, stack and panel layouts.
-- [ ] 5.23 Selection by long press. The selection bar replaces the top bar.
-- [ ] 5.24 Tables usable in any Livewire component.
+- [x] 5.21 Automatic list view below 40 rem, using `primary()`, `secondary()`, avatar and chip.
+- [x] 5.22 Card grid layout, and split, stack and panel layouts.
+- [x] 5.23 Selection by long press. The selection bar replaces the top bar.
+- [x] 5.24 Tables usable in any Livewire component.
 
 **Speed**
-- [ ] 5.25 Benchmarks in CI against the [budgets from 0.10](docs/PROTOTYPE-FINDINGS.md#budgets-for-phase-5): 50 rows by 10 columns, and paging through a seeded million-row table.
+- [x] 5.25 Benchmarks in CI against the [budgets from 0.10](docs/PROTOTYPE-FINDINGS.md#budgets-for-phase-5): 50 rows by 10 columns, and paging through a seeded million-row table.
 
 **Done when:** the benchmarks are within budget (at most 60% of Filament's time for the same table), the query count doesn't change between 10 and 100 rows, and every table feature can be used at 320 px wide.
+
+**Result:** sizes, queries and the phone are as planned. Four of the six steps are within 60%. Opening the page and opening a dialog take about two thirds of Filament's time. [The numbers](docs/PROTOTYPE-FINDINGS.md#the-real-tables-after-phase-5).
 
 ### Phase 6: Resources and generators
 

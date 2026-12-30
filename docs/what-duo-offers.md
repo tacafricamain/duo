@@ -2,7 +2,7 @@
 
 ## In short
 
-Duo will do what Filament does: you describe your resources, forms and tables in PHP and get a complete admin panel. It isn't all there yet. What you can use **today** is the panel itself, with sign-in, menu and dashboard, forms, buttons, dialogs and notifications that you describe in PHP, and the design system. You write the other screens as normal Blade or Livewire, and Duo makes them look and behave like a finished product.
+Duo will do what Filament does: you describe your resources, forms and tables in PHP and get a complete admin panel. It isn't all there yet. What you can use **today** is the panel itself, with sign-in, menu and dashboard, tables, forms, buttons, dialogs and notifications that you describe in PHP, and the design system. You write the other screens as normal Blade or Livewire, and Duo makes them look and behave like a finished product.
 
 ## What works today
 
@@ -11,6 +11,8 @@ Duo will do what Filament does: you describe your resources, forms and tables in
 **Everything for signing in.** Sign-in, registration, forgotten passwords, confirming email addresses, a profile page. It limits attempts, never tells a stranger who has an account, and keeps everyone out until you say who may enter. [More](panels/users.md)
 
 **Pages from one command.** `make:duo-page` gives you a class and a view. Who may open it, where it is in the menu and how wide it gets are one line each. [More](panels/pages.md)
+
+**Tables in PHP.** Say which columns there are. Duo finds the records, and people search, sort, filter, group and select them, change a cell in its place, choose their columns and put records in order. On a phone the table is a list, without extra work. It is quick with a million records too. It works in any Livewire component, also without a panel. [More](tables/tables.md)
 
 **Forms in PHP.** Say which fields there are. Duo draws them, fills them from your model, checks what people type and saves it, with related records. Fields can show, hide and require each other without a request. There are sections, tabs and steps. It works in any Livewire component, also without a panel. [More](forms/forms.md)
 
@@ -42,13 +44,12 @@ Duo will do what Filament does: you describe your resources, forms and tables in
 
 **Easy to override.** All of Duo's CSS is in a cascade layer, so your own CSS always wins, without `!important`.
 
-**Small.** About 80 KB of CSS and JavaScript before compression, plus fonts. The calendar, the select and what only forms or actions need are only loaded by pages that use them.
+**Small.** About 90 KB of CSS and JavaScript, or 19 KB as it is sent, plus fonts. The calendar, the select and what only tables, forms or actions need are only loaded by pages that use them.
 
 ## What isn't there yet
 
 | | Comes in |
 |---|---|
-| Tables described in PHP, with filters, sorting and bulk actions | Phase 5 |
 | Resources: list, create, edit and view from one class | Phase 6 |
 | Signing in with a second step, tenants | Phase 9 |
 | File uploads, rows that people add, rich text editor | Phase 7 |
@@ -56,7 +57,7 @@ Duo will do what Filament does: you describe your resources, forms and tables in
 
 The [roadmap](../ROADMAP.md) has the details, and the [parity list](FILAMENT-PARITY.md) goes through Filament feature by feature.
 
-So today **you still write** the queries, lists and tables of your screens, as in any Livewire app. Duo has the parts for them, not the logic.
+So today **you still write** a page for each screen: one with a table, and one with a form if a dialog is too small. Phase 6 makes those from one class.
 
 ## Does it suit you?
 
@@ -69,7 +70,7 @@ So today **you still write** the queries, lists and tables of your screens, as i
 These are the reasons Duo exists. They are proven in [prototypes](PROTOTYPE-FINDINGS.md), and arrive with the phases above.
 
 - **Take over any screen.** One command turns a generated screen into your own Blade file, while the engine keeps handling search, filters and permissions.
-- **Phone first.** Tables turn into lists and forms into full-screen dialogs without extra work.
+- **Phone first.** Tables turn into lists and forms into full-screen dialogs without extra work. This works today.
 - **No build step**, also with a custom theme.
 - **More included.** Roles, activity log, recycle bin, settings and others are part of the free package.
 

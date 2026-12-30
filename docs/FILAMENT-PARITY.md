@@ -136,26 +136,26 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | `TextColumn`, with `badge` | same, with `chip()` | 5.8 | 1.0 |
-| [ ] | `IconColumn`, `ImageColumn`, `ColorColumn`, `ViewColumn` | same | 5.9 | 1.0 |
-| [ ] | `BadgeColumn`, `BooleanColumn`, `TagsColumn` (deprecated in Filament) | `TextColumn::chip()`, `IconColumn::boolean()` | 5.8, 5.9 | no: replaced |
-| [ ] | `SelectColumn`, `ToggleColumn`, `TextInputColumn`, `CheckboxColumn` | same | 5.10 | 1.0 |
-| [ ] | `ColumnGroup` | same | 5.11 | 1.0 |
-| [ ] | Column manager, reordering | same, saved per user | 5.12 | 1.0 |
-| [ ] | Search and sort, relation columns, session persistence | same | 5.2, 5.3, 5.6 | 1.0 |
-| [ ] | Pagination modes and page options | same | 5.4 | 1.0 |
-| [ ] | `Filter`, `SelectFilter`, `TernaryFilter`, `TrashedFilter` | same, plus date range | 5.13 | 1.0 |
-| [ ] | `MultiSelectFilter` (deprecated in Filament) | `SelectFilter::multiple()` | 5.13 | no: replaced |
-| [ ] | Filter indicators | Removable chips | 5.14 | 1.0 |
-| [ ] | Filter layouts, deferred filters | same | 5.15 | 1.0 |
+| [x] | `TextColumn`, with `badge` | same, with `chip()` | 5.8 | 1.0 |
+| [x] | `IconColumn`, `ImageColumn`, `ColorColumn`, `ViewColumn` | same | 5.9 | 1.0 |
+| [x] | `BadgeColumn`, `BooleanColumn`, `TagsColumn` (deprecated in Filament) | `TextColumn::chip()`, `IconColumn::boolean()` | 5.8, 5.9 | no: replaced |
+| [x] | `SelectColumn`, `ToggleColumn`, `TextInputColumn`, `CheckboxColumn` | same | 5.10 | 1.0 |
+| [x] | `ColumnGroup` | same | 5.11 | 1.0 |
+| [x] | Column manager, reordering | same, saved per user | 5.12 | 1.0 |
+| [x] | Search and sort, relation columns, session persistence | same | 5.2, 5.3, 5.6 | 1.0 |
+| [x] | Pagination modes and page options | same | 5.4 | 1.0 |
+| [x] | `Filter`, `SelectFilter`, `TernaryFilter`, `TrashedFilter` | same, plus date range | 5.13 | 1.0 |
+| [x] | `MultiSelectFilter` (deprecated in Filament) | `SelectFilter::multiple()` | 5.13 | no: replaced |
+| [x] | Filter indicators | Removable chips | 5.14 | 1.0 |
+| [x] | Filter layouts, deferred filters | same | 5.15 | 1.0 |
 | [ ] | `QueryBuilder`: `TextConstraint`, `NumberConstraint`, `DateConstraint`, `BooleanConstraint`, `SelectConstraint`, `RelationshipConstraint` | same | 8.6 | 1.0 |
-| [ ] | Record, header, toolbar and bulk actions, `recordUrl`, `recordAction` | same | 5.16 | 1.0 |
-| [ ] | Bulk selection, select all, selectable limits | same | 5.17 | 1.0 |
-| [ ] | Row reordering | same, with keyboard | 5.18 | 1.0 |
-| [ ] | Grouping; summarizers `Average`, `Count`, `Range`, `Sum`, `Values` | same | 5.19 | 1.0 |
-| [ ] | Layouts: `Split`, `Stack`, `Panel`, `Grid`, stacked on mobile | same; the phone list is automatic | 5.21, 5.22 | 1.0 |
-| [ ] | Empty state, `poll`, `deferLoading`, `striped`, skeletons, read-only mode | same | 5.20 | 1.0 |
-| [ ] | Custom data (arrays and APIs) | same | 5.1 | 1.0 |
+| [x] | Record, header, toolbar and bulk actions, `recordUrl`, `recordAction` | same | 5.16 | 1.0 |
+| [x] | Bulk selection, select all, selectable limits | same | 5.17 | 1.0 |
+| [x] | Row reordering | same, with keyboard | 5.18 | 1.0 |
+| [x] | Grouping; summarizers `Average`, `Count`, `Range`, `Sum`, `Values` | same | 5.19 | 1.0 |
+| [x] | Layouts: `Split`, `Stack`, `Panel`, `Grid`, stacked on mobile | same; the phone list is automatic | 5.21, 5.22 | 1.0 |
+| [x] | Empty state, `poll`, `deferLoading`, `striped`, skeletons, read-only mode | same | 5.20 | 1.0 |
+| [x] | Custom data (arrays and APIs) | same | 5.1 | 1.0 |
 
 ## Infolists
 
@@ -167,7 +167,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | `Action`, `ActionGroup`, `BulkAction`, `BulkActionGroup` | same | 4.1, 4.2, 5.16 | 1.0 |
+| [x] | `Action`, `ActionGroup`, `BulkAction`, `BulkActionGroup` | same, with `ActionGroup` for both | 4.1, 4.2, 5.16 | 1.0 |
 | [ ] | `SelectAction` | Display mode of `Action` | 4.2 | 1.0 |
 | [x] | `ButtonAction`, `IconButtonAction` (deprecated in Filament) | `Action::button()`, `Action::iconButton()` | 4.2 | no: replaced |
 | [x] | Dialogs: confirmation, form, wizard, content, slide-over, nested | same | 4.3, 4.4 | 1.0 |

@@ -23,6 +23,8 @@ The demo app is then at http://127.0.0.1:8000. It is a gallery of every componen
 | `composer format` | Fixes the code style |
 | `npm run types` | TypeScript |
 | `npm run test:browser` | Browser tests. First run `npx playwright install chromium`, `npm run build` and `composer build` |
+| `composer bench -- --check` | Whether tables are as fast as they should be, next to the same table in Filament. First run `composer install --working-dir=prototypes/benchmark` |
+| `composer bench:million -- --check` | The same for a million records. Needs 500 MB of memory |
 | `npm run test:screenshots` | Whether the gallery still looks the same. Add `-- --update-snapshots` before your change, and leave it out after |
 
 CI runs all of them, so you can leave the browser tests to it. On a pull request it compares screenshots with those of `main`: if that check fails, the report shows the difference, which may be what you intended. It also runs the PHP tests on MySQL, MariaDB and PostgreSQL. To do that yourself, set `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD`. **The tests delete every table in that database**, so they refuse to run unless its name contains "test".

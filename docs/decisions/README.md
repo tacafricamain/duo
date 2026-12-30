@@ -9,5 +9,6 @@ Short records of choices that are expensive to change later: what we decided, wh
 5. [Page settings are static, and read only if they are there](0005-page-settings.md)
 6. [Forms are drawn in parts, and simple conditions run in the browser](0006-forms.md)
 7. [A button says which action it is, and never what it may do](0007-actions.md)
+8. [A table is drawn in two parts, and rows without Blade components](0008-tables.md)
 
 To add one, copy the shape of an existing record and use the next number. Don't rewrite a decision that changed: add a new record, and link to it from the old one.

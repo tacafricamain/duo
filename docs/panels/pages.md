@@ -67,13 +67,17 @@ protected function getActions(): array
 
 That is a button "New invoice", with its dialog. More about [actions](../actions/actions.md).
 
+### A page with a table
+
+A page with one table needs no view: add the trait `WithTables`, describe the table, and leave `$view` out. [An example](../tables/tables.md#in-a-panel).
+
 ### Settings
 
-All are optional, except `$view`. Write them as `protected static`.
+All are optional. Only a page with a table can do without `$view`. Write them as `protected static`.
 
 | Setting | |
 |---|---|
-| `$view` | The Blade file |
+| `$view` | The Blade file. A page with a [table](#a-page-with-a-table) can do without |
 | `$title` | In the browser tab and above the page. Without it: the name of the class |
 | `$slug` | The address. `'orders/{order}'` works as in a route, and Livewire puts the order in `mount()` |
 | `$icon` | From the [icons](../icons.md) |

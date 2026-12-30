@@ -61,7 +61,7 @@ With Livewire, give each row a `wire:key`.
 </x-duo::card>
 ```
 
-`label` is required and read aloud. A column with only buttons needs a heading too: hide it from view with `<th><span class="duo-sr">Actions</span></th>`. `is-number` lines numbers up at the end. If the table is too wide, it scrolls inside itself. Sorting, filters and bulk actions come with Phase 5.
+`label` is required and read aloud. A column with only buttons needs a heading too: hide it from view with `<th><span class="duo-sr">Actions</span></th>`. `is-number` lines numbers up at the end. If the table is too wide, it scrolls inside itself. This is only the look. For search, sorting, filters and selecting many, [describe the table in PHP](../tables/tables.md).
 
 ### `<x-duo::pagination>`
 

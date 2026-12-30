@@ -47,6 +47,8 @@ PHP 8.3.37 with OPcache, Laravel 13.49.0, Livewire 4.4.13, Filament 5.12.7, SQLi
 - Filament already draws its dialogs separately and runs the same number of queries. The difference is mostly the amount of HTML per row.
 - Times leave out starting PHP and Laravel, the network, and the browser drawing the page.
 
+**These times are too high for both.** The script cleared the compiled views first, and PHP doesn't cache files that are newer than its own start, so it compiled every view again for every request. That is repaired since Phase 5. Sizes and queries were right.
+
 ### Budgets for Phase 5
 
 Measured with the same script, so they hold on any machine:
@@ -57,6 +59,37 @@ Measured with the same script, so they hold on any machine:
 | Reply for 50 rows by 10 columns | At most 150 KB, 10 KB zipped |
 | Opening a dialog | At most 15 KB, and never queries the list |
 | Queries for a list with one relation | 3, whatever the row count |
+
+### The real tables, after Phase 5
+
+The same comparison with the tables that Duo has now, as `composer bench` runs it:
+
+| Step | Duo | Filament | Share | Duo reply (zipped) | Filament reply (zipped) | Queries, Duo / Filament |
+|---|---|---|---|---|---|---|
+| Open the page | 57 ms | 88 ms | 65% | 102 KB (9.5) | 497 KB (16.8) | 3 / 3 |
+| Sort | 52 ms | 91 ms | 57% | 98 KB (7.4) | 512 KB (16.8) | 3 / 3 |
+| Filter | 53 ms | 100 ms | 53% | 113 KB (9.0) | 554 KB (17.6) | 3 / 3 |
+| Search | 51 ms | 102 ms | 50% | 104 KB (7.6) | 553 KB (17.5) | 3 / 3 |
+| Open the edit dialog | 10 ms | 15 ms | 67% | 11 KB (1.8) | 34 KB (4.1) | 2 / 2 |
+| Save the edit dialog | 72 ms | 120 ms | 60% | 113 KB (9.0) | 554 KB (17.6) | 6 / 7 |
+
+A second run differed by at most 4 ms for Duo. PHP 8.3.37 with OPcache, Laravel 13.50.0, Livewire 4.4.14, Filament 5.12.7, SQLite, Windows laptop.
+
+- **Sizes and queries are within the budget.** So is the time of four steps out of six. Opening the page and opening a dialog are at about two thirds of Filament's time, not at 60%.
+- The most that is left is work that both do: asking the policy about every record, and Carbon writing "3 weeks ago".
+- GitHub fails a change that needs more than 80% of Filament's time for a step with the table, or more time than Filament for the dialog. That is more than the goal, because a computer that others use too measures less exactly.
+
+And a million records, 50 on a page, with `composer bench:million`:
+
+| Page | Time |
+|---|---|
+| Numbered, the first | 95 ms |
+| Numbered, the last | 188 ms |
+| Without counting, the first | 42 ms |
+| With a cursor, the first | 50 ms |
+| With a cursor, page 19,800 | 56 ms |
+
+This found a mistake: with a cursor, page 19,800 first took 207 ms. [Why, and what it is now](decisions/0008-tables.md).
 
 ## 0.11 Dialogs inside dialogs
 

@@ -23,9 +23,15 @@ use Duo\Schemas\Get;
 use Duo\Schemas\Set;
 use Duo\Support\Asset;
 use Duo\Support\Symbol;
+use Duo\Tables\Columns\TextColumn;
+use Duo\Tables\Group as TableGroup;
+use Duo\Tables\PageMode;
+use Duo\Tables\Summary;
+use Duo\Tables\Table;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
@@ -40,10 +46,12 @@ use Livewire\Livewire;
 use Workbench\App\ClientKind;
 use Workbench\App\Models\Client;
 use Workbench\App\Models\Doctor;
+use Workbench\App\Models\Program;
+use Workbench\App\Models\User;
 use Workbench\App\Policies\ClientPolicy;
 
 require_once __DIR__.'/Forms/helpers.php';
-require_once __DIR__.'/Actions/helpers.php';
+require_once __DIR__.'/Tables/helpers.php';
 
 uses(RefreshDatabase::class);
 
@@ -61,7 +69,7 @@ function docs(): array
 {
     $root = dirname(__DIR__, 2);
 
-    return collect([...glob("{$root}/docs/*.md"), ...glob("{$root}/docs/{actions,components,forms,notifications,panels}/*.md", GLOB_BRACE), "{$root}/README.md"])
+    return collect([...glob("{$root}/docs/*.md"), ...glob("{$root}/docs/{actions,components,forms,notifications,panels,tables}/*.md", GLOB_BRACE), "{$root}/README.md"])
         ->mapWithKeys(fn (string $file) => [str_replace([$root.'/', $root.'\\'], '', $file) => (string) file_get_contents($file)])->all();
 }
 
@@ -108,7 +116,7 @@ it('shows Blade examples that work', function (string $blade) {
 
     expect(ob_get_level())->toBe($level)->and($html)->not->toContain('<x-')->not->toContain('</x-');
     // Those about forms and actions need a Livewire component, and have their own tests below.
-})->with(array_filter(examples('blade'), fn (string $name) => ! str_starts_with($name, 'docs/forms') && ! str_starts_with($name, 'docs/actions'), ARRAY_FILTER_USE_KEY));
+})->with(array_filter(examples('blade'), fn (string $name) => ! str_starts_with($name, 'docs/forms') && ! str_starts_with($name, 'docs/actions') && ! str_starts_with($name, 'docs/tables'), ARRAY_FILTER_USE_KEY));
 
 it('shows PHP examples without mistakes', function (string $php) {
     // Lines from the middle of a class or a method are fine inside one.
@@ -116,7 +124,7 @@ it('shows PHP examples without mistakes', function (string $php) {
         str_contains($php, 'namespace ') => $php,
         // Fields and layouts, and settings of a form.
         preg_match('/^[A-Z]\w+::make\(.*,$/s', trim($php)) === 1 => "[{$php}];",
-        str_starts_with($php, '$form') => rtrim($php, "; \n").';',
+        str_starts_with($php, '$form') || str_starts_with($php, '$table') => rtrim($php, "; \n").';',
         preg_match('/^(public|protected|private) /m', $php) === 1 => "class Example { {$php} }",
         preg_match('/^(return redirect|\$this->)/m', $php) === 1 => "function () { {$php} };",
         default => $php,
@@ -446,6 +454,129 @@ it('describes every setting of an action and of a notification', function () {
 
             if ($isOwn && in_array((string) $method->getReturnType(), ['static', 'self', 'never'], true) && ! str_contains((string) $method->getDocComment(), '@internal') && ! preg_match("/(->|`|::){$method->name}(\(|`)/", $pages)) {
                 $missing[] = "{$class}::{$method->name}()";
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
+});
+
+// --- Tables
+
+/** @return array<string, array{string, string}> Examples that are settings of a table, columns, filters or bulk actions */
+function tableExamples(): array
+{
+    $found = [];
+
+    foreach (examples('php') as $name => [$code]) {
+        if (str_starts_with($name, 'docs/tables') && preg_match('/^(?:use [\w\\\\]+;\s+)*(\$table|[A-Z]\w+::make\()/', $code, $match) === 1 && ! str_starts_with($code, 'StarRating') && ! str_contains($code, 'EmbeddedTable')) {
+            $found[$name] = [$code, match (true) {
+                $match[1] === '$table' => 'table',
+                str_starts_with($name, 'docs/tables/filters.md') => 'filters',
+                str_contains($code, 'BulkAction::') => 'bulkActions',
+                default => 'columns',
+            }];
+        }
+    }
+
+    return $found;
+}
+
+/** Runs code from an example with everything it could need. */
+function inTable(string $code, Table $table): mixed
+{
+    $root = dirname(__DIR__, 2).'/src/';
+    $files = [...glob("{$root}Actions/*Action.php"), ...glob("{$root}Tables/*/*{Action,Column,Filter,Stack,Group}.php", GLOB_BRACE), ...glob("{$root}Forms/Components/T*.php")];
+    $classes = array_map(fn (string $file): string => 'Duo\\'.str_replace('/', '\\', substr($file, strlen($root), -4)), $files);
+    $uses = array_filter([...$classes, TableGroup::class, Summary::class, PageMode::class, Symbol::class, Client::class, ClientKind::class, Log::class, Http::class, EloquentBuilder::class, Collection::class], fn (string $class): bool => ! str_contains($code, "use {$class};"));
+
+    return eval('use '.implode('; use ', $uses)."; {$code}");
+}
+
+it('shows tables that work', function (string $code, string $kind) {
+    $this->actingAs(tap((new User)->forceFill(['name' => 'Ada', 'email' => 'ada@example.com', 'password' => 'x']))->save());
+    Gate::before(fn (): bool => true);
+    Http::fake(['*' => Http::response(['data' => [['id' => 1, 'name' => 'Ada']], 'total' => 1])]);
+    $client = client('Ada', ['balance' => 5, 'born_on' => '1990-04-12', 'visits_at' => now(), 'is_active' => true, 'kind' => 'company', 'notes' => 'a,b', 'languages' => ['Igbo'], 'company' => 'Acme']);
+    $client->programs()->create(['name' => 'First', 'sort' => 1]);
+    // What belongs to the app in the example.
+    View::addNamespace('docs', dirname(__DIR__).'/Fixtures/views');
+    View::addNamespace('example', dirname(__DIR__).'/Feature/Tables/views');
+    $code = str_replace(["view('clients.balance', ['most' => 5000])", "customView('clients.table')", "'photo'"], ["view('example::cell', ['more' => ''])", "customView('duo::tables.table')", "'company'"], $code);
+
+    $page = table(function (Table $table) use ($code, $kind): Table {
+        $table->query(str_contains($code, 'reorderable') ? Program::class : Client::class)->columns([TextColumn::make('id')->primary(), ...$kind === 'columns' ? [] : [TextColumn::make('name'), TextColumn::make('balance')]]);
+        $kind === 'table' ? inTable(rtrim($code, "; \n").';', $table) : $table->{$kind}(inTable("return [{$code}];", $table));
+
+        return $table;
+    });
+
+    expect($page->html())->toContain('data-duo-table="table"');
+    expect(rows(choose($page, 'search', '')))->not->toBeEmpty();
+
+    // Each filter and each order in turn, because their queries only run then.
+    preg_match_all("/set\('duoTables\.table\.sort', '([^']+)'\)/", $page->html(), $sorts);
+    array_map(fn (string $sort): mixed => choose($page, 'sort', $sort), $sorts[1]);
+
+    foreach (array_keys((array) $page->get('duoTables.table.filters')) as $filter) {
+        foreach ([true, '1', 'only', ['from' => '1'], ['from' => '2026-01-01', 'until' => '2026-12-31']] as $value) {
+            choose($page, "filters.{$filter}", $value);
+        }
+
+        choose($page, "filters.{$filter}", null);
+    }
+
+    choose($page, 'search', 'ada');
+})->with(fn () => tableExamples());
+
+it('shows a first table that works', function () {
+    $folder = storage_path('framework/testing/first-table');
+    File::ensureDirectoryExists("{$folder}/livewire");
+    File::ensureDirectoryExists("{$folder}/clients");
+    File::put("{$folder}/livewire/clients.blade.php", exampleFile('resources/views/livewire/clients.blade.php'));
+    File::put("{$folder}/clients/table.blade.php", exampleFile('resources/views/clients/table.blade.php'));
+    View::addLocation($folder);
+
+    try {
+        class_exists('App\Models\Client') || class_alias(Client::class, 'App\Models\Client');
+        eval(exampleFile('app/Livewire/Clients.php'));
+        eval(exampleFile('app/Duo/Columns/StarRating.php'));
+        client('Bola', ['doctor_id' => doctor('Dr Bello')->id, 'born_on' => '1990-05-02']);
+        client('Ada');
+
+        $page = Livewire::test('App\Livewire\Clients')->assertSee('Date of birth')->assertSee('2 May 1990')->assertSee('Dr Bello')->assertSeeInOrder(['Ada', 'Bola']);
+        expect(column(choose($page, 'search', 'bola')))->toBe(['Bola'])->and(column(choose($page, 'search', '')))->toBe(['Ada', 'Bola']);
+
+        // A view and a column of your own.
+        $own = collect(examples('php'))->first(fn (array $example, string $name) => str_starts_with($name, 'docs/tables') && str_starts_with($example[0], 'StarRating::make('))[0];
+        $page = table(fn (Table $table): Table => $table->query(Client::class)->perPage(1)->customView('clients.table')->columns([TextColumn::make('name')->searchable(), TextColumn::make('phone'), ...eval("use App\\Duo\\Columns\\StarRating; return [{$own}];")]));
+        expect(shown($page))->toContain('<h3>Bola</h3>', 'Next')->not->toContain('Ada')
+            ->and(shown(choose($page, 'page', 2)))->toContain('<h3>Ada</h3>')
+            ->and(shown(choose($page, 'search', 'nobody')))->toContain('Nobody found.');
+        client('Efe', ['balance' => 2]);
+        table(fn (Table $table): Table => $table->query(Client::class)->columns([call_user_func(['App\Duo\Columns\StarRating', 'make'], 'balance')->most(3)]))->assertSee('★★☆');
+    } finally {
+        File::deleteDirectory($folder);
+    }
+});
+
+it('describes every setting of a table, its columns and its filters', function () {
+    $pages = implode("\n", array_filter(docs(), fn (string $page) => str_starts_with($page, 'docs/tables'), ARRAY_FILTER_USE_KEY));
+    $root = dirname(__DIR__, 2).'/src/Tables/';
+    $missing = [];
+
+    foreach ([...glob("{$root}*.php"), ...glob("{$root}{Actions,Columns,Components,Filters}/*.php", GLOB_BRACE)] as $file) {
+        $class = 'Duo\\Tables\\'.str_replace('/', '\\', substr($file, strlen($root), -4));
+
+        if (! class_exists($class) || in_array(class_basename($class), ['ArrayRecord', 'Guard', 'Tables', 'State', 'LivewireHooks', 'CachedColumnChoices'], true) || enum_exists($class)) {
+            continue;
+        }
+
+        str_contains($pages, class_basename($class)) || (new ReflectionClass($class))->isAbstract() || $missing[] = $class;
+
+        foreach ((new ReflectionClass($class))->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+            if ($method->name !== '__call' && str_starts_with($method->class, 'Duo\\Tables') && in_array((string) $method->getReturnType(), ['static', 'self', $class], true) && ! str_contains((string) $method->getDocComment(), '@internal') && ! preg_match("/(->|`|::){$method->name}(\(|`)/", $pages)) {
+                $missing[] = class_basename($class)."::{$method->name}()";
             }
         }
     }
