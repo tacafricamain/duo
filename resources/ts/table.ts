@@ -355,7 +355,7 @@ function move(button: HTMLElement, step: number): void {
     const name = item.querySelector('.is-primary, .duo-choice-text')?.textContent!.trim() ?? '';
     if (status) status.textContent = status.dataset.duoMoved!.replace(':name', name).replace(':place', String(to + 1)).replace(':total', String(all.length));
 
-    void wireOf(table)?.[button.dataset.duoMove as 'moveDuoRecord'](table.dataset.duoTable!, item.dataset.duoMoves!, to);
+    void wireOf(table)?.[button.dataset.duoMove as 'moveDuoRecord'](item.dataset.duoMoves!, to, table.dataset.duoTable!);
 }
 
 document.addEventListener('keydown', (event) => {
@@ -367,6 +367,33 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     move(handle, step);
 });
+
+/**
+ * Whether someone is dragging something in this list. If it is drawn again meanwhile, for example because the move before
+ * is saved now, what they hold jumps back. So the list stays as it is, and is brought up to date after they let go.
+ */
+function isDragging(list: Element): boolean {
+    const isBusy = (): boolean => list.isConnected && list.querySelector(':scope > .sortable-chosen') !== null;
+
+    if (!list.hasAttribute('wire:sort') || !isBusy()) return false;
+    if (waiting.has(list)) return true;
+
+    waiting.add(list);
+    const look = setInterval(() => {
+        if (isBusy()) return;
+
+        clearInterval(look);
+        waiting.delete(list);
+        const table = tableOf(list);
+        if (table) void wireOf(table)?.loadDuoTable(table.dataset.duoTable!);
+    }, 100);
+
+    return true;
+}
+
+const waiting = new WeakSet<Element>();
+const watchDragging = (): void => window.Livewire!.hook('morph.updating', ({ el, skip }) => { if (isDragging(el)) skip(); });
+window.Livewire ? watchDragging() : document.addEventListener('livewire:init', watchDragging, { once: true });
 
 // --- Pages
 

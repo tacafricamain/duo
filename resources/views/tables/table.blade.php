@@ -83,7 +83,7 @@
 
     @if ($choices !== [])
         <x-duo::sheet :id="$table->id.'-columns'" :title="__('duo::tables.columns')" class="is-anchored">
-            <ul class="duo-column-choices" @if ($table->canMoveColumns()) wire:sort="moveDuoColumn('{{ $table->name }}', $item, $position)" @endif>
+            <ul class="duo-column-choices" @if ($table->canMoveColumns()) wire:sort="moveDuoColumn" wire:sort:group-id="{{ $table->name }}" @endif>
                 @foreach ($choices as $name => $choice)
                     <li wire:key="column-{{ $name }}" @if ($table->canMoveColumns()) wire:sort:item="{{ $name }}" @endif data-duo-moves="{{ $name }}">
                         @if ($table->canMoveColumns())<button type="button" class="duo-icon-button is-sm duo-handle" wire:sort:handle data-duo-move="moveDuoColumn" aria-label="{{ __('duo::tables.move', ['name' => $choice['label']]) }}">{{ Icon::svg('drag_indicator') }}</button>@endif

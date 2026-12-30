@@ -22,8 +22,9 @@ declare global {
         $set: (path: string, value: unknown, now?: boolean) => Promise<unknown>;
         /** Gives what is wrong with the new value, or null. */
         saveDuoCell: (table: string, key: string, column: string, value: string | boolean) => Promise<string | null>;
-        moveDuoRecord: (table: string, key: string, position: number) => Promise<unknown>;
-        moveDuoColumn: (table: string, column: string, position: number) => Promise<unknown>;
+        loadDuoTable: (table: string) => Promise<unknown>;
+        moveDuoRecord: (key: string, position: number, table: string) => Promise<unknown>;
+        moveDuoColumn: (column: string, position: number, table: string) => Promise<unknown>;
         check: () => Promise<unknown>;
         open: () => Promise<unknown>;
     }

@@ -91,7 +91,7 @@
                     <tbody><tr class="duo-row-empty"><td colspan="{{ $table->width() }}">@include('duo::tables.empty')</td></tr></tbody>
                 @endif
                 @foreach ($rows === [] ? [] : $sections as $section)
-                    <tbody wire:key="section-{{ $section->key }}" @if ($section->title !== null) data-duo-section="{{ $section->key }}" @if ($section->startsCollapsed) data-duo-folded @endif @endif @if ($isMoving) wire:sort="moveDuoRecord('{{ $table->name }}', $item, $position)" @endif>
+                    <tbody wire:key="section-{{ $section->key }}" @if ($section->title !== null) data-duo-section="{{ $section->key }}" @if ($section->startsCollapsed) data-duo-folded @endif @endif @if ($isMoving) wire:sort="moveDuoRecord" wire:sort:group-id="{{ $table->name }}" @endif>
                         @if ($section->title !== null)
                             <tr class="duo-row-group" wire:key="group-{{ $section->key }}">
                                 <th scope="rowgroup" colspan="{{ $table->width() }}">

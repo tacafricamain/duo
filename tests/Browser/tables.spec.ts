@@ -20,6 +20,23 @@ const heading = (page: Page | Locator, name: string): Locator => page.getByRole(
 
 const open = (page: Page, path = 'tables/visits') => page.goto(path, { waitUntil: 'networkidle' });
 
+/** The status of the reply after a record or a column is moved. Other tables on the page ask for things too. */
+const savedMove = async (page: Page): Promise<number> => (await page.waitForResponse((response) => response.request().postData()?.includes('"method":"moveDuo') ?? false)).status();
+
+/** Drags with the mouse until it is there, and doesn't let go. The rows move out of the way slowly, so the mouse keeps moving, as a hand does. */
+async function drag(page: Page, handle: Locator, target: Locator, isThere: () => Promise<void>): Promise<void> {
+    const from = (await handle.boundingBox())!;
+    const to = (await target.boundingBox())!;
+    await page.mouse.move(from.x + 10, from.y + 10);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 10, from.y - 10, { steps: 5 });
+    await expect(async () => {
+        await page.mouse.move(to.x + 10, to.y + 8, { steps: 3 });
+        await page.mouse.move(to.x + 10, to.y + 2, { steps: 3 });
+        await isThere();
+    }).toPass({ timeout: 5000 });
+}
+
 /** Visits of this test alone. The name they share is in the search field afterwards. */
 async function visits(page: Page, names: string[]): Promise<string> {
     const shared = unique('Test');
@@ -257,11 +274,18 @@ test('people choose their columns, and find them again', async ({ page }) => {
     await expect(handle).toBeFocused();
     await expect(page.locator('[data-duo-moved]')).toHaveText('Status is now number 3 of 8');
     await expect(page.locator('thead th').nth(2)).toHaveText('Status');
+
+    const dropped = savedMove(page);
+    const moves = sheet.getByRole('button', { name: /^Move / });
+    await drag(page, handle, moves.nth(1), async () => expect(await moves.nth(1).getAttribute('aria-label')).toMatch(/^Move Status/));
+    await page.mouse.up();
+    expect(await dropped).toBe(200);
+    await expect(page.locator('thead th').nth(1)).toHaveText('Status');
     await page.keyboard.press('Escape');
 
     await page.reload({ waitUntil: 'networkidle' });
     await expect(heading(page, 'Phone')).toBeVisible();
-    await expect(page.locator('thead th').nth(2)).toHaveText('Status');
+    await expect(page.locator('thead th').nth(1)).toHaveText('Status');
 });
 
 test('groups fold, and stay that way', async ({ page }) => {
@@ -296,36 +320,65 @@ test('the arrow shows more about a record, and an update leaves it open', async 
     await expect(rows(page).first()).toContainText('Ngozi Okafor');
 });
 
-test('records are put in order with the arrow keys and with the mouse', async ({ page }) => {
-    await open(page, 'tables/every');
-    const line = table(page, 'line');
-    const names = (): Promise<string[]> => line.locator('tr[data-duo-key] th').allTextContents();
-    const [first, second, third] = await names();
+test.describe('an order of their own', () => {
+    // These change the same records, so one after the other.
+    test.describe.configure({ mode: 'default' });
 
-    await button(line, 'Change the order').click();
-    const handle = button(line, new RegExp(`^Move ${first}`));
-    const saved = (): Promise<unknown> => page.waitForResponse((response) => response.request().method() === 'POST');
-    const moved = saved();
-    await handle.press('ArrowDown');
-    await expect.poll(names).toEqual([second, first, third, expect.anything()]);
-    await expect(handle).toBeFocused();
-    await expect(line.locator('[data-duo-moved]')).toHaveText(`${first} is now number 2 of 4`);
+    test('records are put in order with the arrow keys and with the mouse', async ({ page }) => {
+        await open(page, 'tables/every');
+        const line = table(page, 'line');
+        const names = (): Promise<string[]> => line.locator('tr[data-duo-key] th').allTextContents();
+        const [first, second, third] = await names();
 
-    await moved;
-    const dropped = saved();
-    const from = (await button(line, new RegExp(`^Move ${third}`)).boundingBox())!;
-    const to = (await button(line, new RegExp(`^Move ${second}`)).boundingBox())!;
-    await page.mouse.move(from.x + 10, from.y + 10);
-    await page.mouse.down();
-    await page.mouse.move(from.x + 10, from.y - 10, { steps: 5 });
-    await page.mouse.move(to.x + 10, to.y + 2, { steps: 10 });
-    await page.mouse.up();
-    await expect.poll(async () => (await names())[0]).toBe(third);
-    await dropped;
-    const order = await names();
-    await button(line, 'Done').click();
-    await page.reload({ waitUntil: 'networkidle' });
-    expect(await names()).toEqual(order);
+        await button(line, 'Change the order').click();
+        const handle = button(line, new RegExp(`^Move ${first}`));
+        const moved = savedMove(page);
+        await handle.press('ArrowDown');
+        await expect.poll(names).toEqual([second, first, third, expect.anything()]);
+        await expect(handle).toBeFocused();
+        await expect(line.locator('[data-duo-moved]')).toHaveText(`${first} is now number 2 of 4`);
+
+        expect(await moved).toBe(200);
+        const dropped = savedMove(page);
+        await drag(page, button(line, new RegExp(`^Move ${third}`)), button(line, new RegExp(`^Move ${second}`)), async () => expect((await names())[0]).toBe(third));
+        await page.mouse.up();
+        expect(await dropped).toBe(200);
+        await button(line, 'Done').click();
+        await page.reload({ waitUntil: 'networkidle' });
+        expect(await names()).toEqual([third, second, first, expect.anything()]);
+    });
+
+    test('a record can be dragged while the one before it is still being saved', async ({ page }) => {
+        await open(page, 'tables/every');
+        const line = table(page, 'line');
+        const names = (): Promise<string[]> => line.locator('tr[data-duo-key] th').allTextContents();
+        const [first, second, third, fourth] = (await names()) as [string, string, string, string];
+        await button(line, 'Change the order').click();
+        const handle = (name: string): Locator => button(line, new RegExp(`^Move ${name}`));
+        await expect(handle(first)).toBeVisible();
+
+        // The answer to the first one comes in the middle of dragging the second.
+        let answer = (): void => {};
+        const wait = new Promise<void>((done) => { answer = done; });
+        await page.route('**/update', async (route) => { await wait; await route.continue(); }, { times: 1 });
+        const moved = savedMove(page);
+        await handle(first).press('ArrowDown');
+        await expect.poll(names).toEqual([second, first, third, fourth]);
+
+        await drag(page, handle(third), handle(second), async () => expect(await names()).toEqual([third, second, first, fourth]));
+        answer();
+        expect(await moved).toBe(200);
+        await page.waitForTimeout(300);
+        expect(await names()).toEqual([third, second, first, fourth]);
+
+        const dropped = savedMove(page);
+        await page.mouse.up();
+        expect(await dropped).toBe(200);
+        await page.waitForLoadState('networkidle');
+        expect(await names()).toEqual([third, second, first, fourth]);
+        await page.reload({ waitUntil: 'networkidle' });
+        expect(await names()).toEqual([third, second, first, fourth]);
+    });
 });
 
 test('a slow table comes after the page, and an array can be searched', async ({ page }) => {

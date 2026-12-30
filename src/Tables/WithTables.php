@@ -120,17 +120,16 @@ trait WithTables
         $this->getDuoTables()->change($table, 'filters', fn (Table $table) => $table->applyDrafts());
     }
 
-    /** Someone moved a record to another place on the page. */
-    public function moveDuoRecord(string $table, ?string $key, int $position): void
+    /** Someone moved a record to another place on the page. The order of what it gets is that of Livewire's wire:sort. */
+    public function moveDuoRecord(string $key, int $position, string $table): void
     {
-        // Without a key if the list changed while someone was dragging. Then they see the new list.
-        $this->getDuoTables()->change($table, 'records', fn (Table $table) => $key === null ? null : $table->move($key, $position));
+        $this->getDuoTables()->change($table, 'records', fn (Table $table) => $table->move($key, $position));
     }
 
     /** Someone moved a column. */
-    public function moveDuoColumn(string $table, ?string $column, int $position): void
+    public function moveDuoColumn(string $column, int $position, string $table): void
     {
-        $this->getDuoTables()->change($table, 'order', fn (Table $table) => $column === null ? null : $table->moveColumn($column, $position));
+        $this->getDuoTables()->change($table, 'order', fn (Table $table) => $table->moveColumn($column, $position));
     }
 
     /**

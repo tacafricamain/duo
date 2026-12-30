@@ -130,17 +130,17 @@ it('moves a record to another place', function () use ($programs): void {
     choose($page, 'reorders', 1);
 
     // With more on the page than before, because a record can only be moved among those.
-    expect(column($page))->toHaveCount(4)->and(html($page))->toContain('wire:sort="moveDuoRecord(\'table\', $item, $position)"', 'wire:sort:item="'.keyOf(1, Program::class).'"')
-        ->and(column($page->call('moveDuoRecord', 'table', keyOf(4, Program::class), 1)))->toBe(['Program Chidi', 'Program Dayo', 'Program Amaka', 'Program Bola'])
+    expect(column($page))->toHaveCount(4)->and(html($page))->toContain('wire:sort="moveDuoRecord" wire:sort:group-id="table"', 'wire:sort:item="'.keyOf(1, Program::class).'"')
+        ->and(column($page->call('moveDuoRecord', keyOf(4, Program::class), 1, 'table')))->toBe(['Program Chidi', 'Program Dayo', 'Program Amaka', 'Program Bola'])
         ->and(Program::orderBy('sort')->pluck('sort')->all())->toBe([1, 2, 3, 4])
-        ->and(column($page->call('moveDuoRecord', 'table', keyOf(1, Program::class), 99)))->toBe(['Program Dayo', 'Program Amaka', 'Program Bola', 'Program Chidi']);
+        ->and(column($page->call('moveDuoRecord', keyOf(1, Program::class), 99, 'table')))->toBe(['Program Dayo', 'Program Amaka', 'Program Bola', 'Program Chidi']);
 });
 
 it('gives records a number if they have none yet', function () use ($programs): void {
     Program::query()->update(['sort' => 0]);
     $page = choose(table($programs), 'reorders', 1);
 
-    expect(column($page->call('moveDuoRecord', 'table', keyOf(3, Program::class), 0)))->toBe(['Program Bola', 'Program Chidi', 'Program Amaka', 'Program Dayo'])
+    expect(column($page->call('moveDuoRecord', keyOf(3, Program::class), 0, 'table')))->toBe(['Program Bola', 'Program Chidi', 'Program Amaka', 'Program Dayo'])
         ->and(Program::orderBy('sort')->pluck('sort')->all())->toBe([1, 2, 3, 4]);
 });
 
@@ -150,17 +150,17 @@ it('keeps the order in the table between two records', function (): void {
     $page = table(fn (Table $table) => $table->query(fn () => $client->programs())->columns([TextColumn::make('name')])->reorderable('place', authorize: true));
     choose($page, 'reorders', 1);
 
-    expect(column($page->call('moveDuoRecord', 'table', keyOf(3, Program::class), 0)))->toBe(['Program Bola', 'Program Chidi', 'Program Amaka'])
+    expect(column($page->call('moveDuoRecord', keyOf(3, Program::class), 0, 'table')))->toBe(['Program Bola', 'Program Chidi', 'Program Amaka'])
         ->and(Program::orderBy('sort')->pluck('sort')->all())->toBe([1, 2, 3, 4]);
 });
 
 it('doesn\'t move anything for someone who may not, or when nobody asked for it', function () use ($programs): void {
     $page = table(fn (Table $table) => $programs($table)->reorderable(authorize: false));
     choose($page, 'reorders', 1);
-    $page->call('moveDuoRecord', 'table', keyOf(4, Program::class), 0);
+    $page->call('moveDuoRecord', keyOf(4, Program::class), 0, 'table');
     expect(html($page))->not->toContain('wire:sort')->and(Program::orderBy('sort')->first()->name)->toBe('Program Chidi');
 
-    table(fn (Table $table) => $table->query(Program::class)->columns([TextColumn::make('name')]))->call('moveDuoRecord', 'table', keyOf(4, Program::class), 0);
+    table(fn (Table $table) => $table->query(Program::class)->columns([TextColumn::make('name')]))->call('moveDuoRecord', keyOf(4, Program::class), 0, 'table');
     expect(Program::orderBy('sort')->first()->name)->toBe('Program Chidi');
 });
 
@@ -181,7 +181,7 @@ it('hides columns, and remembers that', function (): void {
 it('moves columns', function (): void {
     $table = fn (Table $table): Table => $table->query(Client::class)->movableColumns()->columns([TextColumn::make('id'), TextColumn::make('name')->primary(), TextColumn::make('phone')]);
     $page = table($table);
-    $page->call('moveDuoColumn', 'table', 'name', 0);
+    $page->call('moveDuoColumn', 'name', 0, 'table');
 
     expect(rows($page)[0]['cells'])->toBe(['Chidi', keyOf(1), '–'])->and(rows(table($table))[0]['cells'])->toBe(['Chidi', keyOf(1), '–']);
 });
