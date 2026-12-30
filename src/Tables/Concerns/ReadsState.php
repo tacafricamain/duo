@@ -270,13 +270,19 @@ trait ReadsState
 
         $values = [];
         $form = $this->getFilters() === [] ? null : $this->getActiveForm();
+        $own = array_filter($this->getFilters(), fn (Filter $filter): bool => $filter->hasSchema());
+        $own = array_map(fn (Filter $filter): string => $filter->getName(), $own);
 
         foreach (array_keys($form?->getFieldValues() ?? []) as $path) {
             $field = $form?->getFieldAt($path);
 
             // A field that is hidden may still have an old value.
             if ($field?->isShown()) {
-                data_set($values, Str::after($path, 'filters.'), $field->getState());
+                $name = Str::after($path, 'filters.');
+                $value = $field->getState();
+                // Text in a field for a number would stop PostgreSQL, so what a field doesn't take counts as empty.
+                $isWrong = filled($value) && in_array(Str::before($name, '.'), $own, true) && ! $form->accepts($field);
+                data_set($values, $name, $isWrong ? null : $value);
             }
         }
 

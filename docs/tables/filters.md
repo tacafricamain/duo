@@ -73,7 +73,7 @@ Filter::make('amount')
     ->indicator(fn (array $data): ?string => ($data['from'] ?? '') === '' ? null : "From {$data['from']}"),
 ```
 
-By itself a filter is a switch. With `schema()` it has [fields](../forms/fields.md) of its own, and `$data` has what was filled in. `indicator()` is the text of the chip.
+By itself a filter is a switch. With `schema()` it has [fields](../forms/fields.md) of its own, and `$data` has what was filled in. What a field doesn't accept, such as letters in a `numeric()` one, counts as empty. `indicator()` is the text of the chip.
 
 An "or" in one filter doesn't undo the others, because Duo puts each of them in brackets.
 

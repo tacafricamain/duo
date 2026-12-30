@@ -100,6 +100,27 @@ it('has filters of its own, with a query and fields', function () use ($with): v
         ->and(shown($page))->toContain('Starts with A');
 });
 
+it('leaves out what a field of a filter does not accept', function () use ($with): void {
+    $filled = [];
+    $page = table($with([
+        Filter::make('amount')->schema([TextInput::make('from')->numeric(), TextInput::make('to')->numeric()])
+            ->query(function ($query, array $data) use (&$filled) {
+                $filled = $data;
+                $query->when($data['from'] ?? null, fn ($query, $from) => $query->where('balance', '>=', $from))->when($data['to'] ?? null, fn ($query, $to) => $query->where('balance', '<=', $to));
+            }),
+    ]));
+
+    // PostgreSQL would stop at each of these.
+    foreach ([['1'], '-', '2026-01-01', 'abc'] as $wrong) {
+        expect(column(choose($page, 'filters.amount.from', $wrong)))->toHaveCount(3)->and($filled)->toBe([]);
+    }
+
+    expect(column(choose($page, 'filters.amount.to', '10')))->not->toContain('Bola')
+        ->and($filled)->toBe(['from' => null, 'to' => 10])
+        // It stays in the field, for someone who is still typing.
+        ->and($page->get('duoTables.table.filters.amount.from'))->toBe('abc');
+});
+
 it('keeps an "or" in one filter apart from the others', function () use ($with): void {
     $page = table($with([
         Filter::make('either')->query(fn ($query) => $query->where('name', 'Chidi')->orWhere('name', 'Bola')),

@@ -14,6 +14,7 @@ use Duo\Schemas\Views\Drawing;
 use Duo\Schemas\Views\SchemaView;
 use Duo\Support\Evaluator;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -739,24 +740,8 @@ class Schema implements Htmlable
      */
     public function check(array $fields, bool $quietly = false): void
     {
-        $data = $rules = $messages = $names = [];
-
-        // Rules can compare with any other field, so all of them have to be there.
-        foreach (array_keys($this->index()) as $path) {
-            data_set($data, $path, $this->value($path));
-            $names[$path] = $names["{$path}.*"] = (string) $this->getFieldAt($path)?->getValidationName();
-        }
-
-        $paths = [];
-
-        foreach ($fields as $field) {
-            $paths[] = $field->getPath();
-            $rules += $field->getRulesByPath();
-            $names = [...$names, ...$field->getValidationNames()];
-            $messages += $field->getMessagesByPath();
-        }
-
-        $validator = Validator::make($data, $rules, $messages, $names);
+        $paths = array_map(fn (Field $field): string => $field->getPath(), $fields);
+        $validator = $this->makeValidator($fields);
 
         try {
             $validator->validate();
@@ -776,6 +761,36 @@ class Schema implements Htmlable
         }
 
         $this->forgetErrors($paths);
+    }
+
+    /**
+     * Whether the value of a field is one that it takes. Shows no errors.
+     *
+     * @internal
+     */
+    public function accepts(Field $field): bool
+    {
+        return ! $this->makeValidator([$field])->fails();
+    }
+
+    /** @param  list<Field>  $fields */
+    private function makeValidator(array $fields): ValidatorContract
+    {
+        $data = $rules = $messages = $names = [];
+
+        // Rules can compare with any other field, so all of them have to be there.
+        foreach (array_keys($this->index()) as $path) {
+            data_set($data, $path, $this->value($path));
+            $names[$path] = $names["{$path}.*"] = (string) $this->getFieldAt($path)?->getValidationName();
+        }
+
+        foreach ($fields as $field) {
+            $rules += $field->getRulesByPath();
+            $names = [...$names, ...$field->getValidationNames()];
+            $messages += $field->getMessagesByPath();
+        }
+
+        return Validator::make($data, $rules, $messages, $names);
     }
 
     /**

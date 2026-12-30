@@ -14,11 +14,6 @@ use Illuminate\Database\Eloquent\Model;
 /** Keeps the records between two days. Either of them can be left empty. */
 final class DateFilter extends ColumnFilter
 {
-    public function hasSchema(): bool
-    {
-        return true;
-    }
-
     public function toComponent(): Component
     {
         $default = (array) $this->getDefault();

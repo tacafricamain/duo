@@ -158,14 +158,14 @@ it('has more about a record behind an arrow', function (): void {
 // --- A view of your own
 
 it('gives a view of your own the cells, and not the record', function (): void {
-    client('Ada', ['phone' => '234']);
+    client('Ada', ['phone' => '0803 555 0134']);
     $blade = fn (string $row): string => "<div>@php(\$table = \$this->table->view()) @foreach (\$table->rows() as \$row) <p>{$row}</p> @endforeach</div>";
     $table = fn (Table $table) => $table->query(Client::class)->columns([TextColumn::make('name'), TextColumn::make('phone')->hidden()]);
 
-    expect(html(table($table, blade: $blade("{{ \$row->cell('name') }}{{ \$row->cell('phone') }}"))))->toContain('<p>Ada</p>')->not->toContain('234')
+    expect(html(table($table, blade: $blade("{{ \$row->cell('name') }}{{ \$row->cell('phone') }}"))))->toContain('<p>Ada</p>')->not->toContain('0803 555 0134')
         ->and(fn (): Testable => table($table, blade: $blade("{{ \$row->cell('email') }}")))->toThrow(Exception::class, 'has no column "email"')
         ->and(fn (): Testable => table($table, blade: $blade('{{ $row->record->phone }}')))->toThrow(Exception::class, 'exposeRecords')
-        ->and(html(table(fn (Table $one) => $table($one)->exposeRecords(), blade: $blade('{{ $row->record->phone }}'))))->toContain('<p>234</p>');
+        ->and(html(table(fn (Table $one) => $table($one)->exposeRecords(), blade: $blade('{{ $row->record->phone }}'))))->toContain('<p>0803 555 0134</p>');
 });
 
 it('draws the page again when a view of your own changes', function (): void {

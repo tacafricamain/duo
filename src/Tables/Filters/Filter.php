@@ -164,6 +164,7 @@ class Filter
         return $this->evaluate($this->default);
     }
 
+    /** Whether it has fields of its own, from schema(). */
     public function hasSchema(): bool
     {
         return $this->components !== [];
