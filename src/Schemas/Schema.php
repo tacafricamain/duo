@@ -1001,7 +1001,7 @@ class Schema implements Htmlable
             token: hash('xxh32', $this->name),
             id: $this->getId(),
             view: 'duo::schemas.schema',
-            props: ['columns' => $this->getColumns()],
+            props: ['columns' => $this->getColumns(), 'onlyShows' => $this->isDisabled()],
             slots: $slots,
             place: ['span' => null, 'start' => null, 'isWide' => false, 'grows' => false],
             conditions: [],

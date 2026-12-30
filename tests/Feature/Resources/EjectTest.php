@@ -88,7 +88,7 @@ test('the page to look at a record', function () {
     resources(['pages' => ['list' => ListRecords::class, 'create' => CreateRecord::class, 'view' => ViewRecord::class, 'edit' => EditRecord::class]]);
     expect(eject('view'))->toContain("{{ \$form->field('name') }}")->not->toContain('<x-duo::form ');
 
-    $this->get('/test/people/'.client('Ada')->id)->assertOk()->assertSee('duo-card')->assertSee('wire:model="data.name"', false);
+    $this->get('/test/people/'.client('Ada')->id)->assertOk()->assertSee('duo-card is-view')->assertSee('wire:model="data.name"', false);
 });
 
 test('mistakes are explained', function () {

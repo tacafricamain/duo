@@ -92,6 +92,10 @@ select.duo-input option { background: var(--duo-sheet); color: var(--duo-text); 
 
 .duo-choice { display: flex; align-items: flex-start; gap: 0.75rem; min-height: 2.5rem; padding-block: 0.625rem; cursor: pointer; }
 .duo-choice:has(:disabled) { opacity: 0.5; cursor: default; }
+/* A form that only shows something: easy to read, though nothing in it can be changed. */
+.is-view :is(.duo-control, .duo-choice):has(:disabled) { opacity: 1; }
+.is-view .duo-control { border-color: var(--duo-hairline); background: transparent; }
+
 .duo-choice-text { display: grid; gap: 0.125rem; min-width: 0; line-height: 1.25rem; }
 .duo-choice-text small { color: var(--duo-text-muted); font-size: 0.8125rem; line-height: 1.125rem; }
 .duo-choices { display: grid; }

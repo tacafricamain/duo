@@ -234,7 +234,7 @@ abstract class Field extends Component
                 'disabled' => $onlyShows ? ! $this->isTyped() || ($this->isDisabledForGood() && ! $this->getSchema()->isDisabled()) : $this->isDisabledForGood(),
                 'readonly' => $onlyShows && $this->isTyped(),
                 'aria-required' => $required ? 'true' : ($changes ? 'false' : null),
-                'autofocus' => $this->autofocus,
+                'autofocus' => $this->autofocus && ! $onlyShows,
                 ...(array) $this->evaluate($this->inputAttributes),
             ],
             parent: $this->viewArguments(),

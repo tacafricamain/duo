@@ -65,6 +65,7 @@
 }
 
 .duo-badge.duo-tone-primary { color: var(--duo-on-primary); }
+.duo-badge.duo-tone-neutral { background: var(--duo-active); color: var(--duo-text); }
 .duo-badge:is(.duo-tone-success, .duo-tone-warning) { background: var(--duo-tone-soft); color: var(--duo-tone); }
 
 .duo-avatar {

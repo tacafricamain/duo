@@ -32,9 +32,10 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Acme Clinic')
             ->pages([Dashboard::class])
             ->widgets([Welcome::class])
+            ->discoverResources(in: __DIR__.'/../Admin/Resources', for: 'Workbench\App\Admin\Resources')
             ->discoverPages(in: __DIR__.'/../Admin/Pages', for: 'Workbench\App\Admin\Pages')
             ->discoverWidgets(in: __DIR__.'/../Admin/Widgets', for: 'Workbench\App\Admin\Widgets')
-            ->navigationGroups(['Shop', NavigationGroup::make('More')->collapsible()])
+            ->navigationGroups(['Clinic', 'Shop', NavigationGroup::make('More')->collapsible()])
             ->navigationItems([
                 NavigationItem::make('Gallery')->url('/')->icon(Symbol::Palette)->group('More'),
                 NavigationItem::make('Only for the owner')->url('/admin/owner')->visible(false),

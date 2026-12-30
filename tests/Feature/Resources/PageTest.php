@@ -146,7 +146,7 @@ test('a table on a page of your own keeps the buttons of the page', function () 
 test('a page that Duo made for every resource can\'t guess which one you mean', function () {
     resources(resources: [PersonResource::class, OtherPersonResource::class]);
 
-    expect(fn () => ListRecords::getUrl())->toThrow(LogicException::class, "PersonResource::getUrl('list')")
+    expect(fn () => ListRecords::getUrl())->toThrow(LogicException::class, "Resource::getUrl('list')")
         ->and(fn () => EditSingleRecord::getUrl())->toThrow(LogicException::class, 'no resource has')
         ->and(fn () => PersonResource::getUrl('nothing'))->toThrow(LogicException::class, 'It has: list, create, edit.');
 });

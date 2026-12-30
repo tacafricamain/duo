@@ -15,6 +15,7 @@ use Livewire\Features\SupportTesting\Testable;
 use Workbench\App\ClientKind;
 use Workbench\App\Models\Client;
 use Workbench\App\Models\Program;
+use Workbench\App\Models\Tag;
 use Workbench\App\Models\User;
 
 require_once __DIR__.'/helpers.php';
@@ -117,7 +118,8 @@ it('saves in your own way, with something before and after', function (): void {
 });
 
 it('says which column wants to know, if there is no policy', function (): void {
-    table(fn (Table $table) => $table->query(Program::class)->columns([TextInputColumn::make('name')]));
+    Tag::query()->create(['name' => 'New']);
+    table(fn (Table $table) => $table->query(Tag::class)->columns([TextInputColumn::make('name')]));
 })->throws(Exception::class, "TextInputColumn::make('name') asks who may \"update\"");
 
 // --- Moving records

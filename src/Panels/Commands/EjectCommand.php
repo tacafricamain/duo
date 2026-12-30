@@ -158,7 +158,7 @@ final class EjectCommand extends Command
         $names = implode(', ', array_map(fn (string $name): string => "'{$name}'", array_keys($fields)));
 
         return [
-            'fields' => "{$indent}<x-duo::card>\n{$indent}    <x-duo::fields :columns=\"2\">\n".implode('', $lines)
+            'fields' => "{$indent}<x-duo::card".($part === 'view' ? ' class="is-view"' : '').">\n{$indent}    <x-duo::fields :columns=\"2\">\n".implode('', $lines)
                 ."{$indent}        {{-- Fields that you add to the resource later. --}}\n{$indent}        {{ \$form->except({$names}) }}\n{$indent}    </x-duo::fields>\n{$indent}</x-duo::card>\n",
             'buttons' => $buttons,
         ];

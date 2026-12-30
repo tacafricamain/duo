@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Workbench\App\Models\Client;
-use Workbench\App\Models\Program;
+use Workbench\App\Models\Tag;
 
 require_once __DIR__.'/helpers.php';
 
@@ -234,17 +234,17 @@ test('two resources can not have the same address', function () {
 final class SamePersonResource extends PersonResource {}
 
 test('a resource without a policy says what to do', function () {
-    resources(resources: [ProgramResource::class]);
+    resources(resources: [LabelResource::class]);
 
-    expect(fn () => $this->withoutExceptionHandling()->get('/test/programs'))->toThrow(LogicException::class, 'needsPolicy = false');
+    expect(fn () => $this->withoutExceptionHandling()->get('/test/tags'))->toThrow(LogicException::class, 'needsPolicy = false');
 
-    ProgramResource::$needs = false;
-    $this->get('/test/programs')->assertOk()->assertSee('New program')->assertSee('No programs yet');
+    LabelResource::$needs = false;
+    $this->get('/test/tags')->assertOk()->assertSee('New tag')->assertSee('No tags yet');
 });
 
-final class ProgramResource extends Duo\Panels\Resources\Resource
+final class LabelResource extends Duo\Panels\Resources\Resource
 {
-    protected static string $model = Program::class;
+    protected static string $model = Tag::class;
 
     public static bool $needs = true;
 

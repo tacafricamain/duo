@@ -1,36 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { signIn, test, url } from './signed-in';
 
 // The demo panels in workbench/app/Providers, as people use them: signing in, moving around, and what happens
 // when something goes wrong.
-
-const PASSWORD = 'only-for-the-demo'; // See workbench/database/seeders.
-const url = 'http://127.0.0.1:8200';
-
-type Kept = Awaited<ReturnType<import('@playwright/test').BrowserContext['storageState']>>;
-
-async function signIn(page: Page, password = PASSWORD): Promise<void> {
-    await page.getByLabel('Email', { exact: true }).fill('ada@example.com');
-    await page.getByLabel('Password', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-}
-
-// Signs in once for every worker, because only so many attempts are allowed in a minute.
-const test = base.extend<{ inside: Page }, { session: Kept }>({
-    session: [async ({ browser }, use) => {
-        const page = await browser.newPage({ baseURL: url });
-        await page.goto('admin/login');
-        await signIn(page);
-        await page.waitForURL('**/admin');
-        const session = await page.context().storageState();
-        await page.close();
-        await use(session);
-    }, { scope: 'worker' }],
-    inside: async ({ page, context, session }, use) => {
-        await context.addCookies(session.cookies);
-        await use(page);
-    },
-});
 
 test.use({ baseURL: url, viewport: { width: 1280, height: 800 }, colorScheme: 'light' });
 test.describe.configure({ mode: 'parallel' });
