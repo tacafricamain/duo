@@ -71,7 +71,7 @@ final class DuoServiceProvider extends ServiceProvider
         $this->bootPanels();
 
         if ($this->app->runningInConsole()) {
-            $this->bootConsole();
+            $this->addCommands();
         }
     }
 
@@ -96,7 +96,8 @@ final class DuoServiceProvider extends ServiceProvider
         });
     }
 
-    private function bootConsole(): void
+    /** Not named bootConsole(): Laravel 13.50 calls a method of that name by itself. */
+    private function addCommands(): void
     {
         $this->commands([
             IconCommand::class,
