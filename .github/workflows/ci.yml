@@ -95,7 +95,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
-        with: { php-version: '8.3', extensions: 'intl, pdo_sqlite', coverage: none }
+        # setup-php turns the JIT on, which PHP itself doesn't. With it, PHP crashed twice in the middle of these tests.
+        with: { php-version: '8.3', extensions: 'intl, pdo_sqlite', coverage: none, ini-values: 'opcache.jit=disable, opcache.jit_buffer_size=0' }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: '24', cache: npm }
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda # 4.0.0
