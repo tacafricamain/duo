@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Duo\Panels\Commands;
 
+use Duo\Panels\Resources\Guard;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -16,11 +17,10 @@ trait WritesPolicy
     {
         // Whether the method is about one record.
         $methods = ['viewAny' => false, 'view' => true, 'create' => false, 'update' => true, 'delete' => true, ...($softDeletes ? ['restore' => true, 'forceDelete' => true] : [])];
-        $policy = Gate::getPolicyFor($model);
+        $missing = Guard::findMissing($model, array_keys($methods));
 
-        if (is_object($policy)) {
-            $missing = array_filter(array_keys($methods), fn (string $method): bool => ! method_exists($policy, $method));
-            $missing === [] || method_exists($policy, '__call') || $this->components->warn($policy::class.' has no '.implode('(), ', $missing).'(). Duo refuses what a policy says nothing about.');
+        if ($missing !== null) {
+            $missing === [] || $this->components->warn(get_debug_type(Gate::getPolicyFor($model)).' has no '.implode('(), ', $missing).'(). Duo refuses what a policy says nothing about.');
 
             return;
         }

@@ -9,9 +9,12 @@ use Composer\InstalledVersions;
 use Duo\Panels\Contracts\DuoUser;
 use Duo\Panels\Discovery\Manifest;
 use Duo\Panels\Panel;
+use Duo\Panels\Resources\Guard;
+use Duo\Panels\Resources\Resource;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
@@ -109,6 +112,10 @@ final class DoctorCommand extends Command
             $this->check("{$id}: passwords can be reset", $exists === true, 'Look at "passwords" in config/auth.php, and run: php artisan migrate');
         }
 
+        foreach ($panel->getResources() as $resource) {
+            $this->resourceIsFine("{$id}: ".class_basename($resource), $resource);
+        }
+
         if ($panel->hasDatabaseNotifications()) {
             $table = $this->attempt(fn (): bool => Schema::hasTable('notifications'));
             $this->check("{$id}: there is a table for notifications", $table === true, 'Run: php artisan make:notifications-table, and then: php artisan migrate');
@@ -118,6 +125,23 @@ final class DoctorCommand extends Command
         if ($live && ($panel->hasPasswordReset() || $panel->hasEmailVerification() || $panel->hasEmailChangeVerification())) {
             $this->check("{$id}: email really goes out", ! in_array(config('mail.default'), ['log', 'array', null], true), 'Set MAIL_MAILER and its settings. Now emails end up in a log file.');
         }
+    }
+
+    /** @param  class-string<Resource>  $resource */
+    private function resourceIsFine(string $name, string $resource): void
+    {
+        $model = $this->attempt(fn (): string => $resource::getModel());
+        $table = $model === null ? null : $this->attempt(fn (): bool => Schema::connection((new $model)->getConnectionName())->hasTable((new $model)->getTable()));
+
+        if (! $this->check("{$name}: its model has a table", $table === true, $model === null ? 'Say which model it is about: protected static string $model = Client::class;' : 'Run: php artisan migrate') || $model === null || ! $resource::needsPolicy()) {
+            return;
+        }
+
+        $missing = Guard::findMissing($model, array_map(fn (string $page): string => $page::getAbility(), array_values($resource::getPages())));
+
+        $this->check("{$name}: a policy says who may do what", $missing === [], $missing === null
+            ? "Make one with: php artisan make:policy --model={$model}. Without it, nobody gets in on the live site."
+            : get_debug_type(Gate::getPolicyFor($model)).' has no '.implode('(), ', $missing).'(). Duo refuses what a policy says nothing about.');
     }
 
     private function check(string $what, bool $fine, string $advice, bool $serious = true): bool

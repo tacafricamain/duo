@@ -12,6 +12,7 @@ use Duo\Panels\Resources\Resource;
 use Duo\Tests\Fixtures\Pets\PersonWithFactory;
 use Duo\Tests\Fixtures\Pets\Pet;
 use Duo\Tests\Fixtures\Pets\PetKind;
+use Duo\Tests\Fixtures\Pets\Stranger;
 use Duo\Tests\Fixtures\Pets\Toy;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Filesystem\Filesystem;
@@ -192,8 +193,15 @@ test('it writes a test for Pest or PHPUnit', function (bool $isPest) {
 
     expect(isValidPhp($file))->toBeTrue()
         ->and($code)->toContain($isPest ? "it('lists pets', function () {" : 'public function test_it_lists_pets(): void')
-        ->toContain('->fillForm($new->only([\'name\', ')->toContain('->assertSeeRecords($pets);')->toContain('$this->actingAs(PersonWithFactory::factory()->create());');
+        ->toContain('->fillForm($new->only([\'name\', ')->toContain('->assertSeeRecords($pets);')->toContain('$this->actingAs(PersonWithFactory::factory()->create());')->toContain('::getUrl())->assertOk();');
 })->with(['Pest' => true, 'PHPUnit' => false]);
+
+test('as long as nobody may enter, the test doesn\'t try to', function () {
+    config(['auth.providers.users.model' => Stranger::class]);
+    generated('Closed', ['--model' => Pet::class]);
+
+    expect(file_get_contents("{$this->base}/tests/Feature/Duo/ClosedResourceTest.php"))->toContain('->assertSeeRecords($pets);')->not->toContain('assertOk');
+});
 
 test('without a factory there is no test', function () {
     config(['auth.providers.users.model' => User::class]);
@@ -275,3 +283,23 @@ test('a page of a resource with pages of its own', function () {
         ->and(output('make:duo-page', ['name' => 'More', '--resource' => 'Nobody']))->toContain('no resource called "Nobody"')
         ->and(output('make:duo-page', ['name' => 'More', '--resource' => 'Dialogs', '--type' => 'chart']))->toContain('no kind of page called "chart"');
 });
+
+test('duo:doctor says which resource nobody may open', function () {
+    generated('Ill', ['--model' => Pet::class]);
+    Gate::policy(Pet::class, HalfPolicy::class);
+    generated('Toy', ['--model' => Toy::class]);
+
+    expect(output('duo:doctor'))->toContain('HalfPolicy has no viewAny().')->toContain('Make one with: php artisan make:policy');
+    Gate::policy(Toy::class, FullPolicy::class);
+    Schema::drop('toys');
+    Schema::drop('pets');
+    expect(output('duo:doctor'))->toContain('Run: php artisan migrate')->not->toContain('make:policy');
+});
+
+final class FullPolicy extends HalfPolicy
+{
+    public function viewAny(): bool
+    {
+        return true;
+    }
+}

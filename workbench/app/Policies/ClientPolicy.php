@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Workbench\App\Policies;
 
 use Illuminate\Auth\Access\Response;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Workbench\App\Models\Client;
 use Workbench\App\Models\User;
 
 /** Also lets visitors in, because most of the demo works without signing in. */
 class ClientPolicy
 {
-    public function viewAny(?User $user): bool
+    public function viewAny(?Authenticatable $user): bool
     {
         return true;
     }

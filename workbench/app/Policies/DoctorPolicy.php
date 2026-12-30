@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Workbench\App\Policies;
 
 use Illuminate\Auth\Access\Response;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Workbench\App\Models\Doctor;
 use Workbench\App\Models\User;
 
 class DoctorPolicy
 {
-    public function viewAny(?User $user): bool
+    public function viewAny(?Authenticatable $user): bool
     {
         return true;
     }

@@ -12,12 +12,12 @@ final class OptimizeCommand extends Command
 {
     protected $signature = 'duo:optimize';
 
-    protected $description = 'Save the list of pages and widgets, so that a live site doesn\'t search for them';
+    protected $description = 'Save the list of resources, pages and widgets, so that a live site doesn\'t search for them';
 
     public function handle(Manifest $manifest): int
     {
         $manifest->save(Panel::all());
-        $this->components->info('Duo\'s pages and widgets are saved.');
+        $this->components->info('Duo\'s resources, pages and widgets are saved.');
 
         return self::SUCCESS;
     }

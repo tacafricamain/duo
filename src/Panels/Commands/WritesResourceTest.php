@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Duo\Panels\Commands;
 
+use Duo\Panels\Contracts\DuoUser;
 use Duo\Panels\Panel;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
@@ -35,7 +36,7 @@ trait WritesResourceTest
         $isPest = is_file(base_path('tests/Pest.php'));
         $tests = [];
 
-        foreach ($this->describeTests($place['class'], $code, $model, $parent) as $name => $lines) {
+        foreach ($this->describeTests($place['class'], $code, $model, $parent, is_subclass_of($user, DuoUser::class)) as $name => $lines) {
             $indent = $isPest ? '    ' : '        ';
             $body = implode("\n", array_map(fn (string $line): string => $line === '' ? '' : $indent.$line, $lines));
             $tests[] = $isPest ? "it('{$name}', function () {\n{$body}\n});" : '    public function test_it_'.str_replace(' ', '_', $name)."(): void\n    {\n{$body}\n    }";
@@ -76,9 +77,10 @@ trait WritesResourceTest
     /**
      * @param  class-string<Model>  $model
      * @param  class-string<\Duo\Panels\Resources\Resource>|null  $parent
+     * @param  bool  $opensPanel  Whether the user model says who may enter. Until then nobody gets in, except on a developer's own computer, and a test isn't that
      * @return array<string, list<string>>
      */
-    private function describeTests(string $resource, ResourceCode $code, string $model, ?string $parent): array
+    private function describeTests(string $resource, ResourceCode $code, string $model, ?string $parent, bool $opensPanel): array
     {
         $class = class_basename($model);
         $one = Str::camel($class);
@@ -121,8 +123,7 @@ trait WritesResourceTest
         $tests = ["lists {$words}" => [
             "\${$many} = {$class}::factory()->count(3)->create();",
             '',
-            "\$this->get({$resource}::getUrl())->assertOk();",
-            '',
+            ...$opensPanel ? ["\$this->get({$resource}::getUrl())->assertOk();", ''] : [],
             "Livewire::test({$resource}::page('list'))->assertSeeRecords(\${$many});",
         ]];
 
