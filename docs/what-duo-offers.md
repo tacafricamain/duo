@@ -2,11 +2,15 @@
 
 ## In short
 
-Duo will do what Filament does: you describe your resources, forms and tables in PHP and get a complete admin panel. It isn't all there yet. What you can use **today** is the panel itself, with sign-in, menu and dashboard, tables, forms, buttons, dialogs and notifications that you describe in PHP, and the design system. You write the other screens as normal Blade or Livewire, and Duo makes them look and behave like a finished product.
+Duo does what Filament does: you describe your resources, forms and tables in PHP and get a complete admin panel. It isn't all there yet, but the heart of it is. **Today** you can use the panel itself, with sign-in, menu and dashboard, resources with a list and pages to add, change and look at a record, tables, forms, buttons, dialogs and notifications, and the design system. Screens of your own are normal Blade or Livewire, and Duo makes them look and behave like a finished product.
 
 ## What works today
 
 **A panel in three commands.** Install, make a user, sign in. You get a dashboard, a menu that builds itself from your pages, and an account menu. An app can have several panels, each with its own address, users and look. [More](panels/panels.md)
+
+**A list and its pages from one command.** `make:duo-resource Client --generate` looks at your database, and writes a class with fields, columns and filters, a policy and a test. You have a list that people can search, and pages to add and to change a client. [More](resources/resources.md)
+
+**Take over any screen.** `duo:eject` makes a list or a form your own Blade file, with your columns and fields already in it. Duo keeps handling search, filters and permissions. Delete the file, and Duo's own is back. [More](resources/own-view.md)
 
 **Everything for signing in.** Sign-in, registration, forgotten passwords, confirming email addresses, a profile page. It limits attempts, never tells a stranger who has an account, and keeps everyone out until you say who may enter. [More](panels/users.md)
 
@@ -22,7 +26,9 @@ Duo will do what Filament does: you describe your resources, forms and tables in
 
 **Nobody misses anything.** Messages survive a redirect and show above dialogs. A bell in the panel keeps what someone should still read. It works without a websocket, and faster with one. [More](notifications/notifications.md)
 
-**Checked twice.** Your policies decide who sees a button, and are asked again when it is pressed. If you forget one, Duo tells you while you are developing.
+**Checked twice.** Your policies decide who sees a button, and are asked again when it is pressed. If you forget one, Duo tells you while you are developing. A record that isn't for this user can't be reached by typing its address either.
+
+**Tests that say what a person does.** `fillForm()`, `searchTable()` and `callAction()` work in Pest and PHPUnit, and refuse what that person couldn't do. [More](testing.md)
 
 **Nothing jumps while you type.** When a field changes something else, only that part is sent and drawn again, also in a long form.
 
@@ -50,26 +56,26 @@ Duo will do what Filament does: you describe your resources, forms and tables in
 
 | | Comes in |
 |---|---|
-| Resources: list, create, edit and view from one class | Phase 6 |
-| Signing in with a second step, tenants | Phase 9 |
 | File uploads, rows that people add, rich text editor | Phase 7 |
+| Tables of related records on a page, a search through everything | Phase 8 |
+| Signing in with a second step, tenants | Phase 9 |
 | Import and export, charts, plugins | Phases 8 to 11 |
 
 The [roadmap](../ROADMAP.md) has the details, and the [parity list](FILAMENT-PARITY.md) goes through Filament feature by feature.
 
-So today **you still write** a page for each screen: one with a table, and one with a form if a dialog is too small. Phase 6 makes those from one class.
+Until then you can put the records that belong to another in [a resource of their own inside it](resources/nested.md).
 
 ## Does it suit you?
 
-**Use it now if** you build custom Laravel screens and want them to look finished without designing them, or you like the design and want to follow along. Expect names to change before 1.0, and pin the version.
+**Use it now if** you need a panel for lists, forms and buttons, you build custom Laravel screens and want them to look finished without designing them, or you like the design. Expect names to change before 1.0, and pin the version.
 
-**Use [Filament](https://filamentphp.com) if** you need a panel this month. It is mature and does far more today.
+**Use [Filament](https://filamentphp.com) if** you need file uploads, exports, tenants or plugins this month. It is mature and does far more today.
 
 ## What will be different from Filament
 
 These are the reasons Duo exists. They are proven in [prototypes](PROTOTYPE-FINDINGS.md), and arrive with the phases above.
 
-- **Take over any screen.** One command turns a generated screen into your own Blade file, while the engine keeps handling search, filters and permissions.
+- **Take over any screen.** One command turns a generated screen into your own Blade file, while the engine keeps handling search, filters and permissions. This works today.
 - **Phone first.** Tables turn into lists and forms into full-screen dialogs without extra work. This works today.
 - **No build step**, also with a custom theme.
 - **More included.** Roles, activity log, recycle bin, settings and others are part of the free package.

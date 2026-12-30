@@ -16,9 +16,15 @@ If the message stays, your site's public folder isn't Laravel's `public`, which 
 
 **"There is no icon called …"** Run the command in the message, or look up the name on [fonts.google.com/icons](https://fonts.google.com/icons).
 
+**A resource isn't in the menu.** This person may not `viewAny` it, or the panel doesn't know it: does its provider have `->discoverResources()`? After `php artisan optimize`, new ones only appear when you run that again.
+
+**"404" for a record that exists.** `query()` of the resource leaves it out for this person. For one that was deleted, set `$findsDeleted`.
+
+**My test gets "403".** In a test the app isn't a developer's own computer, so your user model has to say [who may enter](panels/users.md#who-may-enter).
+
 **A button isn't there.** The person who looks may not use it, or `visible()` says no. `explainRefusal()` shows it with the reason. See [Who may use it](actions/actions.md#who-may-use-it).
 
-**"… asks who may … and nothing answers"** The policy of that model has no method for it. Add one, or say `->authorize(true)`. On a live site the button would just not be there.
+**"… asks who may … and nothing answers"** The policy of that model has no method for it. Add one, or say `->authorize(true)` for one button. On a live site the button or the page would just not be there, and the log says why. For a resource, see [Who may do what](resources/resources.md#who-may-do-what).
 
 **"… can't be an action, because there is a property …"** Livewire components can't have a property and an action with the same name. Call the action `editClient` instead of `edit`, for example.
 

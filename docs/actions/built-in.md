@@ -99,6 +99,20 @@ $action->action(fn (array $data) => app(RegisterClient::class)->handle($data));
 
 As in a form, only the fields you show are saved. You don't need `$fillable`.
 
+## A new record that has something already
+
+```php
+CreateAction::make()->model(Client::class)
+    ->newRecordUsing(fn () => (new Client)->forceFill(['kind' => 'company']))
+    ->schema([TextInput::make('name')->required()]),
+```
+
+`newRecordUsing()` returns the record that the dialog starts with. For one that belongs to something: `fn () => $doctor->clients()->make()`.
+
+## In a resource
+
+In the table and on the pages of a [resource](../resources/resources.md) these need no model and no fields. They go to the page for it, or open a dialog with the form of the resource if there is no such page.
+
 ## One after another
 
 `CreateAction` has a second button that saves and starts the next one.

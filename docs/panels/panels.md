@@ -37,6 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ->seed('#0b57d0')
             ->pages([Dashboard::class])
             ->widgets([Welcome::class])
+            ->discoverResources()
             ->discoverPages()
             ->discoverWidgets()
             ->bottomBar([Dashboard::class]);
@@ -46,7 +47,8 @@ class AdminPanelProvider extends PanelProvider
 
 What next?
 
-- [Pages, dashboards and widgets](pages.md): put something in it
+- [Resources](../resources/resources.md): a list of your clients, and pages to add and change them, with one command
+- [Pages, dashboards and widgets](pages.md): put something else in it
 - [Navigation](navigation.md): the menu, the account menu, the bar at the bottom of a phone
 - [Users and signing in](users.md): **who may enter.** Read this before your site goes live
 - [Going live](deploying.md): checks and speed
@@ -170,6 +172,26 @@ $panel->renderHook(Hook::ContentStart, fn () => view('admin.notice'), only: Repo
 | `Hook::AccountStart`, `Hook::AccountEnd` | Above and below the form when signing in or registering |
 
 Text is escaped. Return a view, or an `HtmlString`, for HTML.
+
+## Resources
+
+A [resource](../resources/resources.md) is a list and the pages of a record from one class. `discoverResources()` finds every one in `app/Duo/Admin/Resources`. Somewhere else, or by hand:
+
+```php
+$panel
+    ->discoverResources(in: app_path('Shop/Resources'), for: 'App\Shop\Resources')
+    ->resources([ClientResource::class]);
+```
+
+These count for all resources in the panel. A page of a resource can still [decide for itself](../resources/pages.md#what-happens-when-someone-saves).
+
+```php
+$panel
+    ->resourceCreatePageRedirect('edit') // after adding a record: 'list', 'view' or 'edit'
+    ->resourceEditPageRedirect('list'); // after changing one: 'list' or 'view'. Without it, people stay
+```
+
+Whatever a page or a dialog saves is one database transaction: if a part of it goes wrong, nothing is saved. `databaseTransactions(false)` turns that off for the whole panel. A form or an action can still ask for it.
 
 ## Forms
 

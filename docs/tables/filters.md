@@ -1,4 +1,4 @@
-# Filters
+# Filters and tabs
 
 [Tables](tables.md)
 
@@ -76,6 +76,31 @@ Filter::make('amount')
 By itself a filter is a switch. With `schema()` it has [fields](../forms/fields.md) of its own, and `$data` has what was filled in. What a field doesn't accept, such as letters in a `numeric()` one, counts as empty. `indicator()` is the text of the chip.
 
 An "or" in one filter doesn't undo the others, because Duo puts each of them in brackets.
+
+## Tabs
+
+For the parts of a list that people open most:
+
+```php
+$table->tabs([
+    TableTab::make('all'),
+    TableTab::make('active')->icon(Symbol::Check)->query(fn (Builder $query) => $query->where('is_active', true))->counts(),
+    TableTab::make('companies')->label('Only companies')->query(fn (Builder $query) => $query->where('kind', 'company')),
+]);
+```
+
+They are above the search field, and the open one is in the address. The first tab is open at the start. A table has the tabs together with its filters and its search: those look in the open tab.
+
+| | |
+|---|---|
+| `query(fn (Builder $query) => ...)` | Which records are in it. Without it: all |
+| `label('...')`, `icon(...)` | Without a label: the name |
+| `counts()` | How many records there are, behind the label. One more query for each tab |
+| `badge('3', 'warning')` | Something else behind the label. It can be a closure. The tones are `neutral`, `primary`, `success`, `warning` and `error`, also for `counts(tone: 'warning')` |
+| `visible(...)` | Who has it. For others it doesn't exist, also from the address |
+| `matches(fn ($record) => ...)` | For [records that don't come from the database](tables.md#records-from-somewhere-else) |
+
+`$table->tabs([...], default: 'active')` opens another one at the start.
 
 ## Settings of all of them
 

@@ -211,6 +211,22 @@ It is the browser's own date field with a calendar beside it, so people can also
 
 `min` is 0, `max` 100 and `step` 1 unless you set them. `ends` are words for both ends.
 
+## Below a form
+
+### `<x-duo::form-buttons>`
+
+The button that saves, and a way out. It goes in the `actions` slot of [`<x-duo::form>`](../forms/forms.md).
+
+```blade
+<x-duo::form-buttons label="Save client" :extra="['saveAndNext' => 'Save and add another']" cancel="/clients" />
+```
+
+| Setting | |
+|---|---|
+| `label` | What the button says |
+| `extra` | Other buttons: the method that they call, and what they say |
+| `cancel` | Where "Cancel" leads. Without it, that link isn't there |
+
 ## Arranging fields
 
 ### `<x-duo::fields>` and `<x-duo::fieldset>`

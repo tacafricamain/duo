@@ -28,6 +28,7 @@ use Duo\Tables\Group as TableGroup;
 use Duo\Tables\PageMode;
 use Duo\Tables\Summary;
 use Duo\Tables\Table;
+use Duo\Tables\TableTab;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -69,7 +70,7 @@ function docs(): array
 {
     $root = dirname(__DIR__, 2);
 
-    return collect([...glob("{$root}/docs/*.md"), ...glob("{$root}/docs/{actions,components,forms,notifications,panels,tables}/*.md", GLOB_BRACE), "{$root}/README.md"])
+    return collect([...glob("{$root}/docs/*.md"), ...glob("{$root}/docs/{actions,components,forms,notifications,panels,resources,tables}/*.md", GLOB_BRACE), "{$root}/README.md"])
         ->mapWithKeys(fn (string $file) => [str_replace([$root.'/', $root.'\\'], '', $file) => (string) file_get_contents($file)])->all();
 }
 
@@ -115,8 +116,8 @@ it('shows Blade examples that work', function (string $blade) {
     ]);
 
     expect(ob_get_level())->toBe($level)->and($html)->not->toContain('<x-')->not->toContain('</x-');
-    // Those about forms and actions need a Livewire component, and have their own tests below.
-})->with(array_filter(examples('blade'), fn (string $name) => ! str_starts_with($name, 'docs/forms') && ! str_starts_with($name, 'docs/actions') && ! str_starts_with($name, 'docs/tables'), ARRAY_FILTER_USE_KEY));
+    // Those about forms and actions need a Livewire component, and have their own tests below. Those about resources are in Resources/ExamplesTest.
+})->with(array_filter(examples('blade'), fn (string $name) => ! str_starts_with($name, 'docs/forms') && ! str_starts_with($name, 'docs/actions') && ! str_starts_with($name, 'docs/tables') && ! str_starts_with($name, 'docs/resources'), ARRAY_FILTER_USE_KEY));
 
 it('shows PHP examples without mistakes', function (string $php) {
     // Lines from the middle of a class or a method are fine inside one.
@@ -488,7 +489,7 @@ function inTable(string $code, Table $table): mixed
     $root = dirname(__DIR__, 2).'/src/';
     $files = [...glob("{$root}Actions/*Action.php"), ...glob("{$root}Tables/*/*{Action,Column,Filter,Stack,Group}.php", GLOB_BRACE), ...glob("{$root}Forms/Components/T*.php")];
     $classes = array_map(fn (string $file): string => 'Duo\\'.str_replace('/', '\\', substr($file, strlen($root), -4)), $files);
-    $uses = array_filter([...$classes, TableGroup::class, Summary::class, PageMode::class, Symbol::class, Client::class, ClientKind::class, Log::class, Http::class, EloquentBuilder::class, Collection::class], fn (string $class): bool => ! str_contains($code, "use {$class};"));
+    $uses = array_filter([...$classes, TableGroup::class, TableTab::class, Summary::class, PageMode::class, Symbol::class, Client::class, ClientKind::class, Log::class, Http::class, EloquentBuilder::class, Collection::class], fn (string $class): bool => ! str_contains($code, "use {$class};"));
 
     return eval('use '.implode('; use ', $uses)."; {$code}");
 }

@@ -2,7 +2,7 @@
 
 An admin framework for Laravel. Describe your resources, forms and tables in PHP and get a complete panel, then take over any screen with your own Blade file and keep the engine underneath.
 
-> **Early days.** Panels work today, with a menu, a dashboard and everything for signing in. So do tables, forms, buttons, dialogs and notifications described in PHP, and more than 60 Blade components for the screens inside. Resources, which make a list and a form from one class, are next. Names may change before 1.0.
+> **Early days.** Panels work today, with a menu, a dashboard and everything for signing in. So do resources, which make a list and pages to add and change a record from one class, tables, forms, buttons, dialogs and notifications described in PHP, and more than 60 Blade components. File uploads, exports and tenants are still to come. Names may change before 1.0.
 
 ## Use it now
 
@@ -13,42 +13,56 @@ php artisan duo:install
 php artisan make:duo-user
 ```
 
-Open `/admin` and sign in. Then add a page with `php artisan make:duo-page Clients`, and put this in its view:
+Open `/admin` and sign in. Then, for a model that you have, with its table in the database:
 
-```blade
-<x-duo::page :title="$heading">
-    <x-slot:actions><x-duo::button icon="add">Add client</x-duo::button></x-slot:actions>
-
-    <x-duo::list>
-        <x-duo::list-row name="Ngozi Okafor" href="/admin/clients/1">
-            Ngozi Okafor
-            <x-slot:secondary>0803 555 1200</x-slot:secondary>
-            <x-slot:status><x-duo::chip tone="success" size="sm">Active</x-duo::chip></x-slot:status>
-        </x-duo::list-row>
-    </x-duo::list>
-</x-duo::page>
+```bash
+php artisan make:duo-resource Client --generate
 ```
 
-That is a finished screen: light and dark, on a phone and with a keyboard, in your brand colour, with no Node or build step.
-
-A table is a list of columns. People can search, sort and filter this one, and on a phone it is a list:
+There is a list of clients now, and pages to add and to change one. It is one class, made from what is in your database, and yours to change:
 
 ```php
-protected function table(Table $table): Table
+class ClientResource extends Resource
 {
-    return $table->query(Client::class)->columns([
-        TextColumn::make('name')->avatar()->searchable()->sortable(),
-        TextColumn::make('phone')->searchable(),
-        TextColumn::make('doctor.name')->sortable(),
-        TextColumn::make('balance')->money('NGN'),
-        ToggleColumn::make('is_active'),
-    ])->filters([
-        SelectFilter::make('doctor_id')->relationship(),
-    ])->rowActions([EditAction::make()->schema([TextInput::make('name')->required()]), DeleteAction::make()]);
+    protected static string $model = Client::class;
+
+    public static function form(Form $form): Form
+    {
+        return $form->schema([
+            TextInput::make('name')->required(),
+            TextInput::make('email')->email()->unique(),
+            Select::make('doctor_id')->relationship()->searchable(),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('name')->avatar()->searchable()->sortable(),
+                TextColumn::make('doctor.name')->sortable(),
+                TextColumn::make('balance')->money('NGN'),
+                ToggleColumn::make('is_active'),
+            ])
+            ->filters([SelectFilter::make('doctor_id')->relationship()])
+            ->rowActions([EditAction::make(), DeleteAction::make()]);
+    }
 }
 ```
 
-A form is a list of fields. This one fills itself, checks what people type and saves it:
+Your [policies](docs/resources/resources.md#who-may-do-what) decide who sees and does what. On a phone the table is a list. It is light and dark, works with a keyboard, and is in your brand colour, with no Node or build step.
+
+Not how you want a screen to look? Take it over:
+
+```bash
+php artisan duo:eject Client table
+```
+
+Now it is your own Blade file, and Duo still does the searching, the filters and the permissions.
+
+## Without a resource
+
+Every part works on its own as well, in any Livewire component. A form fills itself, checks what people type and saves it:
 
 ```php
 protected function form(Form $form): Form
@@ -72,9 +86,9 @@ protected function delete(DeleteAction $action): DeleteAction
 }
 ```
 
-In the view, `{{ $this->delete->for($client) }}` draws it.
+In the view, `{{ $this->delete->for($client) }}` draws it. For everything else there are more than 60 Blade components, such as `<x-duo::button icon="add">Add client</x-duo::button>`.
 
-**[Read the documentation](docs/README.md)**, starting with [what Duo offers today](docs/what-duo-offers.md), [panels](docs/panels/panels.md), [tables](docs/tables/tables.md), [forms](docs/forms/forms.md) and [actions](docs/actions/actions.md). The components also work [without a panel](docs/installation.md#without-a-panel).
+**[Read the documentation](docs/README.md)**, starting with [what Duo offers today](docs/what-duo-offers.md), [panels](docs/panels/panels.md), [resources](docs/resources/resources.md), [tables](docs/tables/tables.md), [forms](docs/forms/forms.md) and [actions](docs/actions/actions.md). The components also work [without a panel](docs/installation.md#without-a-panel).
 
 ## The plan
 

@@ -227,7 +227,7 @@ $action
     ->after(fn () => Log::info('A client was deleted.'));
 ```
 
-`before()`, `action()` and `after()` run in one database transaction. If one of them goes wrong, nothing is saved. `withoutTransaction()` turns that off, for work that can't be taken back anyway.
+`before()`, `action()` and `after()` run in one database transaction. If one of them goes wrong, nothing is saved. `databaseTransaction(false)`, or `withoutTransaction()`, turns that off for work that can't be taken back anyway. `databaseTransaction()` turns it on for one action in a panel that [does without](../panels/panels.md#resources).
 
 | Inside a closure | |
 |---|---|

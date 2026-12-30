@@ -25,7 +25,13 @@ php artisan duo:install
 php artisan make:duo-user
 ```
 
-Open `/admin` on your site and sign in. That's all. What to do next is in [Panels](panels/panels.md).
+Open `/admin` on your site and sign in. For a list of one of your models, and pages to add and change its records:
+
+```bash
+php artisan make:duo-resource Client --generate
+```
+
+That's all. What it made, and how to change it, is in [Resources](resources/resources.md).
 
 > Before your site goes live, say [who may enter](panels/users.md#who-may-enter). Until then your panel is closed everywhere except on your own computer.
 

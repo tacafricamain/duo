@@ -129,7 +129,13 @@ public function mount(): void
 }
 ```
 
-Fields that you leave out are empty. Without an argument, `fill()` starts again from the model or the defaults. Use that after saving to clear a form for the next one.
+Fields that you leave out are empty. To change only a few first values, and leave the others to the model and the defaults:
+
+```php
+$form->startWith(['kind' => 'company'])
+```
+
+Without an argument, `fill()` starts again from the model or the defaults. Use that after saving to clear a form for the next one.
 
 ## Before and after
 
@@ -237,20 +243,28 @@ They are `$this->clientForm` and `$this->noteForm`.
 
 ## On a page of a panel
 
-A page is a Livewire component, so it is the same. Make one with `php artisan make:duo-page NewClient`, add the trait, the property and `form()`, and put `<x-duo::form :for="$this->form" />` in its view.
+For pages to add and change records of a model, make a [resource](../resources/resources.md): it has the pages already, and you only write `form()`.
 
-A list, create and edit page from one class comes with [Phase 6](../../ROADMAP.md).
+Any other page is a Livewire component, so there it is the same as above. Make one with `php artisan make:duo-page NewClient`, add the trait, the property and `form()`, and put `<x-duo::form :for="$this->form" />` in its view.
+
+## In a class of its own
+
+```bash
+php artisan make:duo-form Client --generate
+```
+
+This makes `app/Duo/Forms/ClientForm.php`, to use in more than one place: `ClientForm::configure($form)`. With `--generate` it has a field for everything in the database table that people fill in, with the checks that fit. Use `--model=` if the model has another name.
 
 ## Testing
 
-Use Livewire's own tests:
-
 ```php
 Livewire::test(EditClient::class, ['client' => $client])
-    ->set('data.name', '')
+    ->fillForm(['name' => ''])
     ->call('save')
-    ->assertHasErrors('data.name')
-    ->set('data.name', 'Ngozi Okafor')
+    ->assertHasFormErrors(['name' => 'required'])
+    ->fillForm(['name' => 'Ngozi Okafor'])
     ->call('save')
-    ->assertHasNoErrors();
+    ->assertHasNoFormErrors();
 ```
+
+[All methods for tests](../testing.md).

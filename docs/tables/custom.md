@@ -55,7 +55,7 @@ The command makes a view as well. Without one, as here, a long table is a little
 
 ## A view of your own
 
-You can draw the whole table yourself. Duo keeps doing the rest: the query, searching, permissions.
+You can draw the whole table yourself. Duo keeps doing the rest: the query, searching, permissions. For the list of a resource, [a command writes the first version](../resources/own-view.md).
 
 ```php
 $table->customView('clients.table');
@@ -90,6 +90,8 @@ $table->customView('clients.table');
 | `change('sort', '-name')` | For `wire:click` |
 | `previous()`, `next()`, `pageNumbers()`, `total()` | `previous()` and `next()` are for `wire:click`, and `null` if there is no such page |
 | `filters()`, `chips()` | The form with the filters, and what is on |
+| `pagination()` | Duo's own page numbers |
+| `tabs()` | With `name`, `label`, `icon`, `badge`, `badgeTone`, `isOpen` and `click` |
 | `actions()`, `bulkActions()`, `emptyState()` | |
 
 `{{ $body }}` prints Duo's own rows and pages. With that, you only write what is around them.
@@ -98,6 +100,7 @@ $table->customView('clients.table');
 |---|---|
 | `cell('name')` | What is in a cell, as HTML that is safe to print |
 | `actions()`, `details()`, `avatar()` | |
+| `url()` | Where a click on the row leads, or `null` |
 | `key`, `title()`, `tone()`, `isSelectable()` | |
 
 A row gives you **cells and not the record**, so that nothing gets into the page by accident that this person may not see. If you need the record, say so with `$table->exposeRecords()`, and use `$row->record`.

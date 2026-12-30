@@ -14,7 +14,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 |---|---|---|---|---|
 | [x] | Panel provider, several panels, `id`, `path`, `domain`, `domains`, `homeUrl` | same | 2.1 | 1.0 |
 | [x] | `discoverPages`, `discoverWidgets`, `discoverClusters`, `discoverLivewireComponents` | same | 2.2 | 1.0 |
-| [ ] | `discoverResources` | same | 6.1 | 1.0 |
+| [x] | `discoverResources` | same | 6.1 | 1.0 |
 | [x] | `cacheComponents` and `filament:optimize` | `duo:optimize` | 2.2 | 1.0 |
 | [x] | `middleware`, `authMiddleware`, `persistentMiddleware`, `authGuard`, `authPasswordBroker` | same, with `persistent: true` for the third | 2.1 | 1.0 |
 | [x] | `routes`, `authenticatedRoutes` | same | 2.3 | 1.0 |
@@ -32,11 +32,11 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | [x] | `sidebarWidth`, `sidebarCollapsibleOnDesktop`, `sidebarFullyCollapsibleOnDesktop`, `collapsedSidebarWidth` | `sidebar()` with rail, hidden and fixed modes. Widths are tokens | 2.5 | 1.0 |
 | [x] | `spa`, `spaUrlExceptions` | On by default, same exceptions | 2.6 | 1.0 |
 | [x] | `unsavedChangesAlerts` | same | 3.22 | 1.0 |
-| [ ] | `databaseTransactions` | same | 4.5, 6.3 | 1.0 |
+| [x] | `databaseTransactions` | same | 4.5, 6.3 | 1.0 |
 | [x] | `errorNotifications`, `registerErrorNotification`, `disabledErrorNotification`, `hiddenErrorNotification` | same | 2.17 | 1.0 |
-| [ ] | `strictAuthorization` | Always strict; can be relaxed | 6.1 | 1.0 |
+| [x] | `strictAuthorization` | Always strict. `$needsPolicy = false` for one resource | 6.1 | 1.0 |
 | [ ] | `readOnlyRelationManagersOnResourceViewPagesByDefault` | same | 8.3 | 1.0 |
-| [ ] | `resourceCreatePageRedirect`, `resourceEditPageRedirect` | same | 6.3 | 1.0 |
+| [x] | `resourceCreatePageRedirect`, `resourceEditPageRedirect` | same | 6.3 | 1.0 |
 | [ ] | `renderHook` | same | 2.9, 11.3 | 1.0 |
 | [x] | `assets`, `FilamentAsset` registration, lazy scripts | `Asset` | 2.9 | 1.0 |
 | [x] | `broadcasting` | same | 4.15 | 1.0 |
@@ -50,7 +50,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 |---|---|---|---|---|
 | [x] | `navigationGroups`, `navigationItems`, `navigation` builder, icons, badges, parent items, `collapsibleNavigationGroups` | same | 2.4 | 1.0 |
 | [x] | Clusters | same | 2.16 | 1.0 |
-| [ ] | `subNavigationPosition` and record sub-navigation | same | 2.16, 6.6 | 1.0 |
+| [x] | `subNavigationPosition` and record sub-navigation | same | 2.16, 6.6 | 1.0 |
 | [x] | `breadcrumbs` | same | 2.14 | 1.0 |
 | [x] | `userMenu`, `userMenuItems` | Account menu | 2.12 | 1.0 |
 | [x] | Custom pages, header actions, authorization | same | 2.14 | 1.0 |
@@ -75,19 +75,19 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
-| [ ] | `ListRecords`, `CreateRecord`, `EditRecord`, `ViewRecord` | same | 6.2 | 1.0 |
-| [ ] | `ManageRecords` (dialogs only) | same | 6.2 | 1.0 |
-| [ ] | List tabs | same | 6.4 | 1.0 |
-| [ ] | Lifecycle hooks and data mutation | same | 6.3 | 1.0 |
+| [x] | `ListRecords`, `CreateRecord`, `EditRecord`, `ViewRecord` | same | 6.2 | 1.0 |
+| [x] | `ManageRecords` (dialogs only) | same | 6.2 | 1.0 |
+| [x] | List tabs | same | 6.4 | 1.0 |
+| [x] | Lifecycle hooks and data mutation | same | 6.3 | 1.0 |
 | [x] | Create with a wizard, "create another" | same | 3.10, 4.11 | 1.0 |
-| [ ] | Singular resources | same | 6.5 | 1.0 |
-| [ ] | Nested resources | same | 6.5 | 1.0 |
+| [x] | Singular resources | same | 6.5 | 1.0 |
+| [x] | Nested resources | same | 6.5 | 1.0 |
 | [ ] | Relation managers, groups, lazy loading, combined with content tabs | same | 8.3 | 1.0 |
 | [ ] | `ManageRelatedRecords` | same | 8.5 | 1.0 |
 | [ ] | Widgets on resource pages, `ExposesTableToWidgets` | same | 8.11 | 1.0 |
-| [ ] | Custom resource pages | same | 6.6 | 1.0 |
+| [x] | Custom resource pages | same | 6.6 | 1.0 |
 | [ ] | Configurable resources and pages (for plugins) | same | 11.1 | 1.0 |
-| [ ] | Separate schema and table classes, code quality layout | Generator option | 6.7 | 1.0 |
+| [x] | Separate schema and table classes, code quality layout | Generator option | 6.7 | 1.0 |
 
 ## Schemas
 
@@ -212,11 +212,11 @@ Where Duo's name is the same as Filament's, the second column says "same".
 | Done | Filament | Duo | Task | Target |
 |---|---|---|---|---|
 | [x] | `filament:install`, `make:filament-panel`, `make:filament-user`, `make:filament-page` | `duo:install`, `make:duo-*` | 2.18 | 1.0 |
-| [ ] | `make:filament-resource` with `--generate`, `--simple`, `--view`, `--soft-deletes` | same options | 6.7 | 1.0 |
+| [x] | `make:filament-resource` with `--generate`, `--simple`, `--view`, `--soft-deletes` | same options. Sees by itself that a model has `SoftDeletes` | 6.7 | 1.0 |
 | [ ] | Generators for relation managers, clusters, widgets, themes, forms, tables, fields, columns, entries, exporters, importers, rich editor blocks | same | With each feature | 1.0 |
 | [ ] | `filament:upgrade` | `duo:upgrade` | 12.8 | 1.0 |
 | [ ] | `filament:about`, `filament:check-translations` | `duo:doctor`, translation check | 2.18, 11.13 | 1.0 |
-| [ ] | File generation customisation, publishable stubs | same | 6.7 | 1.0 |
+| [x] | File generation customisation, publishable stubs | same | 6.7 | 1.0 |
 | [x] | Modular architecture (domain-driven apps) | Discovery paths per module | 2.2 | 1.0 |
 | [ ] | Enums with labels, colours, icons and descriptions | same contracts | 3.14, 5.8 | 1.0 |
 | [x] | Database compatibility | Four databases in CI | 0.5 | 1.0 |
@@ -232,7 +232,7 @@ Where Duo's name is the same as Filament's, the second column says "same".
 
 | Done | Feature | Task | Target |
 |---|---|---|---|
-| [ ] | View models and `duo:eject`: any screen in your own Blade, same engine | 3.7, 5.7, 6.9 | 1.0 |
+| [x] | View models and `duo:eject`: any screen in your own Blade, same engine | 3.7, 5.7, 6.9 | 1.0 |
 | [ ] | Automatic phone lists, bottom bar, full-screen dialogs | 1.14, 5.21 | 1.0 |
 | [ ] | One seed colour for the whole palette | 1.2 | 1.0 |
 | [x] | Optimistic actions and undo | 4.9, 4.12 | 1.0 |

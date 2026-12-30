@@ -7,7 +7,7 @@ A table shows records and lets people search, sort, filter and change them. You 
 It works in **any Livewire component**. You don't need a panel for it. On a phone it turns into a list by itself.
 
 - [Columns](columns.md): text, dates, money, pictures, and cells that can be changed
-- [Filters](filters.md)
+- [Filters and tabs](filters.md)
 - [Buttons, selecting many and moving records](actions.md)
 - [Groups and totals](groups.md)
 - [Your own columns and views, and very long tables](custom.md)
@@ -87,6 +87,8 @@ class Clients extends Page
     }
 }
 ```
+
+With a list, and pages to add and change a record as well, that is a [resource](../resources/resources.md).
 
 ### In a class of its own
 

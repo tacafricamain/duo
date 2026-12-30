@@ -8,7 +8,7 @@
 php artisan make:duo-page Reports
 ```
 
-You get a class and a view. The page is in the menu at once.
+You get a class and a view. The page is in the menu at once. For a list of records, with pages to add and change them, make a [resource](../resources/resources.md) instead.
 
 ```php
 // app/Duo/Admin/Pages/Reports.php

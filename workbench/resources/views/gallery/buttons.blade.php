@@ -37,6 +37,9 @@
                 <x-duo::button variant="outlined">Small</x-duo::button><x-duo::button variant="outlined">Medium</x-duo::button><x-duo::button variant="outlined">Large</x-duo::button>
             </x-duo::button-group>
         </x-duo::card>
+        <x-duo::card title="Below a form">
+            <div class="duo-row"><x-duo::form-buttons label="Save client" :extra="['another' => 'Save and add another']" cancel="/" /></div>
+        </x-duo::card>
         <x-duo::card title="Floating">
             <div class="duo-row"><x-duo::fab label="New message" icon="edit" :fixed="false" /><x-duo::fab label="Add client" extended :fixed="false" /></div>
         </x-duo::card>
