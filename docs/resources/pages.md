@@ -187,4 +187,4 @@ public static function getPages(): array
 }
 ```
 
-It changes the first record of `query()`, or makes it when someone saves for the first time. `make:duo-resource Company --singular` writes this.
+It changes the first record of `query()`, or makes it when someone saves for the first time. It is called "Company" in the menu, and is at `/company`. `make:duo-resource Company --singular` writes this.

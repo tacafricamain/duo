@@ -111,9 +111,9 @@ test('a small resource does everything in dialogs', function () {
 test('a resource with one record makes it when it is saved', function () {
     resources(['pages' => ['edit' => EditSingleRecord::class]]);
 
-    $this->get('/test/people')->assertOk()->assertSee('<h1>Clients</h1>', false)->assertDontSee('action-delete');
+    $this->get('/test/people')->assertOk()->assertSee('<h1>Client</h1>', false)->assertDontSee('action-delete');
     open(PersonResource::page('edit'))->set('data.name', 'Ada')->call('save')->assertNoRedirect()->set('data.name', 'Ada Obi')->call('save');
-    expect(Client::query()->pluck('name')->all())->toBe(['Ada Obi'])->and(menu($this->get('/test/people')))->toBe(['*Clients']);
+    expect(Client::query()->pluck('name')->all())->toBe(['Ada Obi'])->and(menu($this->get('/test/people')))->toBe(['*Client']);
 
     Gate::before(fn ($user, string $asked) => $asked === 'update' ? false : null);
     $this->get('/test/people')->assertForbidden();

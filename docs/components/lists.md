@@ -137,7 +137,7 @@ Where someone is in a process. `current` counts from 1.
 
 ### `<x-duo::breadcrumbs>`
 
-`items` are names with their address. The last one is the current page. To show them above a page's title, give them to [page](layout.md#x-duopage) as `breadcrumbs`.
+`items` are names with their address, or `null` for one that isn't a link. The last one is the current page. To show them above a page's title, give them to [page](layout.md#x-duopage) as `breadcrumbs`.
 
 ```blade
 <x-duo::breadcrumbs :items="['Clients' => '/clients', 'Ngozi Okafor' => null]" />

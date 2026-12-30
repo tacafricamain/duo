@@ -118,11 +118,13 @@ test('a small one, one with a page to look at a record, and one for a single rec
 
     generated('Small', ['--model' => Pet::class, '--simple' => true]);
     generated('Seen', ['--model' => Pet::class, '--view' => true]);
-    generated('Only', ['--model' => Pet::class, '--singular' => true]);
+    $only = generated('Only', ['--model' => Pet::class, '--singular' => true]);
 
     expect($code('Small'))->toContain("'list' => ManageRecords::class,")->not->toContain('CreateRecord')->not->toContain('findsDeleted')
         ->and($code('Seen'))->toContain("'view' => ViewRecord::class,")->toContain('ViewAction::make(),')
         ->and($code('Only'))->toContain("'edit' => EditSingleRecord::class,")->not->toContain('Table')
+        // There is only one, so it is "Pet", at /pet.
+        ->and($only::getNavigationLabel())->toBe('Pet')->and($only::getSlug())->toBe('pet')
         ->and(output('make:duo-resource', ['name' => 'Both', '--model' => Pet::class, '--simple' => true, '--view' => true]))->toContain('Use only one');
 });
 
@@ -258,7 +260,7 @@ test('it makes a page of a resource', function () {
     $resource = generated('Paged', ['--model' => Pet::class]);
     $said = output('make:duo-page', ['name' => 'EditPaged', '--resource' => 'Paged']);
     $folder = "{$this->base}/app/Duo/Admin/Resources/PagedResource/Pages";
-    expect($said)->toContain('Add it to PagedResource')->toContain("return [...parent::getPages(), 'edit' => PagedResource\Pages\EditPaged::class];");
+    expect($said)->toContain('add this to PagedResource')->toContain("    {\n        return [...parent::getPages(), 'edit' => PagedResource\Pages\EditPaged::class];\n    }\n");
 
     output('make:duo-page', ['name' => 'ChipHistory', '--resource' => 'PagedResource']);
     $view = 'duo.admin.resources.paged-resource.pages.chip-history';
@@ -277,7 +279,7 @@ test('it makes a page of a resource', function () {
 test('a page of a resource with pages of its own', function () {
     generated('Dialogs', ['--model' => Pet::class, '--simple' => true]);
 
-    expect(output('make:duo-page', ['name' => 'ListDialogs', '--resource' => 'Dialogs']))->toContain("so only add: 'list' => DialogsResource\Pages\ListDialogs::class,")
+    expect(output('make:duo-page', ['name' => 'ListDialogs', '--resource' => 'Dialogs']))->toContain('add this to getPages() of DialogsResource')->toContain("\n        'list' => DialogsResource\Pages\ListDialogs::class,\n")
         // It stays a list with dialogs.
         ->and(file_get_contents("{$this->base}/app/Duo/Admin/Resources/DialogsResource/Pages/ListDialogs.php"))->toContain('extends ManageRecords')
         ->and(output('make:duo-page', ['name' => 'More', '--resource' => 'Nobody']))->toContain('no resource called "Nobody"')

@@ -9,6 +9,7 @@ use Duo\Panels\Pages\SubNavigationPosition;
 use Duo\Panels\Panel;
 use Duo\Panels\Resources\Pages\CreateRecord;
 use Duo\Panels\Resources\Pages\EditRecord;
+use Duo\Panels\Resources\Pages\EditSingleRecord;
 use Duo\Panels\Resources\Pages\ListRecords;
 use Duo\Panels\Resources\Pages\ResourcePage;
 use Duo\Panels\Resources\Resource;
@@ -37,6 +38,14 @@ trait HasPages
     public static function hasPage(string $page): bool
     {
         return isset(static::getPages()[$page]);
+    }
+
+    /** Whether it is about the only record there is, such as the details of the company. */
+    protected static function isSingle(): bool
+    {
+        $pages = static::getPages();
+
+        return is_a((string) reset($pages), EditSingleRecord::class, true);
     }
 
     /** @return class-string<ResourcePage> */
@@ -73,7 +82,9 @@ trait HasPages
 
     public static function getSlug(): string
     {
-        return trim((string) static::setting('slug', Str::kebab(Str::pluralStudly(class_basename(static::getModel())))), '/');
+        $model = class_basename(static::getModel());
+
+        return trim((string) static::setting('slug', Str::kebab(static::isSingle() ? $model : Str::pluralStudly($model))), '/');
     }
 
     /** With the slug of its cluster in front, or the address of the record it belongs to: "clients/{client}/visits". */

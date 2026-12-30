@@ -148,7 +148,7 @@ abstract class Resource
 
     public static function getNavigationLabel(): string
     {
-        return (string) static::setting('navigationLabel', Str::ucfirst(static::getPluralLabel()));
+        return (string) static::setting('navigationLabel', Str::ucfirst(static::isSingle() ? static::getLabel() : static::getPluralLabel()));
     }
 
     /** One that belongs to a record of another resource is reached from there. */

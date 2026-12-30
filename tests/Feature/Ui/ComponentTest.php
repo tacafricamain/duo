@@ -59,6 +59,10 @@ it('shows the breadcrumbs of a page above its title', function () {
         ->toMatch('/<nav.*href="\/clients".*aria-current="page".*<h1>Ngozi<\/h1>/s');
 });
 
+it('has an arrow between all breadcrumbs, also after one that isn\'t a link', function () {
+    expect(substr_count(Blade::render('<x-duo::breadcrumbs :items="[\'Clients\' => \'/clients\', \'Ngozi\' => null, \'Edit\' => null]" />'), '<svg'))->toBe(2);
+});
+
 it('counts pages with and without a total', function () {
     $render = fn (object $pages) => trim(preg_replace('/\s+/', ' ', strip_tags(Blade::render('<x-duo::pagination :$pages />', compact('pages')))));
 

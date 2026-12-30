@@ -159,7 +159,7 @@ All are optional. Write them as `protected static`, as in the example.
 | `$model` | The model. Without it: `App\Models\Client` for a `ClientResource` |
 | `$label`, `$pluralLabel` | What people call one of them, and all of them: "patient", "patients". In small letters, because it is also used within sentences |
 | `$recordTitle` | The attribute that says which record it is, for titles and messages. Without it: `name`, `full_name`, `title` or `label`, whichever there is |
-| `$slug` | The address. Without it: `clients` |
+| `$slug` | The address. Without it: `clients`, or `client` if there is [only one](pages.md#only-one-record) |
 | `$needsPolicy` | [See above](#who-may-do-what) |
 | `$findsDeleted` | Whether pages about one record also open those that were deleted |
 | `$browsesRecords` | Buttons for the [previous and the next record](nested.md#previous-and-next) |
