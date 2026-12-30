@@ -480,23 +480,47 @@ test.describe('on a phone', () => {
         await expect(button(page, 'Sort by: Client, low to high')).toBeVisible();
     });
 
+    const press = async (page: Page, name: string, long: boolean): Promise<void> => {
+        const box = (await row(page, name).locator('.is-status').boundingBox())!;
+        const session = await page.context().newCDPSession(page);
+        const at = [{ x: box.x + box.width + 20 > 200 ? box.x + 5 : box.x + box.width + 20, y: box.y + box.height / 2 }];
+        await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at });
+        await page.waitForTimeout(long ? 700 : 30);
+        await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+
+    test('taps select as well when they are quick, whichever script came first', async ({ page }) => {
+        // The script with the check for double clicks is there before the one of tables.
+        await page.route(/\/parts\/table-/, async (route) => { await new Promise((done) => setTimeout(done, 500)); await route.continue(); });
+        await open(page);
+        await press(page, 'Ngozi Okafor', true);
+        await expect(bar(page)).toContainText('1 selected');
+        await press(page, 'Tunde Okafor', false);
+        await press(page, 'Tunde Okafor', false);
+        await press(page, 'Ngozi Okafor', false);
+        await expect(bar(page)).toBeHidden();
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+    });
+
+    test('a finger that stays also selects when the phone is too busy for the timer', async ({ page }) => {
+        await page.addInitScript(() => {
+            const later = window.setTimeout.bind(window);
+            window.setTimeout = ((run: () => void, after?: number) => later(run, after === 450 ? 60_000 : after)) as typeof window.setTimeout;
+        });
+        await open(page);
+        await press(page, 'Ngozi Okafor', true);
+        await expect(bar(page)).toContainText('1 selected');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+    });
+
     test('a finger that stays on a record selects it, and then taps select more', async ({ page }) => {
         await open(page);
-        const press = async (name: string, long: boolean): Promise<void> => {
-            const box = (await row(page, name).locator('.is-status').boundingBox())!;
-            const session = await page.context().newCDPSession(page);
-            const at = [{ x: box.x + box.width + 20 > 200 ? box.x + 5 : box.x + box.width + 20, y: box.y + box.height / 2 }];
-            await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at });
-            await page.waitForTimeout(long ? 700 : 30);
-            await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-        };
-
-        await press('Ngozi Okafor', true);
+        await press(page, 'Ngozi Okafor', true);
         await expect(bar(page)).toContainText('1 selected');
-        await press('Tunde Okafor', false);
+        await press(page, 'Tunde Okafor', false);
         await expect(bar(page)).toContainText('2 selected');
         await expect(page.getByRole('dialog')).toHaveCount(0);
-        await press('Ngozi Okafor', false);
+        await press(page, 'Ngozi Okafor', false);
         await expect(bar(page)).toContainText('1 selected');
 
         // The bar is where the name of the app was, and all of its buttons can be reached.

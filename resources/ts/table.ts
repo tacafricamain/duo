@@ -131,7 +131,7 @@ window.addEventListener('duo-table-done', (event) => {
 
 // --- Selecting with a finger: hold a record, and then tap others
 
-let held: { row: HTMLElement; timer: number; x: number; y: number } | null = null;
+let held: { pick: () => void; timer: number; since: number; x: number; y: number } | null = null;
 let hasHeld = false;
 
 const letGo = (): void => {
@@ -150,24 +150,30 @@ document.addEventListener('pointerdown', (event) => {
 
     if (!row || !box || near(event, 'button:not(.duo-row-link), input, select, label')) return;
 
-    held = {
-        row, x: event.clientX, y: event.clientY,
-        timer: window.setTimeout(() => {
-            hasHeld = true;
-            navigator.vibrate?.(10);
-            toggle(box, !box.checked);
-        }, LONG),
+    const pick = (): void => {
+        letGo();
+        hasHeld = true;
+        navigator.vibrate?.(10);
+        toggle(box, !box.checked);
     };
+
+    held = { pick, timer: window.setTimeout(pick, LONG), since: event.timeStamp, x: event.clientX, y: event.clientY };
 });
 
 document.addEventListener('pointermove', (event) => {
     if (held && Math.hypot(event.clientX - held.x, event.clientY - held.y) > 10) letGo();
 });
-for (const name of ['pointerup', 'pointercancel']) document.addEventListener(name, letGo);
+document.addEventListener('pointerup', (event) => {
+    // On a slow phone the timer can be later than the finger.
+    if (held && event.timeStamp - held.since >= LONG) held.pick();
+    letGo();
+});
+document.addEventListener('pointercancel', letGo);
 // The browser's own menu for a link that is held.
 document.addEventListener('contextmenu', (event) => { if (held || hasHeld) event.preventDefault(); });
 
-document.addEventListener('click', (event) => {
+// On the window, so that it always comes before the check for double clicks (actions.ts) on the button that a row can be.
+window.addEventListener('click', (event) => {
     const row = near(event, 'tr[data-duo-key]');
     const isFinger = (event as PointerEvent).pointerType === 'touch';
 
