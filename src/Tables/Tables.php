@@ -9,6 +9,7 @@ use Duo\Actions\Action;
 use Duo\Actions\Contracts\HoldsActions;
 use Duo\Schemas\Contracts\HoldsSchemas;
 use Duo\Schemas\Views\Drawing;
+use Duo\Support\ComponentName;
 use Illuminate\Support\HtmlString;
 use Livewire\Component;
 use Livewire\Livewire;
@@ -28,7 +29,7 @@ final class Tables implements HoldsActions, HoldsSchemas
     private const array SILENT = ['selected', 'drafts'];
 
     /** What is kept between visits, or is in the address. */
-    private const array KEPT = ['search', 'finds', 'sort', 'filters', 'group', 'page', 'perPage'];
+    private const array KEPT = ['search', 'finds', 'sort', 'filters', 'group', 'tab', 'page', 'perPage'];
 
     /** @var array<string, true> The tables that were drawn in this request */
     private array $drawn = [];
@@ -68,7 +69,7 @@ final class Tables implements HoldsActions, HoldsSchemas
 
     private function sessionKey(string $table): string
     {
-        return 'duo.tables.'.hash('xxh128', $this->livewire::class.":{$table}");
+        return 'duo.tables.'.hash('xxh128', ComponentName::of($this->livewire).":{$table}");
     }
 
     /** @return array<string, string> What each thing is called in the address */

@@ -64,6 +64,9 @@ class Schema implements Htmlable
     /** @var array<string, list<Closure>> */
     private array $hooks = [];
 
+    /** @var array<array-key, mixed> */
+    private array $firstValues = [];
+
     /** Goes up whenever a value changes, so that answers that depend on values are looked up again. */
     private int $version = 0;
 
@@ -160,6 +163,28 @@ class Schema implements Htmlable
         $this->redrawsPage = $redraws;
 
         return $this;
+    }
+
+    /**
+     * First values that go before those of the record and the defaults of the fields.
+     *
+     * @param  array<string, mixed>  $values  By the name of the field
+     */
+    public function startWith(array $values): static
+    {
+        $this->firstValues = [...$this->firstValues, ...$values];
+
+        return $this;
+    }
+
+    /**
+     * @internal
+     *
+     * @return array<array-key, mixed>
+     */
+    public function getFirstValues(): array
+    {
+        return $this->firstValues;
     }
 
     /** Asks for confirmation when someone leaves the page with changes that aren't saved. */
@@ -804,8 +829,7 @@ class Schema implements Htmlable
      */
     public function saveTo(Model $record, array $data): Model
     {
-        // All or nothing, together with what the app itself does before and after.
-        $record->getConnection()->transaction(function () use ($record, $data): void {
+        $save = function () use ($record, $data): void {
             $data = $this->callHooks('beforeSave', $data) ?? [];
             $this->saveRecord($record, $data, $this->getChildren(), $this->getStatePath());
 
@@ -813,7 +837,10 @@ class Schema implements Htmlable
             $this->model = $record;
             $this->flush();
             $this->callHooks('afterSave', $data);
-        });
+        };
+
+        // All or nothing, together with what the app itself does before and after.
+        app(Defaults::class)->transactions ? $record->getConnection()->transaction($save) : $save();
 
         $this->markAsSaved();
 

@@ -32,16 +32,6 @@ trait WithActions
     /** @var list<Action|ActionGroup>|null */
     protected ?array $duoActionList = null;
 
-    /**
-     * The actions of the page as a whole. A page in a panel shows them beside its title.
-     *
-     * @return array<array-key, Action|ActionGroup|null|false>
-     */
-    protected function getActions(): array
-    {
-        return [];
-    }
-
     /** One of the actions of this component: a method, or one of getActions(). */
     public function getAction(string $name): ?Action
     {
@@ -58,7 +48,10 @@ trait WithActions
         $action = $class::make($name)->placeAt(Place::onPage($this));
         $defined = (new ReflectionMethod($this, $name))->invoke($this, $action);
 
-        return $this->duoActions[$name] = $defined === $action ? $action : throw new LogicException('Duo: '.static::class."::{$name}() has to return the {$name} action it gets.");
+        $defined === $action || throw new LogicException('Duo: '.static::class."::{$name}() has to return the {$name} action it gets.");
+        $this->askDuoPage('prepareAction', $action);
+
+        return $this->duoActions[$name] = $action;
     }
 
     /** The action whose dialog holds these fields: "dialog-0" is the lowest one. */
@@ -73,18 +66,33 @@ trait WithActions
         return new ActionList($this->getPlacedActions());
     }
 
+    /**
+     * Calls a method that the component may have:
+     *
+     *     protected function getActions(): array                              the actions of the page as a whole
+     *     protected function prepareAction(Action|ActionGroup $action): void  what an action still lacks
+     *
+     * They have no default here, because a page that uses this trait again, or WithTables, would get that default instead
+     * of what the page it extends says.
+     */
+    private function askDuoPage(string $method, mixed ...$arguments): mixed
+    {
+        return method_exists($this, $method) ? $this->{$method}(...$arguments) : null;
+    }
+
     /** @return list<Action|ActionGroup> */
-    private function getPlacedActions(): array
+    protected function getPlacedActions(): array
     {
         if ($this->duoActionList === null) {
-            $this->duoActionList = array_values(array_filter($this->getActions()));
+            $actions = $this->duoActionList = array_values(array_filter((array) $this->askDuoPage('getActions')));
 
-            foreach ($this->duoActionList as $action) {
+            foreach ($actions as $action) {
                 $action->placeAt(Place::onPage($this));
+                $this->askDuoPage('prepareAction', $action);
             }
         }
 
-        return $this->duoActionList;
+        return $this->duoActionList ?? [];
     }
 
     /** @return array<string, class-string<Action>> */

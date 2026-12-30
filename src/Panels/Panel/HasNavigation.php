@@ -13,6 +13,7 @@ use Duo\Panels\Navigation\NavigationItem;
 use Duo\Panels\Navigation\Sidebar;
 use Duo\Panels\Pages\Page;
 use Duo\Panels\Pages\SubNavigationPosition;
+use Duo\Panels\Resources\Resource;
 
 /** The menu, the top bar, the bottom bar on phones, and how pages follow each other. */
 trait HasNavigation
@@ -23,7 +24,7 @@ trait HasNavigation
     /** @var list<string|NavigationGroup> */
     private array $navigationGroups = [];
 
-    /** @var list<NavigationItem|class-string<Page>> */
+    /** @var list<NavigationItem|class-string<Page>|class-string<Resource>> */
     private array $navigationItems = [];
 
     private bool $collapsibleNavigationGroups = false;
@@ -32,10 +33,10 @@ trait HasNavigation
 
     private Sidebar $sidebar = Sidebar::Rail;
 
-    /** @var list<NavigationItem|class-string<Page>> */
+    /** @var list<NavigationItem|class-string<Page>|class-string<Resource>> */
     private array $bottomBar = [];
 
-    /** @var list<NavigationItem|class-string<Page>> */
+    /** @var list<NavigationItem|class-string<Page>|class-string<Resource>> */
     private array $userMenuItems = [];
 
     private bool $userMenu = true;
@@ -69,7 +70,7 @@ trait HasNavigation
         return $this;
     }
 
-    /** @param  list<NavigationItem|class-string<Page>>  $items Links besides the ones to your pages */
+    /** @param  list<NavigationItem|class-string<Page>|class-string<Resource>>  $items Links besides the ones to your pages */
     public function navigationItems(array $items): self
     {
         $this->navigationItems = [...$this->navigationItems, ...$items];
@@ -101,7 +102,7 @@ trait HasNavigation
         return $this;
     }
 
-    /** @param  list<NavigationItem|class-string<Page>>  $items Three to five links at the bottom of a phone */
+    /** @param  list<NavigationItem|class-string<Page>|class-string<Resource>>  $items Three to five links at the bottom of a phone */
     public function bottomBar(array $items): self
     {
         $this->bottomBar = $items;
@@ -116,7 +117,7 @@ trait HasNavigation
         return $this;
     }
 
-    /** @param  list<NavigationItem|class-string<Page>>  $items Between "Profile" and "Sign out" */
+    /** @param  list<NavigationItem|class-string<Page>|class-string<Resource>>  $items Between "Profile" and "Sign out" */
     public function userMenuItems(array $items): self
     {
         $this->userMenuItems = [...$this->userMenuItems, ...$items];
@@ -168,18 +169,18 @@ trait HasNavigation
             ($this->navigation)($builder);
         } else {
             // Pages of a cluster are listed on the cluster's own pages.
-            $pages = array_filter($this->getPages(), fn (string $page): bool => $page::getCluster() === null);
+            $pages = array_filter([...$this->getPages(), ...$this->getResources()], fn (string $page): bool => $page::getCluster() === null);
             $builder->groups($this->navigationGroups)->items([...array_values($pages), ...$this->navigationItems]);
         }
 
         return $builder->build();
     }
 
-    /** @return list<class-string<Page>> */
+    /** @return list<class-string<Page>|class-string<Resource>> */
     private function getPagesInMenuOrder(): array
     {
         $groups = ['', ...array_map(fn (string|NavigationGroup $group): string => is_string($group) ? $group : $group->label, $this->navigationGroups)];
-        $pages = array_values(array_filter($this->getPages(), fn (string $page): bool => $page::isInNavigation()));
+        $pages = array_values(array_filter([...$this->getPages(), ...$this->getResources()], fn (string $page): bool => $page::isInNavigation()));
 
         // The same order as Builder::build(). The pages of a cluster come last, because the cluster itself leads to them.
         $place = function (string $page) use ($groups): array {

@@ -6,6 +6,7 @@ namespace Duo\Panels\Navigation;
 
 use Duo\Panels\Pages\Page;
 use Duo\Panels\Panel;
+use Duo\Panels\Resources\Resource;
 
 /** Turns pages and links into the menu this visitor may see. */
 final class Builder
@@ -29,7 +30,7 @@ final class Builder
         return $this;
     }
 
-    /** @param  list<NavigationItem|class-string<Page>>  $items */
+    /** @param  list<NavigationItem|class-string<Page>|class-string<Resource>>  $items */
     public function items(array $items): self
     {
         $this->items = [...$this->items, ...self::expand($items)];
@@ -37,7 +38,7 @@ final class Builder
         return $this;
     }
 
-    /** @param  list<NavigationItem|class-string<Page>>  $items */
+    /** @param  list<NavigationItem|class-string<Page>|class-string<Resource>>  $items */
     public function group(string|NavigationGroup $group, array $items): self
     {
         $this->groups([$group]);
@@ -85,7 +86,7 @@ final class Builder
     /**
      * A plain row of links, such as the bottom bar.
      *
-     * @param  list<NavigationItem|class-string<Page>>  $items
+     * @param  list<NavigationItem|class-string<Page>|class-string<Resource>>  $items
      * @return list<Link>
      */
     public static function links(array $items): array
@@ -94,7 +95,7 @@ final class Builder
     }
 
     /**
-     * @param  list<NavigationItem|class-string<Page>>  $items
+     * @param  list<NavigationItem|class-string<Page>|class-string<Resource>>  $items
      * @return list<NavigationItem>
      */
     private static function expand(array $items): array

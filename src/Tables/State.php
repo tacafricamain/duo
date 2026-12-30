@@ -25,6 +25,7 @@ final class State
         'filters' => [],
         'drafts' => [],
         'group' => '',
+        'tab' => '',
         'page' => 1,
         'perPage' => null,
         'shown' => [],
@@ -123,6 +124,11 @@ final class State
     public function getGroup(): ?array
     {
         return self::order($this->get('group'));
+    }
+
+    public function getTab(): string
+    {
+        return self::text($this->get('tab'));
     }
 
     /** @return int<1, max> */

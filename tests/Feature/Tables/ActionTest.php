@@ -34,19 +34,6 @@ beforeEach(function (): void {
 
 $table = fn (Table $table): Table => $table->query(Client::class)->columns([TextColumn::make('name')->searchable()]);
 
-/** Selects the first, third and so on, and presses a button for all of them, as the browser does: both in one request. */
-function pressFor(Testable $page, string $name, array|string $places, array $except = []): Testable
-{
-    preg_match('/<button[^>]*wire:key="action-'.$name.'"[^>]*>/', $page->html(), $button) || throw new LogicException("There is no button \"{$name}\".");
-    preg_match('/callDuoAction\(([^"]*)\)"/', $button[0], $found);
-    $selected = $places === 'all' ? ['all' => true, 'keys' => array_map(keyOf(...), $except)] : ['all' => false, 'keys' => array_map(keyOf(...), $places)];
-
-    return $page->update(
-        calls: [['method' => 'callDuoAction', 'params' => array_map(fn (string $value): string => trim($value, "' "), explode(',', html_entity_decode($found[1], ENT_QUOTES))), 'path' => '']],
-        updates: ['duoTables.table.selected' => $selected],
-    );
-}
-
 // --- One record
 
 it('has buttons in every row, that know their record', function () use ($table): void {

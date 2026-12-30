@@ -6,6 +6,7 @@ namespace Duo\Panels\Pages;
 
 use Duo\Panels\Navigation\NavigationItem;
 use Duo\Panels\Panel;
+use Duo\Panels\Resources\Resource;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Livewire\Features\SupportRedirects\Redirector;
@@ -29,10 +30,10 @@ abstract class Cluster extends Page
         abort(404);
     }
 
-    /** @return list<class-string<Page>> In the order of the menu */
+    /** @return list<class-string<Page>|class-string<Resource>> In the order of the menu */
     public static function getPages(): array
     {
-        $pages = array_values(array_filter(Panel::get()->getPages(), fn (string $page): bool => $page::getCluster() === static::class));
+        $pages = array_values(array_filter([...Panel::get()->getPages(), ...Panel::get()->getResources()], fn (string $page): bool => $page::getCluster() === static::class));
         usort($pages, fn (string $a, string $b): int => $a::getNavigationSort() <=> $b::getNavigationSort());
 
         return $pages;

@@ -12,6 +12,14 @@
 <section id="{{ $table->id }}" wire:key="{{ $table->id }}" aria-label="{{ $table->heading() ?? ucfirst($table->label()) }}" @class(['duo-records', 'is-cards' => $table->isCards(), 'is-striped' => $table->isStriped(), 'is-compact' => $table->isCompact(), 'is-moving' => $table->isReordering()]) data-duo-table="{{ $table->name }}" data-duo-copied="{{ __('duo::tables.copied') }}" data-duo-not-saved="{{ __('duo::tables.not_saved') }}" @if ($table->selectionLimit()) data-duo-most="{{ $table->selectionLimit() }}" data-duo-most-text="{{ __('duo::tables.too_many', ['count' => $table->selectionLimit()]) }}" @endif @if ($table->polling()) wire:poll.{{ $table->polling() }}="loadDuoTable('{{ $table->name }}')" @endif>
     @if ($table->heading())<x-duo::heading :title="$table->heading()" :description="$table->description()" />@endif
 
+    @if ($table->tabs() !== [] && ! $table->isReordering())
+        <x-duo::tabs :label="__('duo::tables.tabs', ['label' => $table->label()])">
+            @foreach ($table->tabs() as $tab)
+                <x-duo::tab wire:key="tab-{{ $tab->name }}" wire:click="{{ $tab->click }}" :active="$tab->isOpen" :icon="$tab->icon">{{ $tab->label }}@if ($tab->badge !== null)<x-duo::badge :tone="$tab->badgeTone">{{ $tab->badge }}</x-duo::badge>@endif</x-duo::tab>
+            @endforeach
+        </x-duo::tabs>
+    @endif
+
     @if ($table->isSelectable())
         <div class="duo-selection" data-duo-selection role="region" aria-label="{{ __('duo::tables.selected', ['label' => $table->label()]) }}" hidden>
             <x-duo::icon-button icon="close" :label="__('duo::tables.clear_selection')" data-duo-unpick />

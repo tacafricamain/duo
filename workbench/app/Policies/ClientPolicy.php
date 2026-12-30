@@ -11,6 +11,11 @@ use Workbench\App\Models\User;
 /** Also lets visitors in, because most of the demo works without signing in. */
 class ClientPolicy
 {
+    public function viewAny(?User $user): bool
+    {
+        return true;
+    }
+
     public function create(?User $user): bool
     {
         return true;

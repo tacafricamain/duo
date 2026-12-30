@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Duo\Actions;
 
+use Duo\Support\ComponentName;
+
 /**
  * What a button carries: the key of its record, and its arguments. Both are signed for this user and this action, so
  * a button can only be about something that the page showed them.
@@ -34,6 +36,6 @@ final class Signature
 
     private static function hash(object $livewire, string $path, string $details): string
     {
-        return substr(hash_hmac('sha256', implode('|', [$livewire::class, $path, (string) auth()->id(), $details]), (string) config('app.key')), 0, 24);
+        return substr(hash_hmac('sha256', implode('|', [ComponentName::of($livewire), $path, (string) auth()->id(), $details]), (string) config('app.key')), 0, 24);
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Duo\Actions\Concerns;
 
 use Closure;
+use Duo\Support\ComponentName;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +30,10 @@ trait HasPermission
     private Model|string|null $abilityFor = null;
 
     private bool $explainsRefusal = false;
+
+    private bool $asksPolicy = true;
+
+    private ?Closure $suits = null;
 
     /** @var array{int, int}|null Times, and seconds */
     private ?array $limit = null;
@@ -70,6 +75,30 @@ trait HasPermission
         return $this;
     }
 
+    /**
+     * Everyone who sees the page may, whatever the policy says. For a resource with $needsPolicy = false.
+     *
+     * @internal
+     */
+    public function withoutPolicy(): static
+    {
+        $this->asksPolicy = false;
+
+        return $this;
+    }
+
+    /**
+     * One more reason to leave it out, besides hidden() and visible().
+     *
+     * @internal
+     */
+    public function onlyIf(Closure $suits): static
+    {
+        $this->suits = $suits;
+
+        return $this;
+    }
+
     /** Shows the button to people who may not use it, disabled, with the reason that the policy gives: Response::deny('...'). */
     public function explainRefusal(bool $explains = true): static
     {
@@ -91,7 +120,7 @@ trait HasPermission
     /** Whether this person sees the button. */
     public function isVisible(): bool
     {
-        return $this->fits()
+        return $this->fits() && ($this->suits === null || $this->evaluate($this->suits))
             && $this->evaluate($this->visible) && ! $this->evaluate($this->hidden)
             && ($this->explainsRefusal || $this->isAllowed());
     }
@@ -142,6 +171,10 @@ trait HasPermission
             $answer = $this->evaluate($this->ability);
 
             return $answer instanceof Response ? $answer : new Response((bool) $answer);
+        }
+
+        if (! $this->asksPolicy) {
+            return Response::allow();
         }
 
         if ($this->lacksRecord()) {
@@ -196,13 +229,19 @@ trait HasPermission
         $name = $class === null ? '' : class_basename($class);
         $message = 'Duo: '.$this->describe().' asks who may "'.$ability.'"'.($class === null ? '' : " a {$class}").', and nothing answers. '
             .($class === null ? "Add Gate::define('{$ability}', ...)" : "Add a method {$ability}() to the policy (php artisan make:policy {$name}Policy --model={$name})")
-            .', or say ->authorize(true) if everyone who sees the page may.';
+            .', or '.$this->describeWayOut().'.';
 
         if (! app()->isProduction()) {
             throw new LogicException($message);
         }
 
         Log::warning($message);
+    }
+
+    /** What else a developer can do than write a policy. */
+    protected function describeWayOut(): string
+    {
+        return 'say ->authorize(true) if everyone who sees the page may';
     }
 
     /**
@@ -218,7 +257,7 @@ trait HasPermission
 
         [$times, $seconds] = $this->limit;
         $livewire = $this->getLivewire();
-        $key = 'duo-action:'.sha1(implode('|', [$livewire === null ? '' : $livewire::class, $this->getName(), (string) (auth()->id() ?? request()->ip())]));
+        $key = 'duo-action:'.sha1(implode('|', [$livewire === null ? '' : ComponentName::of($livewire), $this->getName(), (string) (auth()->id() ?? request()->ip())]));
 
         if (RateLimiter::tooManyAttempts($key, $times)) {
             return RateLimiter::availableIn($key);

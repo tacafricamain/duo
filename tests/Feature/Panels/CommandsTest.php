@@ -182,7 +182,7 @@ it('saves the list of pages for a live site', function () {
     // A new start only reads the list.
     $list = require "{$this->base}/bootstrap/cache/duo.php";
     expect($list['admin']['pages'])->toContain(Orders::class)->and($list['admin']['widgets'])->toContain(OpenOrders::class);
-    file_put_contents("{$this->base}/bootstrap/cache/duo.php", '<?php return '.var_export(['admin' => ['pages' => [Orders::class], 'widgets' => [], 'components' => []]], true).';');
+    file_put_contents("{$this->base}/bootstrap/cache/duo.php", '<?php return '.var_export(['admin' => ['resources' => [], 'pages' => [Orders::class], 'widgets' => [], 'components' => []]], true).';');
     app()->forgetInstance(Manifest::class);
     expect(appWithPanel()->getPages())->toBe([Orders::class]);
     expect(app(Manifest::class)->isCurrent(Panel::all()))->toBeFalse();

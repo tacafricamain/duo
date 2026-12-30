@@ -20,6 +20,8 @@ use Duo\Panels\Http\Middleware\EnsureEmailIsVerified;
 use Duo\Panels\Http\Middleware\UsePanel;
 use Duo\Panels\Panel;
 use Duo\Panels\PanelRegistry;
+use Duo\Panels\Resources\Pages\ResourcePage;
+use Duo\Panels\Routing\Components;
 use Duo\Schemas\Defaults;
 use Duo\Schemas\LivewireHooks;
 use Duo\Support\Appearance;
@@ -35,10 +37,13 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
+
+use function Livewire\before;
 
 final class DuoServiceProvider extends ServiceProvider
 {
@@ -80,11 +85,18 @@ final class DuoServiceProvider extends ServiceProvider
         // Livewire repeats these for every request that a page makes later on.
         Livewire::addPersistentMiddleware([UsePanel::class, Authenticate::class, AuthenticateSession::class, EnsureEmailIsVerified::class]);
 
-        // Pages and widgets can be anywhere, so Livewire has to be told about them.
-        foreach (Panel::all() as $panel) {
-            foreach ([...$panel->getPages(), ...$panel->getWidgets(), ...$panel->getLivewireComponents(), ...array_values($panel->getAccountPages())] as $component) {
-                Livewire::component(str_replace('\\', '.', $component), $component);
+        // The address of a page of a resource, before the page itself starts.
+        before('mount', function (object $component, array $params, mixed $key, mixed $parent, array $attributes = []): void {
+            if ($component instanceof ResourcePage) {
+                // Livewire only gives mount() what it asks for, and here it asks for nothing.
+                $route = request()->route();
+                $address = $route instanceof Route && $route->getAction('livewire_component') === $component->getName() ? $route->parameters() : [];
+                $component->withHtmlAttributes(array_diff_key($attributes, array_flip($component->takeAddress([...$address, ...$attributes, ...$params]))));
             }
+        });
+
+        foreach (Panel::all() as $panel) {
+            Components::register($panel);
         }
 
         $this->loadRoutesFrom(__DIR__.'/../routes/panels.php');

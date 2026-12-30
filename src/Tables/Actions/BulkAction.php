@@ -72,7 +72,7 @@ class BulkAction extends Action
         $policy = $model === null ? null : Gate::getPolicyFor($model);
         $any = Str::camel($ability).'Any';
 
-        return ! is_object($policy) || ! method_exists($policy, $any) || Gate::allows($any, $model);
+        return ! $this->getTable()->isAskingPolicy() || ! is_object($policy) || ! method_exists($policy, $any) || Gate::allows($any, $model);
     }
 
     /** @internal */
@@ -94,11 +94,11 @@ class BulkAction extends Action
         return $this->with(['selection' => $this->getTable()->getSelection()]);
     }
 
-    /** @return array{all: bool, keys: list<string>, search: string, finds: array<string, string>, filters: array<string, mixed>, count: int} */
+    /** @return array{all: bool, keys: list<string>, search: string, finds: array<string, string>, filters: array<string, mixed>, tab: string, count: int} */
     private function getSelection(): array
     {
-        /** @var array{all: bool, keys: list<string>, search: string, finds: array<string, string>, filters: array<string, mixed>, count: int} */
-        return $this->getArguments()['selection'] ?? ['all' => false, 'keys' => [], 'search' => '', 'finds' => [], 'filters' => [], 'count' => 0];
+        /** @var array{all: bool, keys: list<string>, search: string, finds: array<string, string>, filters: array<string, mixed>, tab: string, count: int} */
+        return $this->getArguments()['selection'] ?? ['all' => false, 'keys' => [], 'search' => '', 'finds' => [], 'filters' => [], 'tab' => '', 'count' => 0];
     }
 
     /** How many records are selected. */

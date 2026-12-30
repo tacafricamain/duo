@@ -98,6 +98,10 @@ final class EloquentSource implements Source
             }
         }
 
+        if ($criteria->tab !== null) {
+            (fn (): mixed => $this->callScope(fn (Builder $query) => $criteria->tab->apply($query)))->call($builder);
+        }
+
         foreach ($criteria->filters as [$filter, $state]) {
             // As Laravel does for scopes: an "or" in one filter doesn't undo the others.
             (fn (): mixed => $this->callScope(fn (Builder $query) => $filter->apply($query, $state)))->call($builder);

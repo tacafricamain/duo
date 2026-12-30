@@ -10,6 +10,12 @@ trait AuthorizesPage
     /** Livewire runs this before anything else, for the first request and for every later one. */
     final public function bootAuthorizesPage(): void
     {
+        $this->authorizePage();
+    }
+
+    /** @internal A page about one record also has to find it first. */
+    protected function authorizePage(): void
+    {
         abort_unless(static::isAllowed(), 403);
     }
 }

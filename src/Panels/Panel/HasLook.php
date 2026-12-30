@@ -12,7 +12,6 @@ use Duo\Support\Appearance;
 use Duo\Support\Asset;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
-use Livewire\Component;
 
 /** Name, logo, colours, fonts, and your own scripts and HTML in between. */
 trait HasLook
@@ -54,7 +53,7 @@ trait HasLook
     /** @var list<Asset|Htmlable> */
     private array $assets = [];
 
-    /** @var array<string, list<array{Closure(): mixed, list<class-string<Component>>}>> */
+    /** @var array<string, list<array{Closure(): mixed, list<class-string>}>> */
     private array $hooks = [];
 
     private bool $errorPages = true;
@@ -193,7 +192,7 @@ trait HasLook
      * Puts something of yours at a named place on the page.
      *
      * @param  Closure(): mixed  $content  Returns a view, or text, which is escaped
-     * @param  class-string<Component>|list<class-string<Component>>  $only  Only on these pages, such as Orders::class or SignIn::class
+     * @param  class-string|list<class-string>  $only  Only on these pages, such as Orders::class or SignIn::class, or on all pages of a resource
      */
     public function renderHook(Hook $at, Closure $content, string|array $only = []): self
     {
@@ -295,13 +294,13 @@ trait HasLook
         return array_replace($messages, $this->errorMessages);
     }
 
-    /** @param  class-string<Component>|null  $page */
-    public function renderHooks(Hook $at, ?string $page = null): HtmlString
+    /** @param  class-string|list<class-string>|null  $page */
+    public function renderHooks(Hook $at, string|array|null $page = null): HtmlString
     {
         $html = '';
 
         foreach ($this->hooks[$at->value] ?? [] as [$content, $only]) {
-            if ($only === [] || in_array($page, $only, true)) {
+            if ($only === [] || array_intersect((array) $page, $only) !== []) {
                 $html .= e($content());
             }
         }

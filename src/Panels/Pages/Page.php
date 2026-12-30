@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Duo\Panels\Pages;
 
+use Duo\Actions\Action;
+use Duo\Actions\ActionGroup;
+use Duo\Actions\Views\ActionList;
 use Duo\Actions\WithActions;
+use Duo\Panels\Navigation\Concerns\IsInMenu;
 use Duo\Panels\Navigation\NavigationItem;
 use Duo\Panels\Panel;
+use Duo\Panels\Resources\Resource;
 use Duo\Support\ReadsSettings;
 use Duo\Support\Symbol;
 use Duo\Tables\WithTables;
@@ -39,6 +44,7 @@ use LogicException;
 abstract class Page extends Component
 {
     use AuthorizesPage;
+    use IsInMenu;
     use ReadsSettings;
     use WithActions;
 
@@ -112,67 +118,10 @@ abstract class Page extends Component
         return (string) static::setting('navigationLabel', static::setting('title', Str::ucfirst(Str::lower(Str::headline(class_basename(static::class))))));
     }
 
-    public static function getNavigationIcon(): Symbol|string
-    {
-        return static::setting('icon', Symbol::Description);
-    }
-
-    public static function getNavigationGroup(): ?string
-    {
-        return static::setting('navigationGroup');
-    }
-
-    public static function getNavigationParent(): ?string
-    {
-        return static::setting('navigationParent');
-    }
-
-    public static function getNavigationSort(): int
-    {
-        return (int) static::setting('navigationSort', 0);
-    }
-
-    /** Such as the number of open orders. Null shows none. */
-    public static function getNavigationBadge(): string|int|null
-    {
-        return null;
-    }
-
-    /** @return 'error'|'success'|'warning'|'primary'|'neutral' */
-    public static function getNavigationBadgeTone(): string
-    {
-        return 'error';
-    }
-
     /** A page that needs something in its address, such as {record}, can't be in the menu. */
     public static function isInNavigation(): bool
     {
         return (bool) static::setting('inNavigation', true) && ! preg_match('/\{[^}?]+\}/', static::getPath());
-    }
-
-    /** @return list<NavigationItem> */
-    public static function getNavigationItems(): array
-    {
-        if (! static::isInNavigation()) {
-            return [];
-        }
-
-        return [
-            NavigationItem::make(static::getNavigationLabel(...))
-                ->icon(static::getNavigationIcon())
-                ->group(static::getNavigationGroup())
-                ->parent(static::getNavigationParent())
-                ->sort(static::getNavigationSort())
-                ->badge(static::getNavigationBadge(...), static::getNavigationBadgeTone())
-                ->url(fn (): string => static::getUrl())
-                ->visible(fn (): bool => static::isAllowed()),
-        ];
-    }
-
-    /** @return class-string<Cluster>|null */
-    public static function getCluster(): ?string
-    {
-        return static::setting('cluster');
     }
 
     // --- What is on it
@@ -202,7 +151,7 @@ abstract class Page extends Component
         return static::setting('width') ?? Panel::get()->getMaxContentWidth();
     }
 
-    /** @return list<NavigationItem|class-string<Page>> Links to related pages, listed beside this one */
+    /** @return list<NavigationItem|class-string<Page>|class-string<Resource>> Links to related pages, listed beside this one */
     protected function getSubNavigation(): array
     {
         $cluster = static::getCluster();
@@ -215,6 +164,22 @@ abstract class Page extends Component
         $cluster = static::getCluster();
 
         return static::setting('subNavigationPosition') ?? ($cluster === null ? null : $cluster::setting('subNavigationPosition')) ?? Panel::get()->getSubNavigationPosition();
+    }
+
+    /**
+     * The actions of the page as a whole, beside its title.
+     *
+     * @return array<array-key, Action|ActionGroup|null|false>
+     */
+    protected function getActions(): array
+    {
+        return [];
+    }
+
+    /** @internal What is beside the title */
+    protected function drawPageActions(): ActionList
+    {
+        return $this->drawActions();
     }
 
     protected function getView(): string
@@ -240,6 +205,12 @@ abstract class Page extends Component
         return [];
     }
 
+    /** @return list<class-string> What renderHook(only: ...) can name to mean this page */
+    protected function getHookNames(): array
+    {
+        return [static::class];
+    }
+
     public function render(): View
     {
         /** @var view-string $view */
@@ -249,12 +220,12 @@ abstract class Page extends Component
             // The layout without a menu shows the title itself.
             'heading' => $this->getLayout() === 'duo::panels.focus' ? null : $this->getHeading(),
             'breadcrumbs' => Panel::get()->hasBreadcrumbs() ? $this->getBreadcrumbs() : [],
-            'actions' => $this->drawActions(),
+            'actions' => $this->drawPageActions(),
             ...($this->hasTables() && method_exists($this, 'getTables') ? ['tables' => $this->getTables()] : []),
             ...$this->getViewData(),
         ])->layout($this->getLayout(), [
             'title' => $this->getTitle(),
-            'page' => static::class,
+            'page' => $this->getHookNames(),
             'width' => $this->getWidth(),
             'subNavigation' => $this->getSubNavigation(),
             'subNavigationPosition' => $this->getSubNavigationPosition(),

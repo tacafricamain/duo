@@ -197,7 +197,7 @@ trait HasState
     {
         $missing = new \stdClass;
         $name = Str::after($this->getPath(), $this->getSchema()->getStatePath().'.');
-        $value = $values === null ? $missing : data_get($values, $name, $missing);
+        $value = data_get($values ?? $this->getSchema()->getFirstValues(), $name, $missing);
 
         if ($value === $missing && $values === null && $this->getRecord()?->exists) {
             $value = $this->fromRecord();

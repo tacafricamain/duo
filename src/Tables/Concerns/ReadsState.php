@@ -8,6 +8,7 @@ use Closure;
 use Duo\Forms\Form;
 use Duo\Schemas\Components\Component;
 use Duo\Schemas\Components\Field;
+use Duo\Support\ComponentName;
 use Duo\Tables\Columns\Column;
 use Duo\Tables\Columns\TextColumn;
 use Duo\Tables\Contracts\ColumnChoices;
@@ -17,6 +18,7 @@ use Duo\Tables\Group;
 use Duo\Tables\PageMode;
 use Duo\Tables\Sources\Criteria;
 use Duo\Tables\State;
+use Duo\Tables\TableTab;
 use Duo\Tables\Views\TableView;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\Paginator;
@@ -69,6 +71,7 @@ trait ReadsState
     {
         $this->state->start([
             'group' => $this->defaultGroup ?? '',
+            'tab' => $this->getFirstTab(),
             'perPage' => $this->perPage,
             'ready' => ! $this->isDeferred,
             ...$this->startColumns(),
@@ -109,6 +112,7 @@ trait ReadsState
             'page' => 1,
             'perPage' => $this->perPage,
             'group' => $this->defaultGroup ?? '',
+            'tab' => $this->getFirstTab(),
             default => '',
         };
     }
@@ -124,7 +128,7 @@ trait ReadsState
 
     private function getChoiceKey(): string
     {
-        return $this->livewire::class.":{$this->name}";
+        return ComponentName::of($this->livewire).":{$this->name}";
     }
 
     /** @return array<string, mixed> */
@@ -400,6 +404,20 @@ trait ReadsState
         return $group === null ? null : $this->findGroup($group[0]);
     }
 
+    private function getFirstTab(): string
+    {
+        return $this->defaultTab ?? $this->getTabs()[0]->name ?? '';
+    }
+
+    /** The one that is open. Null if the table has no tabs. */
+    public function getTab(?string $name = null): ?TableTab
+    {
+        $tabs = $this->getTabs();
+        $find = fn (string $name): ?TableTab => array_find($tabs, fn (TableTab $tab): bool => $tab->name === $name);
+
+        return $find($name ?? $this->state->getTab()) ?? $find($this->getFirstTab()) ?? $tabs[0] ?? null;
+    }
+
     /** @return int|'all' */
     public function getPerPage(): int|string
     {
@@ -427,7 +445,7 @@ trait ReadsState
     }
 
     /**
-     * @param  array{search: string, finds: array<string, string>, filters: array<string, mixed>}|null  $selection  What a selection of "all" was made with
+     * @param  array{search: string, finds: array<string, string>, filters: array<string, mixed>, tab: string}|null  $selection  What a selection of "all" was made with
      */
     public function getCriteria(?array $selection = null): Criteria
     {
@@ -458,6 +476,7 @@ trait ReadsState
             order: $isReordering || ($sort === null && $this->defaultSort === null) ? $this->reorders : null,
             group: $group === null || $isReordering || ($found = $this->findGroup($group[0])) === null ? null : [$found, $group[1]],
             columns: [...$this->getSingleColumns(), ...$this->getDetails()],
+            tab: $this->getTab($selection['tab'] ?? null),
             mode: $this->pageMode,
             page: $this->state->getPage(),
             cursor: $this->state->getCursor(),
@@ -470,6 +489,16 @@ trait ReadsState
     public function getPages(): Paginator|CursorPaginator|Collection
     {
         return $this->pages ??= $this->getSource()->getRecords($this->getCriteria());
+    }
+
+    /**
+     * Whether someone asked for the records in this request.
+     *
+     * @internal
+     */
+    public function hasRecords(): bool
+    {
+        return $this->pages !== null;
     }
 
     /** @return list<Model> */
@@ -496,7 +525,7 @@ trait ReadsState
      *
      * @internal
      *
-     * @return array{all: bool, keys: list<string>, search: string, finds: array<string, string>, filters: array<string, mixed>, count: int}
+     * @return array{all: bool, keys: list<string>, search: string, finds: array<string, string>, filters: array<string, mixed>, tab: string, count: int}
      */
     public function getSelection(): array
     {
@@ -507,6 +536,7 @@ trait ReadsState
             'finds' => $selected['all'] ? $this->state->getFinds() : [],
             // Also a date or an enum, as the browser and the database write them.
             'filters' => $selected['all'] ? (array) json_decode((string) json_encode($this->getFilterValues()), true) : [],
+            'tab' => $selected['all'] ? $this->getTab()->name ?? '' : '',
             'count' => count($selected['keys']),
         ];
 
@@ -530,7 +560,7 @@ trait ReadsState
      *
      * @internal
      *
-     * @param  array{all: bool, keys: list<string>, search: string, finds: array<string, string>, filters: array<string, mixed>, count: int}  $selection
+     * @param  array{all: bool, keys: list<string>, search: string, finds: array<string, string>, filters: array<string, mixed>, tab: string, count: int}  $selection
      * @param  Closure(Collection<int, Model>): mixed  $each
      */
     public function eachSelected(array $selection, int $size, Closure $each): void

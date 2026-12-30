@@ -25,6 +25,8 @@ class CreateAction extends Action
     /** @var list<string> */
     private array $keeping = [];
 
+    private ?Closure $makes = null;
+
     protected function setUp(): void
     {
         $this->icon('add')->operation('create')->authorize('create');
@@ -39,6 +41,14 @@ class CreateAction extends Action
     {
         $this->createsAnother = $creates;
         $this->keeping = $keeping;
+
+        return $this;
+    }
+
+    /** @param  Closure  $make  Returns the new record to fill in and save, such as one that already belongs to something: fn () => $client->visits()->make() */
+    public function newRecordUsing(Closure $make): static
+    {
+        $this->makes = $make;
 
         return $this;
     }
@@ -82,7 +92,9 @@ class CreateAction extends Action
         $class = $this->getModel() ?? throw new LogicException('Duo: '.$this->describe().' needs to know what to make: ->model(Client::class).');
         $schema = $this->getSchema() ?? throw new LogicException('Duo: '.$this->describe().' has no ->schema() to fill in.');
 
-        return $schema->saveTo(new $class, $this->getData() ?? []);
+        $record = $this->makes === null ? new $class : $this->evaluate($this->makes);
+
+        return $record instanceof Model ? $schema->saveTo($record, $this->getData() ?? []) : throw new LogicException('Duo: the closure in newRecordUsing() of '.$this->describe().' has to return a record.');
     }
 
     protected function getDefaultSuccessMessage(): string|Notification|null

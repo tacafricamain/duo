@@ -92,6 +92,8 @@ final class Routes
             $page::routes($panel);
         }
 
+        self::resources($panel);
+
         foreach ($panel->getAuthenticatedRoutes() as $routes) {
             $routes($panel);
         }
@@ -101,19 +103,47 @@ final class Routes
         }
     }
 
+    private static function resources(Panel $panel): void
+    {
+        $pages = [];
+
+        foreach ($panel->getResources() as $resource) {
+            foreach (array_keys($resource::getPages()) as $page) {
+                $pages[] = [$resource, $page];
+            }
+        }
+
+        // The first route that fits is used, so "clients/create" has to come before "clients/{record}".
+        usort($pages, fn (array $a, array $b): int => substr_count($a[0]::getPathOf($a[1]), '{') <=> substr_count($b[0]::getPathOf($b[1]), '{'));
+
+        foreach ($pages as [$resource, $page]) {
+            $resource::routes($panel, $page);
+        }
+    }
+
     /** Laravel would silently use the last of two pages with the same address. */
     private static function checkAddresses(Panel $panel): void
     {
         $seen = [];
+        $check = function (string $path, string $who) use (&$seen, $panel): void {
+            // {client} and {record} fit the same addresses.
+            $place = (string) preg_replace('/\{[^}]*\}/', '{}', $path);
 
-        foreach ($panel->getPages() as $page) {
-            $path = $page::getPath();
-
-            if (isset($seen[$path])) {
-                throw new LogicException("Duo: {$page} and {$seen[$path]} have the same address, \"/{$path}\", in the panel \"{$panel->getId()}\". Give one of them another \$slug, or remove it from the panel.");
+            if (isset($seen[$place])) {
+                throw new LogicException("Duo: {$who} and {$seen[$place]} have the same address, \"/{$path}\", in the panel \"{$panel->getId()}\". Give one of them another \$slug, or remove it from the panel.");
             }
 
-            $seen[$path] = $page;
+            $seen[$place] = $who;
+        };
+
+        foreach ($panel->getResources() as $resource) {
+            foreach (array_keys($resource::getPages()) as $page) {
+                $check($resource::getPathOf($page), "{$resource} (\"{$page}\")");
+            }
+        }
+
+        foreach ($panel->getPages() as $page) {
+            $check($page::getPath(), $page);
         }
     }
 }

@@ -2,6 +2,7 @@
     "preset": "laravel",
     "exclude": ["prototypes/benchmark/vendor", "prototypes/storage"],
     "rules": {
-        "declare_strict_types": true
+        "declare_strict_types": true,
+        "phpdoc_types": { "groups": ["simple", "alias"] }
     }
 }

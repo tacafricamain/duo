@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Duo\Panels\Panel;
 use Duo\Panels\PanelRegistry;
+use Duo\Panels\Routing\Components;
 use Duo\Panels\Routing\Routes;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
@@ -28,6 +29,7 @@ function panel(Closure $describe): Panel
     $before = array_keys(Panel::all());
     app(PanelRegistry::class)->add(fn (): Panel => $describe(Panel::make('test')->path('test')));
     $panel = array_values(array_diff_key(Panel::all(), array_flip($before)))[0];
+    Components::register($panel);
     Routes::register($panel);
     Route::getRoutes()->refreshNameLookups();
 

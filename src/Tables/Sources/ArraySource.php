@@ -62,6 +62,7 @@ final class ArraySource implements Source
             'sort' => $criteria->sort === null ? null : $criteria->sort[0]->getName(),
             'descending' => ($criteria->sort[1] ?? 'asc') === 'desc',
             'filters' => $filters,
+            'tab' => $criteria->tab?->name,
             'page' => $criteria->page,
             'cursor' => $criteria->cursor,
             'perPage' => $criteria->perPage,
@@ -130,6 +131,10 @@ final class ArraySource implements Source
             foreach ($criteria->filters as [$filter, $state]) {
                 $records = $records->filter(fn (Model $record): bool => $filter->keeps($record, $state));
             }
+        }
+
+        if ($criteria->tab !== null && ! isset($asked['tab'])) {
+            $records = $records->filter($criteria->tab->keeps(...));
         }
 
         if ($criteria->sort !== null && ! isset($asked['sort'])) {

@@ -27,6 +27,12 @@ trait HasDialog
     /** @var array<array-key, Component|null|false>|Closure|null */
     private array|Closure|null $components = null;
 
+    /** @var (Closure(Schema): Schema)|null */
+    private ?Closure $describesSchema = null;
+
+    /** @var class-string<Schema> */
+    private string $schemaClass = Schema::class;
+
     /** @var int|array<string, int> */
     private int|array $columns = 1;
 
@@ -80,6 +86,40 @@ trait HasDialog
         $this->components = $components;
 
         return $this;
+    }
+
+    /**
+     * A whole form that something else describes, such as that of a resource, with its columns and hooks.
+     *
+     * @internal
+     *
+     * @template T of Schema
+     *
+     * @param  class-string<T>  $class
+     * @param  Closure(T): T  $describe
+     */
+    public function schemaFrom(string $class, Closure $describe): static
+    {
+        /** @var Closure(Schema): Schema $describe */
+        $this->schemaClass = $class;
+        $this->describesSchema = $describe;
+
+        return $this;
+    }
+
+    private function hasFields(): bool
+    {
+        return $this->components !== null || $this->describesSchema !== null;
+    }
+
+    /**
+     * Whether nobody said yet what happens when someone presses it.
+     *
+     * @internal
+     */
+    public function isBlank(): bool
+    {
+        return ! $this->hasFields() && $this->dialogContent === null && $this->url === null && $this->event === null && $this->work === null;
     }
 
     /** @param  int|array<string, int>  $columns  Columns for the fields. See the same setting of a form */
@@ -196,7 +236,7 @@ trait HasDialog
 
     public function hasDialog(): bool
     {
-        return $this->components !== null || $this->dialogContent !== null || $this->evaluate($this->confirms);
+        return $this->hasFields() || $this->dialogContent !== null || $this->evaluate($this->confirms);
     }
 
     /** What the dialog holds, while it is open. */
@@ -212,7 +252,7 @@ trait HasDialog
      */
     public function openSchema(object $livewire, string $name, string $path): Schema
     {
-        $schema = Schema::make()->attachTo($livewire, $name)->statePath($path)->columns($this->columns)
+        $schema = $this->schemaClass::make()->attachTo($livewire, $name)->statePath($path)->columns($this->columns)
             ->model($this->getRecordToFill() ?? $this->getModel())
             ->disabled($this->isReadOnly());
 
@@ -221,7 +261,11 @@ trait HasDialog
         $this->operation === null || $schema->operation($this->operation);
         $this->addHooks($schema);
 
-        return $schema->schema($this->components === null ? [] : (array) $this->evaluate($this->components));
+        return match (true) {
+            $this->components !== null => $schema->schema((array) $this->evaluate($this->components)),
+            $this->describesSchema !== null => ($this->describesSchema)($schema),
+            default => $schema->schema([]),
+        };
     }
 
     /** @return array<string, mixed>|null Null for those of the record */
@@ -265,7 +309,7 @@ trait HasDialog
 
     protected function getDefaultDialogTitle(): string
     {
-        return $this->components === null && $this->dialogContent === null ? $this->getLabel().'?' : $this->getLabel();
+        return $this->isQuestion() ? $this->getLabel().'?' : $this->getLabel();
     }
 
     protected function getDialogText(): ?string
@@ -281,7 +325,7 @@ trait HasDialog
     /** Whether the dialog only asks for a yes. */
     private function isQuestion(): bool
     {
-        return $this->components === null && $this->dialogContent === null;
+        return ! $this->hasFields() && $this->dialogContent === null;
     }
 
     protected function canSubmit(): bool
@@ -342,7 +386,7 @@ trait HasDialog
             $extra["submitDuoDialog('{$id}', '{$button}')"] = (string) $this->evaluate($text);
         }
 
-        $schema = $this->components === null ? null : $this->schema?->submits((string) $label, $extra)->view();
+        $schema = ! $this->hasFields() ? null : $this->schema?->submits((string) $label, $extra)->view();
         $content = $this->evaluate($this->dialogContent);
 
         return new DialogView(

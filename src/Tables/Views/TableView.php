@@ -11,12 +11,15 @@ use Duo\Actions\Views\GroupView;
 use Duo\Actions\Views\Stencil;
 use Duo\Forms\Form;
 use Duo\Schemas\Defaults;
+use Duo\Support\Format;
 use Duo\Support\Icon;
 use Duo\Tables\Columns\Column;
 use Duo\Tables\Columns\EditableColumn;
+use Duo\Tables\Sources\Criteria;
 use Duo\Tables\State;
 use Duo\Tables\Summary;
 use Duo\Tables\Table;
+use Duo\Tables\TableTab;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\Pagination\Paginator;
@@ -441,7 +444,7 @@ final class TableView
     /** Changes with the search and the filters. Then the browser forgets what was selected, because it may not be there any more. */
     public function matches(): string
     {
-        return hash('crc32b', (string) json_encode([$this->state->getSearch(), $this->state->getFinds(), $this->table->getFilterValues()]));
+        return hash('crc32b', (string) json_encode([$this->state->getSearch(), $this->state->getFinds(), $this->table->getFilterValues(), $this->table->getTab()?->name]));
     }
 
     public function selectionLimit(): ?int
@@ -520,6 +523,20 @@ final class TableView
     public function isNarrowed(): bool
     {
         return $this->once('narrowed', fn (): bool => $this->table->getCriteria()->isNarrowed());
+    }
+
+    /** @return list<TabView> The tabs above the table */
+    public function tabs(): array
+    {
+        return $this->once('tabs', function (): array {
+            $open = $this->table->getTab();
+
+            return array_map(function (TableTab $tab) use ($open): TabView {
+                $badge = $tab->isCounting() ? Format::number($this->table->getSource()->count(new Criteria(tab: $tab))) : $tab->getBadge();
+
+                return new TabView($tab->name, $tab->getLabel(), $tab->getIcon(), $badge === null ? null : (string) $badge, $tab->getBadgeTone(), $tab === $open, $this->change('tab', $tab->name));
+            }, $this->table->getTabs());
+        });
     }
 
     // --- Pages, groups and columns
@@ -678,8 +695,10 @@ final class TableView
         }
 
         $empty = $this->table->getEmptyState();
+        $tab = $this->table->getTab();
+        $title = $tab === null || $tab === ($this->table->getTabs()[0] ?? null) ? $empty['title'] ?? __('duo::tables.nothing_yet', ['label' => $this->label()]) : __('duo::tables.nothing_in_tab', ['label' => $this->label(), 'tab' => $tab->getLabel()]);
 
-        return [...$empty, 'title' => $empty['title'] ?? __('duo::tables.nothing_yet', ['label' => $this->label()]), 'actions' => new ActionList($this->table->getActions('empty'))];
+        return [...$empty, 'title' => $title, 'actions' => new ActionList($this->table->getActions('empty'))];
     }
 
     // --- Duo's own parts, for a view of your own

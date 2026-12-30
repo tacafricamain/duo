@@ -20,6 +20,7 @@ class {{ class }} extends PanelProvider
             ->seed('#0b57d0')
             ->pages([Dashboard::class])
             ->widgets([Welcome::class])
+            ->discoverResources()
             ->discoverPages()
             ->discoverWidgets()
             ->bottomBar([Dashboard::class]);

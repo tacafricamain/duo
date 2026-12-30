@@ -7,6 +7,7 @@ namespace Duo\Actions\Concerns;
 use Closure;
 use Duo\Actions\Stop;
 use Duo\Notifications\Notification;
+use Duo\Schemas\Defaults;
 use Duo\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,7 @@ trait HasSteps
     /** @var array<string, list<Closure>> */
     private array $hooks = [];
 
-    private bool $isTransaction = true;
+    private ?bool $isTransaction = null;
 
     private string|Closure|Notification|null $successMessage = null;
 
@@ -90,7 +91,14 @@ trait HasSteps
         return $this;
     }
 
-    /** Without this, everything that before(), action() and after() saved is taken back if one of them goes wrong. */
+    /** Everything that before(), action() and after() saved is taken back if one of them goes wrong. This is how it is, unless the panel says otherwise. */
+    public function databaseTransaction(bool $isTransaction = true): static
+    {
+        $this->isTransaction = $isTransaction;
+
+        return $this;
+    }
+
     public function withoutTransaction(): static
     {
         $this->isTransaction = false;
@@ -111,6 +119,18 @@ trait HasSteps
     public function successRedirect(string|Closure|null $url): static
     {
         $this->successRedirect = $url;
+
+        return $this;
+    }
+
+    /**
+     * The same, unless the action says itself where to go.
+     *
+     * @internal
+     */
+    public function fallbackRedirect(string|Closure $url): static
+    {
+        $this->successRedirect ??= $url;
 
         return $this;
     }
@@ -190,7 +210,7 @@ trait HasSteps
             return $result;
         };
 
-        return $this->isTransaction ? DB::connection($this->getConnectionName())->transaction($work) : $work();
+        return $this->isTransaction ?? app(Defaults::class)->transactions ? DB::connection($this->getConnectionName())->transaction($work) : $work();
     }
 
     /** What action() returned. */

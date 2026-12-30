@@ -101,6 +101,11 @@ final class Table implements Htmlable
 
     private ?string $defaultGroup = null;
 
+    /** @var list<TableTab> */
+    private array $tabs = [];
+
+    private ?string $defaultTab = null;
+
     /** @var array<'row'|'top'|'bulk'|'empty', list<Action|ActionGroup>> */
     private array $actions = ['row' => [], 'top' => [], 'bulk' => [], 'empty' => []];
 
@@ -155,6 +160,8 @@ final class Table implements Htmlable
     private ?string $view = null;
 
     private bool $exposesRecords = false;
+
+    private bool $asksPolicy = true;
 
     /** @var array<string, bool> */
     private array $allowed = [];
@@ -407,6 +414,25 @@ final class Table implements Htmlable
         if ($this->findGroup($group->name) === null) {
             $this->groups[] = $group;
         }
+
+        return $this;
+    }
+
+    /**
+     * Tabs above the table, each with a part of the records.
+     *
+     * @param  list<TableTab|null|false>  $tabs
+     * @param  string|null  $default  The name of the one that is open at first. Without it, the first one
+     * @return $this
+     */
+    public function tabs(array $tabs, ?string $default = null): self
+    {
+        $this->tabs = array_values(array_filter($tabs));
+        $this->defaultTab = $default;
+        $names = array_map(fn (TableTab $tab): string => $tab->name, $this->tabs);
+        $twice = array_diff_key($names, array_unique($names));
+        $twice === [] || throw new InvalidArgumentException("Duo: the table {$this->name}() has two tabs called \"".reset($twice).'".');
+        $default === null || in_array($default, $names, true) || throw new InvalidArgumentException("Duo: the table {$this->name}() has no tab \"{$default}\". It has: ".implode(', ', $names).'.');
 
         return $this;
     }
@@ -720,6 +746,20 @@ final class Table implements Htmlable
         return $this;
     }
 
+    /**
+     * Everyone who sees the table may do what is in it, whatever the policy says. For a resource with $needsPolicy = false.
+     *
+     * @internal
+     *
+     * @return $this
+     */
+    public function withoutPolicy(): self
+    {
+        $this->asksPolicy = false;
+
+        return $this;
+    }
+
     // --- Asking
 
     public function getName(): string
@@ -849,6 +889,12 @@ final class Table implements Htmlable
         return $this->groups;
     }
 
+    /** @return list<TableTab> Those that this user may see */
+    public function getTabs(): array
+    {
+        return array_values(array_filter($this->tabs, fn (TableTab $tab): bool => $tab->isVisible()));
+    }
+
     /** @internal One that someone can see, so that nobody changes what is hidden from them. */
     public function findEditableColumn(string $name): ?EditableColumn
     {
@@ -888,6 +934,29 @@ final class Table implements Htmlable
         return $actions;
     }
 
+    /**
+     * Every action there is, also those in a group.
+     *
+     * @internal
+     *
+     * @param  'row'|'top'|'bulk'|'empty'|null  $kind  Only those
+     * @return list<Action>
+     */
+    public function getAllActions(?string $kind = null): array
+    {
+        return array_merge(...array_map(Finder::flatten(...), array_values($kind === null ? $this->actions : [$this->actions[$kind]])));
+    }
+
+    /**
+     * Whether something was said about a click on a row.
+     *
+     * @internal
+     */
+    public function hasRowClick(): bool
+    {
+        return $this->rowUrl !== null || $this->rowAction !== null;
+    }
+
     public function hasInlineActions(): bool
     {
         return $this->hasInlineActions;
@@ -912,7 +981,13 @@ final class Table implements Htmlable
      */
     public function allows(string $ability, Model $record, string $asker): bool
     {
-        return $this->allowed["{$ability} {$record->getKey()}"] ??= Guard::of($asker, $record::class, $ability)->for($record)->isAllowed();
+        return ! $this->asksPolicy || $this->allowed["{$ability} {$record->getKey()}"] ??= Guard::of($asker, $record::class, $ability)->for($record)->isAllowed();
+    }
+
+    /** @internal */
+    public function isAskingPolicy(): bool
+    {
+        return $this->asksPolicy;
     }
 
     /** @return array{string, string} */
@@ -1087,7 +1162,7 @@ final class Table implements Htmlable
         $ability = $this->getReorderAbility();
 
         // Who may update one record isn't known yet. That is asked when someone moves it.
-        return $ability === 'update' || Guard::of("The table {$this->name}() with ->reorderable()", $this->getModel(), $ability)->isAllowed();
+        return $ability === 'update' || (is_string($ability) && ! $this->asksPolicy) || Guard::of("The table {$this->name}() with ->reorderable()", $this->getModel(), $ability)->isAllowed();
     }
 
     private function getReorderAbility(): bool|string|Closure

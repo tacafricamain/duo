@@ -58,6 +58,23 @@ trait HasRecord
         return $this;
     }
 
+    /**
+     * The record of the page around it, unless the action has one or is about something else.
+     *
+     * @internal
+     *
+     * @param  Closure(): ?Model  $record
+     * @param  class-string<Model>  $model
+     */
+    public function aboutRecord(Closure $record, string $model, ?string $label = null): static
+    {
+        if ($this->record === null && ($this->model === null || is_a($model, $this->model, true))) {
+            $this->record = $record;
+        }
+
+        return $this->about($model, $label);
+    }
+
     /** What people call such a record, for texts like "Delete client?". Without it: the name of the class. */
     public function modelLabel(string|Closure|null $label): static
     {

@@ -7,17 +7,22 @@ namespace Duo\Panels\Panel;
 use Duo\Panels\Discovery\Discovery;
 use Duo\Panels\Discovery\Manifest;
 use Duo\Panels\Pages\Page;
+use Duo\Panels\Resources\Pages\ResourcePage;
+use Duo\Panels\Resources\Resource;
 use Duo\Widgets\Widget;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
 /**
- * The pages and widgets of a panel: listed by hand, or found in a folder.
+ * The resources, pages and widgets of a panel: listed by hand, or found in a folder.
  *
- * @phpstan-type Contents array{pages: list<class-string<Page>>, widgets: list<class-string<Widget>>, components: list<class-string<Component>>}
+ * @phpstan-type Contents array{resources: list<class-string<Resource>>, pages: list<class-string<Page>>, widgets: list<class-string<Widget>>, components: list<class-string<Component>>}
  */
 trait HasContents
 {
+    /** @var list<class-string<Resource>> */
+    private array $resources = [];
+
     /** @var list<class-string<Page>> */
     private array $pages = [];
 
@@ -27,11 +32,19 @@ trait HasContents
     /** @var list<class-string<Component>> */
     private array $components = [];
 
-    /** @var list<array{kind: 'pages'|'widgets'|'components', extends: class-string, name: string, in: ?string, for: ?string}> */
+    /** @var list<array{kind: 'resources'|'pages'|'widgets'|'components', extends: class-string, name: string, in: ?string, for: ?string}> */
     private array $folders = [];
 
     /** @var Contents|null */
     private ?array $contents = null;
+
+    /** @param  list<class-string<Resource>>  $resources */
+    public function resources(array $resources): self
+    {
+        $this->resources = [...$this->resources, ...$resources];
+
+        return $this;
+    }
 
     /** @param  list<class-string<Page>>  $pages */
     public function pages(array $pages): self
@@ -57,6 +70,12 @@ trait HasContents
         return $this;
     }
 
+    /** Finds resources in app/Duo/Admin/Resources, or in a folder of yours. */
+    public function discoverResources(?string $in = null, ?string $for = null): self
+    {
+        return $this->discover('resources', Resource::class, 'Resources', $in, $for);
+    }
+
     /** Finds pages in app/Duo/Admin/Pages, or in a folder of yours. Clusters may be among them. */
     public function discoverPages(?string $in = null, ?string $for = null): self
     {
@@ -77,6 +96,12 @@ trait HasContents
     public function discoverLivewireComponents(?string $in = null, ?string $for = null): self
     {
         return $this->discover('components', Component::class, 'Livewire', $in, $for);
+    }
+
+    /** @return list<class-string<Resource>> */
+    public function getResources(): array
+    {
+        return $this->contents()['resources'];
     }
 
     /** @return list<class-string<Page>> */
@@ -100,7 +125,7 @@ trait HasContents
     /** @return Contents Looks in the folders, also when there is a saved list. */
     public function findContents(): array
     {
-        $found = ['pages' => $this->pages, 'widgets' => $this->widgets, 'components' => $this->components];
+        $found = ['resources' => $this->resources, 'pages' => $this->pages, 'widgets' => $this->widgets, 'components' => $this->components];
 
         $panel = Str::studly($this->id);
 
@@ -109,6 +134,9 @@ trait HasContents
             $for ??= app()->getNamespace()."Duo\\{$panel}\\{$name}";
             $found[$kind] = [...$found[$kind], ...Discovery::classes($in, $for, $extends)];
         }
+
+        // Those have their address from their resource, wherever the file is.
+        $found['pages'] = array_filter($found['pages'], fn (string $page): bool => ! is_subclass_of($page, ResourcePage::class));
 
         /** @var Contents */
         return array_map(fn (array $classes): array => array_values(array_unique($classes)), $found);
@@ -120,14 +148,15 @@ trait HasContents
         if ($this->contents === null) {
             /** @var Contents|null $saved */
             $saved = app(Manifest::class)->contents($this->id);
-            $this->contents = $saved ?? $this->findContents();
+            // A list that an older version saved doesn't have all kinds.
+            $this->contents = isset($saved['resources']) ? $saved : $this->findContents();
         }
 
         return $this->contents;
     }
 
     /**
-     * @param  'pages'|'widgets'|'components'  $kind
+     * @param  'resources'|'pages'|'widgets'|'components'  $kind
      * @param  class-string  $extends
      */
     private function discover(string $kind, string $extends, string $name, ?string $in, ?string $for): self

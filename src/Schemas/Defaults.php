@@ -14,4 +14,7 @@ final class Defaults
 
     /** Whether going to another page keeps this one open until the next is there, as with wire:navigate. */
     public bool $navigates = false;
+
+    /** Whether everything that an action or a page saves is taken back if a part of it goes wrong. */
+    public bool $transactions = true;
 }
