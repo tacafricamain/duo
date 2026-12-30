@@ -10,5 +10,5 @@
         "noEmit": true,
         "skipLibCheck": true
     },
-    "include": ["resources/ts", "tests/Browser", "playwright.config.ts"]
+    "include": ["resources/ts", "tests/Browser", "tests/QuickStart", "playwright.config.ts"]
 }

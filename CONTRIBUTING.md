@@ -23,6 +23,7 @@ The demo app is then at http://127.0.0.1:8000. It is a gallery of every componen
 | `composer format` | Fixes the code style |
 | `npm run types` | TypeScript |
 | `npm run test:browser` | Browser tests. First run `npx playwright install chromium`, `npm run build` and `composer build` |
+| `npm run test:quick-start` | The whole way from a new Laravel app to a resource in a browser. It makes the app in a temporary folder. First run `npm run build` |
 | `composer bench -- --check` | Whether tables are as fast as they should be, next to the same table in Filament. First run `composer install --working-dir=prototypes/benchmark` |
 | `composer bench:million -- --check` | The same for a million records. Needs 500 MB of memory |
 | `npm run test:screenshots` | Whether the gallery still looks the same. Add `-- --update-snapshots` before your change, and leave it out after |

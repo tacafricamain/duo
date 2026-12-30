@@ -144,6 +144,54 @@ jobs:
             server.log
           retention-days: 7
 
+  # A new Laravel app, Duo installed as the documentation says, and one resource, used in a real browser.
+  # Each version of PHP and each database once: the job "tests" has all combinations.
+  quick-start:
+    name: Quick start on PHP ${{ matrix.php }}, ${{ matrix.db }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.3', db: sqlite, port: '' }
+          - { php: '8.4', db: mysql, port: '3306' }
+          - { php: '8.5', db: mariadb, port: '3307' }
+          - { php: '8.5', db: pgsql, port: '5432' }
+    services:
+      mysql:
+        image: mysql:8.0
+        env: { MYSQL_ALLOW_EMPTY_PASSWORD: 'yes', MYSQL_DATABASE: duo_test }
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-timeout=5s --health-retries=20
+      mariadb:
+        image: mariadb:10.6
+        env: { MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes', MARIADB_DATABASE: duo_test }
+        ports: ['3307:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+      pgsql:
+        image: postgres:15
+        env: { POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: duo_test }
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready -U postgres" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with: { php-version: '${{ matrix.php }}', extensions: 'intl, pdo_sqlite, pdo_mysql, pdo_pgsql', coverage: none, ini-values: 'opcache.jit=disable, opcache.jit_buffer_size=0' }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: '24', cache: npm }
+      - run: npm ci && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:quick-start
+        env:
+          DB_CONNECTION: ${{ matrix.db }}
+          DB_HOST: 127.0.0.1
+          DB_PORT: ${{ matrix.port }}
+          DB_DATABASE: ${{ matrix.db != 'sqlite' && 'duo_test' || '' }}
+          DB_USERNAME: ${{ matrix.db == 'pgsql' && 'postgres' || 'root' }}
+          DB_PASSWORD: ''
+
   # Takes pictures of the gallery before and after the change. If it fails, look at them in the report:
   # the change may be exactly what was intended.
   screenshots:

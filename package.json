@@ -13,6 +13,7 @@
         "types": "tsc",
         "check:release": "node scripts/check-release.mjs",
         "test:browser": "playwright test --project=browser",
+        "test:quick-start": "node scripts/quick-start.mjs",
         "test:screenshots": "playwright test --project=screenshots"
     },
     "devDependencies": {

@@ -308,7 +308,7 @@ class ClientResource extends Resource
                 TextColumn::make('created_at')->since()->sortable(),
             ])
             ->filters([SelectFilter::make('status')->options(ClientStatus::class)])
-            ->recordActions([EditAction::make(), DeleteAction::make()])
+            ->rowActions([EditAction::make(), DeleteAction::make()])
             ->bulkActions([DeleteBulkAction::make()]);
     }
 }
@@ -318,30 +318,29 @@ class ClientResource extends Resource
 
 ### The same screen, written by hand
 
-After `php artisan duo:eject ClientResource table`:
+After `php artisan duo:eject Client table`, a file with this in it is in your app, and in use:
 
 ```blade
-<x-duo::page :title="$this->tableView()->heading">
-    <x-duo::search wire:model.live.debounce.300ms="search" wire:island="table" />
+<section id="{{ $table->id }}" wire:key="{{ $table->id }}" class="duo-stack">
+    <x-duo::search :label="$table->placeholder()" wire:model.live.debounce.300ms="{{ $table->path('search') }}" />
 
-    @island(name: 'table', with: ['table' => $this->tableView()])
-        <x-duo::list>
-            @foreach ($table->rows as $row)
-                <x-duo::list-row :href="$row->url" :avatar="$row->avatar">
-                    {{ $row->cell('name') }}
-                    <x-slot:secondary>{{ $row->cell('phone') }}</x-slot:secondary>
-                    <x-slot:status>{{ $row->status }}</x-slot:status>
-                    <x-slot:end><x-duo::actions :actions="$row->actions" /></x-slot:end>
-                </x-duo::list-row>
-            @endforeach
-        </x-duo::list>
+    <div class="duo-grid">
+        @foreach ($table->rows() as $row)
+            <x-duo::card wire:key="{{ $row->key }}">
+                <h2><a class="duo-link" href="{{ $row->url() }}" wire:navigate>{{ $row->cell('name') }}</a></h2>
+                <x-duo::details>
+                    <x-duo::detail label="Phone">{{ $row->cell('phone') }}</x-duo::detail>
+                </x-duo::details>
+                <div class="duo-row">{{ $row->actions() }}</div>
+            </x-duo::card>
+        @endforeach
+    </div>
 
-        <x-duo::pagination :pages="$table->pages" />
-    @endisland
-</x-duo::page>
+    {{ $table->pagination() }}
+</section>
 ```
 
-Search, filters, policies, tenant scoping and dialogs still come from `ClientResource`. The `@island` part is what gets redrawn when someone searches or sorts. `cell()` returns only what this user may see; a table can hand over whole records with `exposeRecords()`.
+Search, filters, policies, tenant scoping and dialogs still come from `ClientResource`. `cell()` returns only what this user may see; a table can hand over whole records with `exposeRecords()`. [More](docs/resources/own-view.md)
 
 ### Commands
 
@@ -569,20 +568,22 @@ All four worked. Results, measurements and what changed: [docs/PROTOTYPE-FINDING
 
 **Goal:** the quick-start test passes, and we release an alpha.
 
-- [ ] 6.1 `Resource`: model, labels, icon, navigation, slug, scoped query, record title, policies.
-- [ ] 6.2 Pages: list, create, edit, view. Also a single-page "manage" version that uses dialogs only.
-- [ ] 6.3 Page lifecycle hooks, data changes before filling and saving, redirects, custom notifications, database transactions.
-- [ ] 6.4 Tabs above the list with their own queries and badges.
-- [ ] 6.5 Singular resources (one record, such as company settings), and nested resources under a parent.
-- [ ] 6.6 Custom resource pages and sub-navigation per record. Previous and next record.
-- [ ] 6.7 `make:duo-resource` with `--generate`: reads the database columns, casts, enums and relations, and writes sensible fields, columns and filters. Options for simple, view page, soft deletes and separate form and table classes.
-- [ ] 6.8 The generator also writes a policy if there is none, and a test file.
-- [ ] 6.9 `duo:eject` for list, form and view screens.
-- [ ] 6.10 Test helpers for pages, forms, tables, actions and notifications.
-- [ ] 6.11 The quick-start test in CI, run in a real browser at phone and laptop size.
-- [ ] 6.12 Docs: installation, first resource, forms, tables, actions, ejecting a screen.
+- [x] 6.1 `Resource`: model, labels, icon, navigation, slug, scoped query, record title, policies.
+- [x] 6.2 Pages: list, create, edit, view. Also a single-page "manage" version that uses dialogs only.
+- [x] 6.3 Page lifecycle hooks, data changes before filling and saving, redirects, custom notifications, database transactions.
+- [x] 6.4 Tabs above the list with their own queries and badges.
+- [x] 6.5 Singular resources (one record, such as company settings), and nested resources under a parent.
+- [x] 6.6 Custom resource pages and sub-navigation per record. Previous and next record.
+- [x] 6.7 `make:duo-resource` with `--generate`: reads the database columns, casts, enums and relations, and writes sensible fields, columns and filters. Options for simple, view page, soft deletes and separate form and table classes.
+- [x] 6.8 The generator also writes a policy if there is none, and a test file.
+- [x] 6.9 `duo:eject` for list, form and view screens.
+- [x] 6.10 Test helpers for pages, forms, tables, actions and notifications.
+- [x] 6.11 The quick-start test in CI, run in a real browser at phone and laptop size.
+- [x] 6.12 Docs: installation, first resource, forms, tables, actions, ejecting a screen.
 
 **Done when:** the quick-start test is green on all supported PHP versions and databases, someone who has never seen Duo completes it from the docs alone, and a real internal panel runs on it. **Release `0.1` alpha.**
+
+**Result:** built. The quick-start test is a [script](scripts/quick-start.mjs) that makes a new Laravel app, follows the documentation and uses the panel in a browser. CI runs it with each PHP version and each database once. Two things from the list above need people, and are still open: someone who has never seen Duo, and a real panel. The alpha waits for those.
 
 ### Phase 7: Advanced fields
 
