@@ -24,6 +24,8 @@ use Duo\Schemas\Defaults;
 use Duo\Schemas\LivewireHooks;
 use Duo\Support\Appearance;
 use Duo\Tables\CachedColumnChoices;
+use Duo\Tables\Commands\MakeColumnCommand;
+use Duo\Tables\Commands\MakeTableCommand;
 use Duo\Tables\Contracts\ColumnChoices;
 use Duo\Tables\LivewireHooks as TableHooks;
 use Duo\Ui\Commands\IconCommand;
@@ -106,6 +108,8 @@ final class DuoServiceProvider extends ServiceProvider
             Commands\MakeWidgetCommand::class,
             Commands\MakeUserCommand::class,
             MakeFieldCommand::class,
+            MakeTableCommand::class,
+            MakeColumnCommand::class,
             Commands\OptimizeCommand::class,
             Commands\OptimizeClearCommand::class,
         ]);

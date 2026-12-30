@@ -1,0 +1,4 @@
+@php
+    $full = max(0, min($most, (int) $state));
+@endphp
+<span role="img" aria-label="{{ $full }} / {{ $most }}">{{ str_repeat('★', $full) }}{{ str_repeat('☆', $most - $full) }}</span>

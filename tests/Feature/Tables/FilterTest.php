@@ -96,8 +96,8 @@ it('has filters of its own, with a query and fields', function () use ($with): v
 
     expect(column(choose($page, 'filters.rich', true)))->toBe(['Bola'])
         ->and(shown($page))->toContain('Owes money')
-        ->and(column(choose(choose($page, 'filters.rich', false), 'filters.letters.start', 'a')))->toBe(['Amaka'])
-        ->and(shown($page))->toContain('Starts with a');
+        ->and(column(choose(choose($page, 'filters.rich', false), 'filters.letters.start', 'A')))->toBe(['Amaka'])
+        ->and(shown($page))->toContain('Starts with A');
 });
 
 it('keeps an "or" in one filter apart from the others', function () use ($with): void {

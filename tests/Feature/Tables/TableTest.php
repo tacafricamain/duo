@@ -6,6 +6,7 @@ use Duo\Tables\Columns\TextColumn;
 use Duo\Tables\PageMode;
 use Duo\Tables\Table;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\Cursor;
 use Livewire\Exceptions\MethodNotFoundException;
 use Workbench\App\Models\Client;
 use Workbench\App\Models\Doctor;
@@ -107,6 +108,20 @@ it('searches in json, in more columns, with a closure and in one column', functi
 
 // --- Sorting
 
+it('finds text in numbers, dates and lists, whatever the case', function (string $column, string $search, array $found): void {
+    client('Ada', ['balance' => 1250.5, 'born_on' => '1990-04-12', 'languages' => ['Igbo', 'Hausa'], 'settings' => ['city' => 'Jos']]);
+    client('Bola', ['balance' => 80, 'born_on' => '2001-12-25', 'languages' => ['Tiv'], 'settings' => ['city' => 'Lagos']]);
+
+    $page = table(fn (Table $table) => $table->query(Client::class)->columns([TextColumn::make('name'), TextColumn::make($column)->searchable()]));
+
+    expect(column($page->set('duoTables.table.search', $search)))->toBe($found);
+})->with([
+    'a number' => ['balance', '125', ['Ada']],
+    'a date' => ['born_on', '2001-12', ['Bola']],
+    'a list' => ['languages', 'IGBO', ['Ada']],
+    'inside json' => ['settings.city', 'lAGOS', ['Bola']],
+]);
+
 it('sorts, also by a relationship, and goes back to the first order', function () use ($clients): void {
     $page = table($clients);
 
@@ -115,7 +130,7 @@ it('sorts, also by a relationship, and goes back to the first order', function (
         ->and(shown($page))->toContain('aria-sort="ascending"', "\$set('duoTables.table.sort', '-name')")
         ->and(column(choose($page, 'sort', '-name')))->toBe(['Chidi Okafor', 'Bola Ade', 'Amaka Eze'])
         ->and(shown($page))->toContain('aria-sort="descending"', "\$set('duoTables.table.sort', '')")
-        ->and(column(choose($page, 'sort', '-doctor.name')))->toBe(['Chidi Okafor', 'Amaka Eze', 'Bola Ade'])
+        ->and(column(choose($page, 'sort', '-doctor.name')))->toBe(inOrder(['Bola Ade'], ['Chidi Okafor', 'Amaka Eze'], isDescending: true))
         ->and(column(choose($page, 'sort', '')))->toBe(['Chidi Okafor', 'Amaka Eze', 'Bola Ade']);
 });
 
@@ -137,7 +152,7 @@ it('sorts by a default, by another column and with a closure', function (): void
     expect(column($page))->toBe(['Chidi Okafor', 'Bola Ade', 'Amaka Eze'])
         ->and(shown($page))->toContain('aria-sort="descending"', "\$set('duoTables.table.sort', 'name')")
         ->and(column(choose($page, 'sort', 'phone')))->toBe(['Amaka Eze', 'Bola Ade', 'Chidi Okafor'])
-        ->and(column(choose($page, 'sort', 'email')))->toBe(['Chidi Okafor', 'Amaka Eze', 'Bola Ade']);
+        ->and(column(choose($page, 'sort', 'email')))->toBe(inOrder(['Bola Ade'], ['Chidi Okafor', 'Amaka Eze'], isDescending: true));
 });
 
 it('says why it can\'t sort by many', function (): void {
@@ -199,6 +214,38 @@ it('can go through a very long table with a cursor', function () use ($many): vo
     expect(column(choose($page, 'page', $next())))->toHaveCount(10)->and(column($page)[0])->toBe('Client 11')
         ->and(column(choose($page, 'page', $next())))->toHaveCount(5)
         ->and(column(choose($page, 'page', 'made up')))->toHaveCount(10);
+});
+
+it('goes through records without a value with a cursor, both ways', function (string $sort): void {
+    foreach (['A' => 3, 'B' => null, 'C' => 1, 'D' => null, 'E' => 3, 'F' => null, 'G' => 2] as $name => $balance) {
+        client($name, ['balance' => $balance]);
+    }
+
+    $describe = fn (PageMode $mode, int $perPage) => fn (Table $table) => $table->query(Client::class)->pages($mode)->perPage($perPage, [$perPage])->columns([TextColumn::make('name')->sortable(), TextColumn::make('balance')->sortable()]);
+    $all = column(choose(table($describe(PageMode::None, 99)), 'sort', $sort));
+    $page = choose(table($describe(PageMode::Cursor, 2)), 'sort', $sort);
+    $turn = function (string $to) use ($page): bool {
+        $isThere = preg_match("/set\('duoTables\.table\.page', '([^']+)'\)\"\s+aria-label=\"{$to}/", shown($page), $found) === 1;
+
+        return $isThere && choose($page, 'page', $found[1]) !== null;
+    };
+
+    for ($forwards = [column($page)]; $turn('Next');) {
+        $forwards[] = column($page);
+    }
+
+    for ($backwards = [column($page)]; $turn('Previous');) {
+        array_unshift($backwards, column($page));
+    }
+
+    expect($all)->toHaveCount(10)->and(array_merge(...$forwards))->toBe($all)->and($backwards)->toBe($forwards);
+})->with(['balance', '-balance', 'name', '-name']);
+
+it('starts again if a cursor belongs to another order', function () use ($many): void {
+    $cursor = (new Cursor(['clients.balance' => ['x'], 'clients.id' => 1]))->encode();
+
+    expect(column(choose(table($many(25, PageMode::Cursor)), 'page', $cursor))[0])->toBe('Client 01')
+        ->and(fn () => choose(table(fn (Table $table) => $table->query(Client::class)->pages(PageMode::Cursor)->columns([TextColumn::make('programs_count')->counts('programs')->sortable()])), 'sort', 'programs_count'))->toThrow('its own columns');
 });
 
 it('can show everything at once', function () use ($many): void {

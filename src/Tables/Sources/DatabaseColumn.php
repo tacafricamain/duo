@@ -111,7 +111,7 @@ final class DatabaseColumn
     }
 
     /** @param  Builder<Model>  $query */
-    private static function isAlias(Builder $query, string $column): bool
+    public static function isAlias(Builder $query, string $column): bool
     {
         foreach ($query->getQuery()->columns ?? [] as $selected) {
             $text = $selected instanceof Expression ? (string) $selected->getValue($query->getGrammar()) : (string) $selected;

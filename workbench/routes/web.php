@@ -7,6 +7,7 @@ use Workbench\App\Clients;
 use Workbench\App\Livewire\ClientForm;
 use Workbench\App\Livewire\ClientList;
 use Workbench\App\Livewire\ClientWizard;
+use Workbench\App\Livewire\DoctorForm;
 use Workbench\App\Livewire\EveryAction;
 use Workbench\App\Livewire\EveryField;
 use Workbench\App\Livewire\EveryTable;
@@ -22,6 +23,7 @@ Route::livewire('/actions/clients', ClientList::class);
 
 Route::livewire('/tables/every', EveryTable::class);
 Route::livewire('/tables/visits', VisitList::class);
+Route::livewire('/tables/doctor/{doctor}', DoctorForm::class);
 
 Route::livewire('/forms/fields', EveryField::class);
 Route::livewire('/forms/wizard', ClientWizard::class);

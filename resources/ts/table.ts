@@ -272,6 +272,12 @@ document.addEventListener('input', (event) => {
     if (cell) unsaved.add(cell);
 });
 
+// Enter in a table that is in a form would save that form.
+document.addEventListener('keydown', (event) => {
+    const input = near<HTMLInputElement>(event, '[data-duo-table] input');
+    if (event.key === 'Enter' && !event.isComposing && input?.form?.contains(tableOf(input))) event.preventDefault();
+});
+
 document.addEventListener('keydown', (event) => {
     const cell = cellOf(event);
 

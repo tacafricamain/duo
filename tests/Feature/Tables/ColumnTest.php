@@ -81,7 +81,7 @@ it('writes values in their own way', function (Column $column, array $client, st
     'a word for nothing' => [fn () => TextColumn::make('phone')->placeholder('No phone'), [], 'No phone'],
     'a value for nothing' => [fn () => TextColumn::make('phone')->default('0'), [], '0'],
     'zero' => [fn () => TextColumn::make('balance')->number(), ['balance' => 0], '0'],
-    'your own' => [fn () => TextColumn::make('phone')->state(fn (Client $record): string => "Client {$record->id}"), [], 'Client 1'],
+    'your own' => [fn () => TextColumn::make('phone')->state(fn (Client $record): string => "Client of {$record->created_at->year}"), ['created_at' => '2026-01-02'], 'Client of 2026'],
     'with a description' => [fn () => TextColumn::make('phone')->description('At home'), ['phone' => '234'], '234At home'],
 ]);
 
@@ -152,7 +152,7 @@ it('has more about a record behind an arrow', function (): void {
     client('Ada', ['notes' => 'Afraid of needles']);
     $page = table(fn (Table $table) => $table->query(Client::class)->columns([TextColumn::make('name')])->details([TextColumn::make('notes')]));
 
-    expect(html($page))->toContain('data-duo-details aria-expanded="false"', 'Afraid of needles', 'data-duo-details-of="1" hidden');
+    expect(html($page))->toContain('data-duo-details aria-expanded="false"', 'Afraid of needles', 'data-duo-details-of="'.keyOf(1).'" hidden');
 });
 
 // --- A view of your own

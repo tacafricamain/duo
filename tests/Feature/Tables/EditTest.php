@@ -36,10 +36,10 @@ $table = fn (Table $table): Table => $table->query(Client::class)->columns([
     CheckboxColumn::make('wants_mail'),
 ]);
 
-/** Changes a cell as the browser does, and returns what is wrong with it. */
-function save(Testable $page, int|string $key, string $column, mixed $value, string $table = 'table'): ?string
+/** Changes a cell of the first, second … record as the browser does, and returns what is wrong with it. */
+function save(Testable $page, int $place, string $column, mixed $value, string $table = 'table'): ?string
 {
-    return $page->call('saveDuoCell', $table, (string) $key, $column, $value)->effects['returns'][0] ?? null;
+    return $page->call('saveDuoCell', $table, keyOf($place), $column, $value)->effects['returns'][0] ?? null;
 }
 
 // --- Cells that can be changed
@@ -52,8 +52,8 @@ it('changes a cell at once', function () use ($table): void {
         ->and(save($page, 1, 'kind', 'company'))->toBeNull()
         ->and(save($page, 1, 'is_active', false))->toBeNull()
         ->and(save($page, 1, 'wants_mail', true))->toBeNull()
-        ->and(Client::first()->only(['phone', 'is_active', 'wants_mail']))->toBe(['phone' => '0803', 'is_active' => false, 'wants_mail' => true])
-        ->and(Client::first()->kind)->toBe(ClientKind::Company)
+        ->and(Client::orderBy('id')->first()->only(['phone', 'is_active', 'wants_mail']))->toBe(['phone' => '0803', 'is_active' => false, 'wants_mail' => true])
+        ->and(Client::orderBy('id')->first()->kind)->toBe(ClientKind::Company)
         // The rest of the list may depend on it.
         ->and(rows($page))->toHaveCount(4);
 });
@@ -65,7 +65,7 @@ it('checks what someone fills in', function () use ($table): void {
         ->and(save($page, 1, 'phone', ''))->toContain('required')
         ->and(save($page, 1, 'phone', ['x']))->not->toBeNull()
         ->and(save($page, 1, 'kind', 'robot'))->not->toBeNull()
-        ->and(Client::first()->phone)->toBeNull()
+        ->and(Client::orderBy('id')->first()->phone)->toBeNull()
         ->and($page->effects['islandFragments'] ?? [])->toBe([])
         ->and($page->effects)->not->toHaveKey('html');
 });
@@ -87,7 +87,7 @@ it('asks the policy, and shows only the value if the answer is no', function () 
 
     expect(substr_count(html($page), 'data-duo-cell="phone"'))->toBe(3)
         ->and(save($page, 1, 'phone', '1'))->not->toBeNull()
-        ->and(Client::first()->phone)->toBeNull();
+        ->and(Client::orderBy('id')->first()->phone)->toBeNull();
 });
 
 it('can\'t be changed when the table is read only', function () use ($table): void {
@@ -113,7 +113,7 @@ it('saves in your own way, with something before and after', function (): void {
     });
     save($page, 1, 'phone', '1');
 
-    expect($done)->toBe(['before 1', 'after +1'])->and(Client::first()->phone)->toBe('+1');
+    expect($done)->toBe(['before 1', 'after +1'])->and(Client::orderBy('id')->first()->phone)->toBe('+1');
 });
 
 it('says which column wants to know, if there is no policy', function (): void {
@@ -130,37 +130,37 @@ it('moves a record to another place', function () use ($programs): void {
     choose($page, 'reorders', 1);
 
     // With more on the page than before, because a record can only be moved among those.
-    expect(column($page))->toHaveCount(4)->and(html($page))->toContain('wire:sort="moveDuoRecord(\'table\', $item, $position)"', 'wire:sort:item="1"')
-        ->and(column($page->call('moveDuoRecord', 'table', '4', 1)))->toBe(['Program Chidi', 'Program Dayo', 'Program Amaka', 'Program Bola'])
+    expect(column($page))->toHaveCount(4)->and(html($page))->toContain('wire:sort="moveDuoRecord(\'table\', $item, $position)"', 'wire:sort:item="'.keyOf(1, Program::class).'"')
+        ->and(column($page->call('moveDuoRecord', 'table', keyOf(4, Program::class), 1)))->toBe(['Program Chidi', 'Program Dayo', 'Program Amaka', 'Program Bola'])
         ->and(Program::orderBy('sort')->pluck('sort')->all())->toBe([1, 2, 3, 4])
-        ->and(column($page->call('moveDuoRecord', 'table', '1', 99)))->toBe(['Program Dayo', 'Program Amaka', 'Program Bola', 'Program Chidi']);
+        ->and(column($page->call('moveDuoRecord', 'table', keyOf(1, Program::class), 99)))->toBe(['Program Dayo', 'Program Amaka', 'Program Bola', 'Program Chidi']);
 });
 
 it('gives records a number if they have none yet', function () use ($programs): void {
     Program::query()->update(['sort' => 0]);
     $page = choose(table($programs), 'reorders', 1);
 
-    expect(column($page->call('moveDuoRecord', 'table', '3', 0)))->toBe(['Program Bola', 'Program Chidi', 'Program Amaka', 'Program Dayo'])
+    expect(column($page->call('moveDuoRecord', 'table', keyOf(3, Program::class), 0)))->toBe(['Program Bola', 'Program Chidi', 'Program Amaka', 'Program Dayo'])
         ->and(Program::orderBy('sort')->pluck('sort')->all())->toBe([1, 2, 3, 4]);
 });
 
 it('keeps the order in the table between two records', function (): void {
-    $client = Client::first();
-    $client->programs()->attach([1, 2, 3]);
+    $client = Client::orderBy('id')->first();
+    $client->programs()->attach(Program::orderBy('id')->limit(3)->pluck('id'));
     $page = table(fn (Table $table) => $table->query(fn () => $client->programs())->columns([TextColumn::make('name')])->reorderable('place', authorize: true));
     choose($page, 'reorders', 1);
 
-    expect(column($page->call('moveDuoRecord', 'table', '3', 0)))->toBe(['Program Bola', 'Program Chidi', 'Program Amaka'])
+    expect(column($page->call('moveDuoRecord', 'table', keyOf(3, Program::class), 0)))->toBe(['Program Bola', 'Program Chidi', 'Program Amaka'])
         ->and(Program::orderBy('sort')->pluck('sort')->all())->toBe([1, 2, 3, 4]);
 });
 
 it('doesn\'t move anything for someone who may not, or when nobody asked for it', function () use ($programs): void {
     $page = table(fn (Table $table) => $programs($table)->reorderable(authorize: false));
     choose($page, 'reorders', 1);
-    $page->call('moveDuoRecord', 'table', '4', 0);
+    $page->call('moveDuoRecord', 'table', keyOf(4, Program::class), 0);
     expect(html($page))->not->toContain('wire:sort')->and(Program::orderBy('sort')->first()->name)->toBe('Program Chidi');
 
-    table(fn (Table $table) => $table->query(Program::class)->columns([TextColumn::make('name')]))->call('moveDuoRecord', 'table', '4', 0);
+    table(fn (Table $table) => $table->query(Program::class)->columns([TextColumn::make('name')]))->call('moveDuoRecord', 'table', keyOf(4, Program::class), 0);
     expect(Program::orderBy('sort')->first()->name)->toBe('Program Chidi');
 });
 
@@ -183,7 +183,7 @@ it('moves columns', function (): void {
     $page = table($table);
     $page->call('moveDuoColumn', 'table', 'name', 0);
 
-    expect(rows($page)[0]['cells'])->toBe(['Chidi', '1', '–'])->and(rows(table($table))[0]['cells'])->toBe(['Chidi', '1', '–']);
+    expect(rows($page)[0]['cells'])->toBe(['Chidi', keyOf(1), '–'])->and(rows(table($table))[0]['cells'])->toBe(['Chidi', keyOf(1), '–']);
 });
 
 it('doesn\'t show or fetch a column that someone may not see', function (): void {

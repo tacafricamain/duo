@@ -34,12 +34,12 @@ beforeEach(function (): void {
 
 $table = fn (Table $table): Table => $table->query(Client::class)->columns([TextColumn::make('name')->searchable()]);
 
-/** Selects records and presses a button for all of them, as the browser does: both in one request. */
-function pressFor(Testable $page, string $name, array|string $keys, array $except = []): Testable
+/** Selects the first, third and so on, and presses a button for all of them, as the browser does: both in one request. */
+function pressFor(Testable $page, string $name, array|string $places, array $except = []): Testable
 {
     preg_match('/<button[^>]*wire:key="action-'.$name.'"[^>]*>/', $page->html(), $button) || throw new LogicException("There is no button \"{$name}\".");
     preg_match('/callDuoAction\(([^"]*)\)"/', $button[0], $found);
-    $selected = $keys === 'all' ? ['all' => true, 'keys' => $except] : ['all' => false, 'keys' => array_map(strval(...), $keys)];
+    $selected = $places === 'all' ? ['all' => true, 'keys' => array_map(keyOf(...), $except)] : ['all' => false, 'keys' => array_map(keyOf(...), $places)];
 
     return $page->update(
         calls: [['method' => 'callDuoAction', 'params' => array_map(fn (string $value): string => trim($value, "' "), explode(',', html_entity_decode($found[1], ENT_QUOTES))), 'path' => '']],
@@ -56,7 +56,7 @@ it('has buttons in every row, that know their record', function () use ($table):
 
     expect(buttons($page, 'shout'))->toHaveCount(4)
         ->and(said(press($page, 'shout', 1)))->toBe(['Loud'])
-        ->and(Client::pluck('name')->all())->toBe(['Chidi', 'AMAKA', 'Bola', 'Dayo'])
+        ->and(Client::orderBy('id')->pluck('name')->all())->toBe(['Chidi', 'AMAKA', 'Bola', 'Dayo'])
         ->and(column($page)[1])->toBe('AMAKA')
         ->and(rows($page))->toHaveCount(4);
 });
@@ -70,7 +70,7 @@ it('edits and deletes a record in a dialog', function () use ($table): void {
     expect(html($page))->toContain('Edit client');
     submit($page->set('duoDialogs.0.name', 'Chidi O.'));
 
-    expect(Client::first()->name)->toBe('Chidi O.')
+    expect(Client::orderBy('id')->first()->name)->toBe('Chidi O.')
         ->and(column($page)[0])->toBe('Chidi O.');
 
     press($page, 'delete', 3);
@@ -103,7 +103,7 @@ it('doesn\'t send a button that someone may not use, and doesn\'t do it either',
     $page = table(fn (Table $one) => $table($one)->rowActions([DeleteAction::make()->requiresConfirmation(false)]));
     $buttons = buttons($page, 'delete');
 
-    expect($buttons)->toHaveCount(3)->and(array_filter($buttons, fn (string $button): bool => str_contains($button, "'3'")))->toBe([]);
+    expect($buttons)->toHaveCount(3)->and(array_filter($buttons, fn (string $button): bool => str_contains($button, "'".keyOf(3)."'")))->toBe([]);
 
     // Someone else took the permission away after the page was drawn.
     Gate::before(fn (?User $user, string $ability): ?bool => $ability === 'delete' ? false : null);
@@ -113,7 +113,7 @@ it('doesn\'t send a button that someone may not use, and doesn\'t do it either',
 });
 
 it('makes the whole row a link or a button', function () use ($table): void {
-    expect(shown(table(fn (Table $one) => $table($one)->rowUrl(fn (Client $record): string => "/clients/{$record->id}"))))->toContain('<a class="duo-row-link" href="/clients/1">Chidi</a>')
+    expect(shown(table(fn (Table $one) => $table($one)->rowUrl(fn (Client $record): string => "/clients/{$record->id}"))))->toContain('<a class="duo-row-link" href="/clients/'.keyOf(1).'">Chidi</a>')
         ->and(shown(table(fn (Table $one) => $table($one)->rowActions([EditAction::make()->schema([])])->rowAction('edit'))))->toContain('<button type="button" class="duo-row-link" wire:click="callDuoAction(');
 });
 
@@ -138,7 +138,7 @@ it('finds actions again after someone searched for something else', function () 
 });
 
 it('restores and deletes for good', function () use ($table): void {
-    Client::first()->delete();
+    Client::orderBy('id')->first()->delete();
     $page = table(fn (Table $one) => $table($one)->filters([TrashedFilter::make()])->rowActions([RestoreAction::make(), ForceDeleteAction::make()]));
 
     expect(buttons($page, 'restore'))->toBe([]);
@@ -158,9 +158,9 @@ it('does something with everything that is selected', function () use ($table): 
         BulkAction::make('count')->action(fn (Collection $records, $livewire) => $livewire->title = $records->pluck('name')->join(' ')),
     ]));
 
-    expect(html($page))->toContain('data-duo-pick value="1"', 'data-duo-selection')
+    expect(html($page))->toContain('data-duo-pick value="'.keyOf(1).'"', 'data-duo-selection')
         ->and(said(pressFor($page, 'shout', [1, 3])))->toBe(['Done for 2 clients'])
-        ->and(Client::pluck('name')->all())->toBe(['CHIDI', 'Amaka', 'BOLA', 'Dayo'])
+        ->and(Client::orderBy('id')->pluck('name')->all())->toBe(['CHIDI', 'Amaka', 'BOLA', 'Dayo'])
         ->and(collect($page->effects['dispatches'])->firstWhere('name', 'duo-table-done')['params'])->toBe(['table' => 'table'])
         ->and(pressFor($page, 'count', [2, 4])->get('title'))->toBe('Amaka Dayo')
         // Which records are selected isn't kept.
@@ -171,8 +171,8 @@ it('selects everything that matches, without some', function () use ($table): vo
     $page = table(fn (Table $one) => $table($one)->perPage(1, [1])->bulkActions([BulkAction::make('shout')->each(fn (Client $record) => $record->forceFill(['name' => strtoupper($record->name)])->save())]));
     choose($page, 'search', 'a');
 
-    expect(said(pressFor($page, 'shout', 'all', ['3'])))->toBe(['Done for 2 clients'])
-        ->and(Client::pluck('name')->all())->toBe(['Chidi', 'AMAKA', 'Bola', 'DAYO']);
+    expect(said(pressFor($page, 'shout', 'all', [3])))->toBe(['Done for 2 clients'])
+        ->and(Client::orderBy('id')->pluck('name')->all())->toBe(['Chidi', 'AMAKA', 'Bola', 'DAYO']);
 });
 
 it('deletes many after asking, and can undo that', function () use ($table): void {
@@ -197,7 +197,7 @@ it('keeps what was selected when the dialog was opened', function () use ($table
     choose($page, 'search', '');
     submit($page);
 
-    expect(Client::pluck('name')->all())->toBe(['Chidi']);
+    expect(Client::orderBy('id')->pluck('name')->all())->toBe(['Chidi']);
 });
 
 it('leaves out records that someone may not change, and says so', function () use ($table): void {
@@ -208,7 +208,7 @@ it('leaves out records that someone may not change, and says so', function () us
     $event = collect($page->effects['dispatches'])->firstWhere('name', 'duo-snackbar')['params'];
 
     expect($event['message'])->toBe('1 client deleted')->and(json_encode($event))->toContain('Not for 1 of them')
-        ->and(Client::pluck('name')->all())->toBe(['Amaka', 'Bola', 'Dayo']);
+        ->and(Client::orderBy('id')->pluck('name')->all())->toBe(['Amaka', 'Bola', 'Dayo']);
 
     pressFor($page, 'deleteBulk', [3]);
     submit($page);
@@ -218,15 +218,15 @@ it('leaves out records that someone may not change, and says so', function () us
 it('doesn\'t select what can\'t be selected, or too much', function () use ($table): void {
     $page = table(fn (Table $one) => $table($one)->selectable(fn (Client $record): bool => $record->name !== 'Bola')->selectsAtMost(2)->bulkActions([BulkAction::make('shout')->each(fn (Client $record) => $record->forceFill(['name' => strtoupper($record->name)])->save())]));
 
-    expect(html($page))->toMatch('/value="3"[^>]* disabled/')
+    expect(html($page))->toMatch('/value="'.keyOf(3).'"[^>]* disabled/')
         ->and(said(pressFor($page, 'shout', 'all')))->toBe(['Select at most 2 at a time.'])
         ->and(said(pressFor($page, 'shout', [1, 3])))->toBe(['Done for 1 client'])
         ->and(said(pressFor($page, 'shout', [])))->toBe(['Nothing is selected.'])
-        ->and(Client::pluck('name')->all())->toBe(['CHIDI', 'Amaka', 'Bola', 'Dayo']);
+        ->and(Client::orderBy('id')->pluck('name')->all())->toBe(['CHIDI', 'Amaka', 'Bola', 'Dayo']);
 });
 
 it('restores many, and deletes many for good', function () use ($table): void {
-    Client::whereIn('id', [1, 2])->delete();
+    Client::whereIn('name', ['Chidi', 'Amaka'])->delete();
     Gate::before(fn (?User $user): bool => true);
     $page = table(fn (Table $one) => $table($one)->filters([TrashedFilter::make()->default('with')])->bulkActions([RestoreBulkAction::make(), ForceDeleteBulkAction::make()]));
 
@@ -234,7 +234,7 @@ it('restores many, and deletes many for good', function () use ($table): void {
     pressFor($page, 'forceDeleteBulk', [2, 4]);
     submit($page);
 
-    expect(Client::withTrashed()->pluck('name')->all())->toBe(['Chidi', 'Bola', 'Dayo']);
+    expect(Client::withTrashed()->orderBy('id')->pluck('name')->all())->toBe(['Chidi', 'Bola', 'Dayo']);
 });
 
 it('has nothing to select for someone who may do nothing with it', function () use ($table): void {

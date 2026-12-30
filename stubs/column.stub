@@ -1,0 +1,25 @@
+<?php
+
+namespace {{ namespace }};
+
+use Duo\Tables\Columns\Column;
+use Illuminate\Database\Eloquent\Model;
+
+class {{ class }} extends Column
+{
+    // A setting of your own: {{ class }}::make('name')->most(10).
+    private int $most = 5;
+
+    public function most(int $most): static
+    {
+        $this->most = $most;
+
+        return $this;
+    }
+
+    /** The HTML of one cell. It isn't drawn if the value is null: then the placeholder() is there. */
+    protected function draw(mixed $state, Model $record): string
+    {
+        return view('{{ view }}', ['state' => $state, 'most' => $this->most])->render();
+    }
+}

@@ -49,9 +49,9 @@ it('groups the records by what someone chooses', function () use ($table): void 
     $page = table($table);
 
     expect(headings($page))->toBe([])
-        ->and(column(choose($page, 'group', 'doctor.name')))->toBe(['Dayo', 'Amaka', 'Bola', 'Chidi'])
-        ->and(headings($page))->toBe(['None', 'Ada Obi Total $80.00 Usually $40.00', 'Tunde Bello Total $100.00 Usually $100.00'])
-        ->and(column(choose($page, 'sort', '-name')))->toBe(['Dayo', 'Bola', 'Amaka', 'Chidi'])
+        ->and(column(choose($page, 'group', 'doctor.name')))->toBe(inOrder(['Dayo'], ['Amaka', 'Bola', 'Chidi']))
+        ->and(headings($page))->toBe(inOrder(['None'], ['Ada Obi Total $80.00 Usually $40.00', 'Tunde Bello Total $100.00 Usually $100.00']))
+        ->and(column(choose($page, 'sort', '-name')))->toBe(inOrder(['Dayo'], ['Bola', 'Amaka', 'Chidi']))
         ->and(column(choose($page, 'group', 'balance')))->toBe(['Dayo', 'Chidi', 'Bola', 'Amaka']);
 });
 
@@ -59,7 +59,7 @@ it('groups by day, and folds groups away', function () use ($table): void {
     $page = table($table);
     choose($page, 'group', 'visits_at');
 
-    expect(array_slice(headings($page), 1))->toBe(['Sunday 1 March 2026 Total $80.00 Usually $40.00', 'Monday 2 March 2026 Total $100.00 Usually $100.00'])
+    expect(array_values(array_diff(headings($page), ['None'])))->toBe(['Sunday 1 March 2026 Total $80.00 Usually $40.00', 'Monday 2 March 2026 Total $100.00 Usually $100.00'])
         ->and(html($page))->toContain('data-duo-fold aria-expanded="true"');
 });
 
@@ -88,7 +88,7 @@ it('has more summaries, and your own', function (): void {
 
 it('counts and adds up related records', function (): void {
     foreach (['Eyes', 'Teeth'] as $name) {
-        Client::first()->programs()->create(['name' => $name]);
+        Client::orderBy('id')->first()->programs()->create(['name' => $name]);
     }
 
     $page = table(fn (Table $table) => $table->query(Client::class)->columns([

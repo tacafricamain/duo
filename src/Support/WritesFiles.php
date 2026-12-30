@@ -58,9 +58,9 @@ trait WritesFiles
         foreach (array_filter(preg_split('#[/\\\\]+#', $name) ?: []) as $part) {
             $parts[] = $part = (string) preg_replace('/[^A-Za-z0-9_]/', '', Str::studly(Str::ascii($part)));
 
-            // PHP keeps words such as "List" for itself, and the last five are in use in the new files.
+            // PHP keeps words such as "List" for itself, and the last seven are in use in the new files.
             if (preg_match('/^[A-Za-z_]/', $part) !== 1 || PhpToken::tokenize("<?php {$part}")[1]->id !== T_STRING
-                || in_array(strtolower($part), ['int', 'float', 'bool', 'string', 'true', 'false', 'null', 'void', 'iterable', 'object', 'mixed', 'never', 'self', 'parent', 'page', 'cluster', 'widget', 'field', 'symbol'], true)) {
+                || in_array(strtolower($part), ['int', 'float', 'bool', 'string', 'true', 'false', 'null', 'void', 'iterable', 'object', 'mixed', 'never', 'self', 'parent', 'page', 'cluster', 'widget', 'field', 'symbol', 'column', 'model'], true)) {
                 throw new InvalidArgumentException("\"{$part}\" can't be the name of a class here. Choose another name.");
             }
         }

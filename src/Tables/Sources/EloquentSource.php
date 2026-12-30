@@ -127,7 +127,7 @@ final class EloquentSource implements Source
 
         return match ($perPage > 0 ? $criteria->mode : PageMode::None) {
             PageMode::Simple => $query->simplePaginate($perPage, page: $criteria->page),
-            PageMode::Cursor => $query->cursorPaginate($perPage, cursor: $criteria->cursor),
+            PageMode::Cursor => CursorPages::get($query, $perPage, $criteria->cursor),
             default => $query->get()->toBase()->values(),
         };
     }
@@ -163,7 +163,7 @@ final class EloquentSource implements Source
             $query->orderBy($key, ($criteria->sort[1] ?? 'asc'));
         }
 
-        if ($criteria->mode === PageMode::Cursor && array_filter($base->orders ?? [], fn (mixed $order): bool => ! is_array($order) || ! is_string($order['column'] ?? null)) !== []) {
+        if ($criteria->mode === PageMode::Cursor && array_filter($base->orders ?? [], fn (mixed $order): bool => ! is_array($order) || ! is_string($order['column'] ?? null) || DatabaseColumn::isAlias($query, $order['column'])) !== []) {
             throw new LogicException('Duo: a table with PageMode::Cursor can only be sorted by its own columns. Take ->sortable() off the columns of relationships, or use PageMode::Simple.');
         }
     }

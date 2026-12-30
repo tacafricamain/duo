@@ -362,6 +362,30 @@ test('numbers and dates read the right way round in a language that is written f
     }
 });
 
+test('a table in a form does its own work, and leaves the form alone', async ({ page }) => {
+    await open(page, 'tables/doctor/1');
+    const table = page.locator('[data-duo-table=visits]');
+    await expect(table.locator('tr[data-duo-key]')).toHaveCount(5);
+
+    await page.getByRole('searchbox', { name: 'Search visits' }).fill('okafor');
+    await page.getByRole('searchbox', { name: 'Search visits' }).press('Enter');
+    await expect(table.locator('tr[data-duo-key]').first()).toContainText('Okafor');
+    await expect(table.locator('tr[data-duo-key]').filter({ hasNotText: 'Okafor' })).toHaveCount(0);
+
+    const room = table.getByRole('textbox', { name: /^Room of/ }).first();
+    const saved = page.waitForResponse((response) => response.request().method() === 'POST');
+    await room.fill('Room 9');
+    await room.press('Enter');
+    await saved;
+    await expect(page.getByText('Saved 0 times')).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Details' }).click();
+    await page.getByRole('textbox', { name: 'Name' }).press('Enter');
+    await expect(page.getByText('Saved 1 times')).toBeVisible();
+    await page.getByRole('tab', { name: 'Visits' }).click();
+    await expect(room).toHaveValue('Room 9');
+});
+
 test('a text can be copied', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await open(page, 'tables/every');

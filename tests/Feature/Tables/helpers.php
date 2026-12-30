@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Duo\Tables\Table;
 use Duo\Tables\WithTables;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
@@ -93,6 +94,28 @@ function shown(Testable $page): string
 function choose(Testable $page, string $what, mixed $value): Testable
 {
     return $page->update(calls: [['method' => '$commit', 'params' => [], 'path' => '']], updates: ["duoTables.table.{$what}" => $value]);
+}
+
+/**
+ * The key of a record, by its place in the table: 1 is the first. Only SQLite starts at 1 again in every test.
+ *
+ * @param  class-string<Model>  $model
+ */
+function keyOf(int $place, string $model = Client::class): string
+{
+    return (string) ($model::query()->withoutGlobalScopes()->orderBy('id')->skip($place - 1)->value('id') ?? 999_999);
+}
+
+/**
+ * What a sorted list is: records without a value come first, but on PostgreSQL last. The other way round for descending.
+ *
+ * @param  list<string>  $empty
+ * @param  list<string>  $others
+ * @return list<string>
+ */
+function inOrder(array $empty, array $others, bool $isDescending = false): array
+{
+    return (Client::resolveConnection()->getDriverName() === 'pgsql') === $isDescending ? [...$empty, ...$others] : [...$others, ...$empty];
 }
 
 function doctor(string $name, string $field = 'Family medicine'): Doctor

@@ -1,0 +1,21 @@
+<?php
+
+namespace {{ namespace }};
+
+{{ imports }}
+
+class {{ class }}
+{
+    // In a page: protected function table(Table $table): Table { return {{ class }}::configure($table); }
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->query({{ model }}::class)
+            ->columns([
+                {{ columns }}
+            ])
+            ->filters([
+                {{ filters }}
+            ]);
+    }
+}
