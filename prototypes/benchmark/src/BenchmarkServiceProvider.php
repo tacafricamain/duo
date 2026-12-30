@@ -38,6 +38,10 @@ final class BenchmarkServiceProvider extends ServiceProvider
 
         $this->loadViewsFrom(__DIR__.'/../views', 'duo-benchmark');
         Livewire::component('filament-clients', FilamentClients::class);
-        Route::middleware(['web', SignInAs::class])->get('/filament', FilamentClients::class);
+        Livewire::component('duo-clients', DuoClients::class);
+        Route::middleware(['web', SignInAs::class])->group(function (): void {
+            Route::get('/filament', FilamentClients::class);
+            Route::get('/duo', DuoClients::class);
+        });
     }
 }

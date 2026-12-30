@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Duo\Tables\Sources;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\PostgresConnection;
@@ -38,14 +39,41 @@ final class CursorPages
             }
         }
 
-        if ($cursor !== null && $orders !== []) {
-            $isEmptyBig = $builder->getQuery()->getConnection() instanceof PostgresConnection;
-            $builder->where(fn (Builder $query) => self::after($query, $orders, $cursor, $isEmptyBig));
+        $isEmptyBig = $builder->getQuery()->getConnection() instanceof PostgresConnection;
+        $records = self::fill($query, $cursor === null || $orders === [] ? [[]] : self::parts($orders, $cursor, $isEmptyBig), $perPage + 1);
+
+        return new CursorPaginator($records, $perPage, $cursor, ['cursorName' => 'page', 'parameters' => $columns]);
+    }
+
+    /**
+     * One question to the database for each part, until the page is full. That is usually one or two.
+     *
+     * @param  Builder<Model>|Relation<Model, Model, mixed>  $query
+     * @param  non-empty-list<list<array{string, string, mixed}>>  $parts
+     * @return Collection<int, Model>
+     */
+    private static function fill(Builder|Relation $query, array $parts, int $count): Collection
+    {
+        $with = $query->getEagerLoads();
+        $query->setEagerLoads([]);
+        $records = new Collection;
+
+        foreach ($parts as $part) {
+            $copy = clone $query;
+
+            foreach ($part as [$column, $operator, $value]) {
+                $copy->where($column, $operator, $value);
+            }
+
+            $records = $records->concat($copy->limit($count - $records->count())->get());
+
+            if ($records->count() === $count) {
+                break;
+            }
         }
 
-        $builder->limit($perPage + 1);
-
-        return new CursorPaginator($query->get(), $perPage, $cursor, ['cursorName' => 'page', 'parameters' => $columns]);
+        // For all of them together.
+        return $records->load($with);
     }
 
     /**
@@ -68,31 +96,32 @@ final class CursorPages
     }
 
     /**
-     * @param  Builder<Model>  $query
+     * Everything after the record that the cursor is about. With "name after Bola, or Bola and id after 7" a database reads
+     * all records from the first on. So these are separate parts, in order: "Bola and id after 7", and then "after Bola".
+     * For each it can start at the right place in its index.
+     *
      * @param  non-empty-list<array{column: string, direction: string}>  $orders
      * @param  bool  $isEmptyBig  PostgreSQL sorts records without a value as if it were the highest, and other databases as the lowest
+     * @return non-empty-list<list<array{string, string, mixed}>>
      */
-    private static function after(Builder $query, array $orders, Cursor $cursor, bool $isEmptyBig): void
+    private static function parts(array $orders, Cursor $cursor, bool $isEmptyBig): array
     {
-        ['column' => $column, 'direction' => $direction] = array_shift($orders);
-        $value = $cursor->parameter($column);
-        $isEmptyFirst = $isEmptyBig === ($direction === 'desc');
+        $parts = $same = [];
 
-        match (true) {
-            $value !== null => $query->where($column, $direction === 'asc' ? '>' : '<', $value),
-            $isEmptyFirst => $query->whereNotNull($column),
-            default => null,
-        };
+        foreach ($orders as $at => ['column' => $column, 'direction' => $direction]) {
+            $value = $cursor->parameter($column);
+            $isEmptyFirst = $isEmptyBig === ($direction === 'desc');
+            $after = $value === null ? [] : [[...$same, [$column, $direction === 'asc' ? '>' : '<', $value]]];
 
-        // The key is last, and never empty.
-        if ($orders === []) {
-            return;
+            // From those without a value to those with one, or the other way around. The key is last, and never empty.
+            if ($at !== array_key_last($orders) && ($value === null) === $isEmptyFirst) {
+                $after[] = [...$same, [$column, $value === null ? '!=' : '=', null]];
+            }
+
+            $parts = [...$after, ...$parts];
+            $same[] = [$column, '=', $value];
         }
 
-        if ($value !== null && ! $isEmptyFirst) {
-            $query->orWhereNull($column);
-        }
-
-        $query->orWhere(fn (Builder $query) => $query->where($column, $value)->where(fn (Builder $query) => self::after($query, $orders, $cursor, $isEmptyBig)));
+        return $parts === [] ? [$same] : $parts;
     }
 }

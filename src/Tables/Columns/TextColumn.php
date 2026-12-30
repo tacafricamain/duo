@@ -80,7 +80,7 @@ class TextColumn extends Column
     public function date(string $format = 'j M Y', ?string $timezone = null): static
     {
         $this->timezone = $timezone;
-        $this->writes = fn (mixed $state): string => $this->toDate($state)?->translatedFormat($format) ?? self::toText($state);
+        $this->writes = fn (mixed $state): string => $this->writeDate($state, $format) ?? self::toText($state);
 
         return $this;
     }
@@ -304,6 +304,13 @@ class TextColumn extends Column
         return $date === null || $this->timezone === null ? $date : $date->setTimezone($this->timezone);
     }
 
+    private function writeDate(mixed $state, string $format): ?string
+    {
+        $date = $this->toDate($state);
+
+        return $date === null ? null : Format::date($date, $format);
+    }
+
     // --- Drawing
 
     /** One value as text. Not escaped, unless it is Htmlable. */
@@ -317,7 +324,7 @@ class TextColumn extends Column
 
         $text = match (true) {
             $this->writes !== null => ($this->writes)($state, $record),
-            $state instanceof DateTimeInterface => (string) $this->toDate($state)?->translatedFormat('j M Y, H:i'),
+            $state instanceof DateTimeInterface => (string) $this->writeDate($state, 'j M Y, H:i'),
             default => self::toText($state),
         };
 
@@ -428,7 +435,7 @@ class TextColumn extends Column
     {
         $whole = match (true) {
             $this->formats !== null => null,
-            $this->isSince => $this->toDate($state)?->translatedFormat('j M Y, H:i'),
+            $this->isSince => $this->writeDate($state, 'j M Y, H:i'),
             is_string($text) && ($this->limit !== null || $this->words !== null) && str_ends_with($text, '…') => self::toText($state),
             default => null,
         };

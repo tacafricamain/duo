@@ -175,7 +175,8 @@ class Action implements Button, Htmlable, Part
             return null;
         }
 
-        $refusal = $this->getRefusal();
+        // Someone who may not use it only sees it with explainRefusal(), so the policy isn't asked again without that.
+        $refusal = $this->explainsRefusal ? $this->getRefusal() : null;
         $url = $this->getUrl();
         $isDisabled = $refusal !== null || $this->isDisabled();
         $keys = $this->getShortcuts();

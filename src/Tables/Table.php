@@ -1070,6 +1070,12 @@ final class Table implements Htmlable
         return $this->view ?? 'duo::tables.table';
     }
 
+    /** @internal */
+    public function hasCustomView(): bool
+    {
+        return $this->view !== null;
+    }
+
     // --- An order of their own
 
     public function isReorderable(): bool

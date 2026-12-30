@@ -367,6 +367,8 @@ test('an address can open a dialog', async ({ page }) => {
 
 for (const [theme, width, dir] of [['light', 1280, 'ltr'], ['dark', 375, 'rtl']] as const) {
     test(`open dialogs have no accessibility violations (${theme}, ${width}px, ${dir})`, async ({ page }) => {
+        // Five complete checks, one after the other.
+        test.slow();
         await page.setViewportSize({ width, height: 800 });
         const check = async () => expect((await new AxeBuilder({ page }).analyze()).violations.map((violation) => [violation.id, violation.nodes.map((node) => `${node.target} ${node.failureSummary}`)])).toEqual([]);
         await open(page, `actions/every?theme=${theme}&dir=${dir}`);

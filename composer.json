@@ -52,7 +52,8 @@
             "@build",
             "@php vendor/bin/testbench serve --ansi"
         ],
-        "bench": "@php -d opcache.enable_cli=1 prototypes/benchmark/run.php"
+        "bench": "@php -d opcache.enable_cli=1 prototypes/benchmark/run.php",
+        "bench:million": "@php -d opcache.enable_cli=1 prototypes/benchmark/million.php"
     },
     "config": {
         "sort-packages": true,

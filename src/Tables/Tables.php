@@ -217,7 +217,8 @@ final class Tables implements HoldsActions, HoldsSchemas
 
             $this->settle($table);
             $this->drawn[$name] = true;
-            $changes[] = array_diff($touched, self::INNER) === [] ? $this->drawInner($table) : $this->drawOuter($table);
+            // Nobody knows where a view of your own has the records.
+            $changes[] = array_diff($touched, self::INNER) === [] && ! $table->hasCustomView() ? $this->drawInner($table) : $this->drawOuter($table);
         }
 
         return $changes;

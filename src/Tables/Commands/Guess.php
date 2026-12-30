@@ -33,7 +33,11 @@ final class Guess
 
     public function __construct(private readonly Model $model)
     {
-        foreach ($this->hasTable() ? $this->describeTable($model) : [] as $name => $type) {
+        $types = $this->hasTable() ? $this->describeTable($model) : [];
+        // What a record is called comes first. In the list on a phone that is its heading.
+        $title = array_find(array_keys($types), $this->isTitle(...));
+
+        foreach ($title === null ? $types : [$title => $types[$title], ...$types] as $name => $type) {
             $this->add($name, $type);
         }
 

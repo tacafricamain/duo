@@ -2,18 +2,19 @@
 
 declare(strict_types=1);
 
-// Prototype 0.10: the same table in Duo and in Filament, doing the same things.
+// The same table in Duo and in Filament, doing the same things.
 //
-//   composer bench
+//   composer bench              prints what it measured
+//   composer bench -- --check   also fails if Duo is over its budget, as on GitHub
 //
 // Requests go through Laravel's HTTP kernel in one process, so the times leave out starting
 // PHP and the framework (the same for both). Both run in the same process, turn by turn, so
 // a busy moment on the computer hits both. The calls sent are the ones each page's own HTML asks for.
 
 use Composer\InstalledVersions;
+use Duo\Benchmark\DuoClients;
 use Duo\Benchmark\FilamentClients;
 use Duo\Prototypes\Demo\Client;
-use Duo\Prototypes\Demo\DefaultClients;
 use Duo\Prototypes\Testing\WireClient;
 use Illuminate\Support\Facades\DB;
 
@@ -24,15 +25,22 @@ const ROUNDS = 25;
 $app = (require __DIR__.'/bootstrap.php')(RECORDS);
 $original = Client::query()->findOrFail(1)->getAttributes();
 
+// The button in the first row has the signed key of its record. It is the same in every round, for the same person.
+preg_match("/callDuoAction\('table:row:edit', '([^']+)'\)/", html_entity_decode((new WireClient)->open('/duo')->html, ENT_QUOTES), $button);
+$editsFirst = $button[1] ?? throw new RuntimeException('Duo: there is no button to edit the first record.');
+
+/** The number of the dialog that was just opened. */
+$dialog = fn (string $html): string => preg_match("/submitDuoDialog\('(\w+)'\)/", html_entity_decode($html, ENT_QUOTES), $found) === 1 ? $found[1] : throw new RuntimeException('Duo: no dialog opened.');
+
 /** @return array<string, array<string, Closure(WireClient): WireClient>> each step continues from the one before */
 $steps = [
     'Duo' => [
-        'Open the page' => fn (WireClient $c) => $c->open('/'),
-        'Sort' => fn (WireClient $c) => $c->send(calls: [['sortBy', ['name']]], island: 'table'),
-        'Filter' => fn (WireClient $c) => $c->send(['filters.status' => 'pending'], island: 'table'),
-        'Search' => fn (WireClient $c) => $c->send(['search' => 'okoro'], island: 'table'),
-        'Open the edit dialog' => fn (WireClient $c) => $c->send(calls: [['openDialog', ['edit', '1', 0]]], island: 'dialogs'),
-        'Save the edit dialog' => fn (WireClient $c) => $c->send(['dialogData.0.phone' => (string) random_int(10000, 99999)], [['submitDialog', [0]]], 'dialogs'),
+        'Open the page' => fn (WireClient $c) => $c->open('/duo'),
+        'Sort' => fn (WireClient $c) => $c->send(['duoTables.table.sort' => 'name']),
+        'Filter' => fn (WireClient $c) => $c->send(['duoTables.table.filters.status' => 'pending']),
+        'Search' => fn (WireClient $c) => $c->send(['duoTables.table.search' => 'okoro']),
+        'Open the edit dialog' => fn (WireClient $c) => $c->send(calls: [['callDuoAction', ['table:row:edit', $editsFirst]]]),
+        'Save the edit dialog' => fn (WireClient $c) => $c->send(['duoDialogs.0.phone' => (string) random_int(10000, 99999)], [['submitDuoDialog', [$dialog($c->html)]]]),
     ],
     'Filament' => [
         'Open the page' => fn (WireClient $c) => $c->open('/filament'),
@@ -136,7 +144,7 @@ for ($round = -WARM_UP; $round < ROUNDS; $round++) {
 // Last: does the work grow with the number of rows the way it should?
 $growth = [];
 
-foreach (['Duo' => ['/', DefaultClients::class], 'Filament' => ['/filament', FilamentClients::class]] as $side => [$uri, $class]) {
+foreach (['Duo' => ['/duo', DuoClients::class], 'Filament' => ['/filament', FilamentClients::class]] as $side => [$uri, $class]) {
     foreach ([10, 100] as $rows) {
         $class::$perPage = $rows;
         $samples = [];
@@ -187,4 +195,29 @@ echo "\n| Opening the page with | Duo | Filament |\n| --- | --- | --- |\n";
 
 foreach ([10, 100] as $rows) {
     printf("| %d rows | %d queries, %.0f ms | %d queries, %.0f ms |\n", $rows, ...$growth['Duo'][$rows], ...$growth['Filament'][$rows]);
+}
+
+if (! in_array('--check', $argv, true)) {
+    return;
+}
+
+// The goal is 60% of Filament's time. This stops at more, because a computer that others use too measures less exactly.
+$problems = [];
+$check = function (string $what, float $is, float $most) use (&$problems): void {
+    $is <= $most || $problems[] = sprintf('%s: %.1f, and the most is %.1f.', $what, $is, $most);
+};
+
+foreach ($facts['Duo'] as $step => $fact) {
+    $isDialog = $step === 'Open the edit dialog';
+    $check("{$step}, share of Filament's time in %", 100 * $at($times['Duo'][$step], 0.5) / $at($times['Filament'][$step], 0.5), $isDialog ? 100 : 80);
+    $check("{$step}, KB", $fact['kb'], $isDialog ? 15 : 150);
+    $check("{$step}, KB zipped", $fact['gzip'], 10);
+    $check("{$step}, questions to the database", $fact['queries'], $step === 'Save the edit dialog' ? 6 : 3);
+}
+
+$check('Questions to the database for 100 rows', $growth['Duo'][100][0], $growth['Duo'][10][0]);
+
+if ($problems !== []) {
+    fwrite(STDERR, "\nOver the budget:\n- ".implode("\n- ", $problems)."\n");
+    exit(1);
 }

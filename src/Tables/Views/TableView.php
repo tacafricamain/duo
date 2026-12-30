@@ -216,7 +216,7 @@ final class TableView
     /** Whether rows start with a cell for a checkbox, a photo, a handle or an arrow. */
     public function hasStart(): bool
     {
-        return $this->isSelectable() || $this->hasAvatars() || $this->isReordering() || $this->hasDetails();
+        return $this->once('hasStart', fn (): bool => $this->isSelectable() || $this->hasAvatars() || $this->isReordering() || $this->hasDetails());
     }
 
     // --- Rows
@@ -377,7 +377,7 @@ final class TableView
 
     public function hasDetails(): bool
     {
-        return $this->table->getDetails() !== [];
+        return $this->once('hasDetails', fn (): bool => $this->table->getDetails() !== []);
     }
 
     /** @internal */
@@ -409,7 +409,7 @@ final class TableView
     /** Whether rows end with a cell for buttons. */
     public function hasActions(): bool
     {
-        return ! $this->isReordering() && $this->table->getActions('row') !== [];
+        return $this->once('hasActions', fn (): bool => ! $this->isReordering() && $this->table->getActions('row') !== []);
     }
 
     /** @internal */
@@ -754,7 +754,7 @@ final class TableView
 
     private function hidesOnPhones(): bool
     {
-        return array_any($this->columns(), fn (ColumnView $column): bool => $column->role === null);
+        return $this->once('hidesOnPhones', fn (): bool => array_any($this->columns(), fn (ColumnView $column): bool => $column->role === null));
     }
 
     /** @return array<string, string|null> How the cell of each column starts, by its name. Null for the main one */

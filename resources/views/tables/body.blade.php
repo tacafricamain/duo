@@ -27,12 +27,15 @@
             <div class="duo-records-phone">
                 @if ($isSelectable)<label class="duo-choice"><input type="checkbox" class="duo-checkbox" data-duo-pick-page><span class="duo-choice-text">{{ __('duo::tables.select_all') }}</span></label>@endif
                 @if ($sorts !== [])
-                    <x-duo::menu :label="__('duo::tables.sort')">
-                        <x-slot:trigger><button type="button" class="duo-button is-text is-sm" aria-label="{{ __('duo::tables.sort') }}{{ $sorted ? ': '.$sorted->label.', '.__($sorted->sorted === 'asc' ? 'duo::tables.sort_ascending' : 'duo::tables.sort_descending') : '' }}">{{ Icon::svg($sorted === null ? 'swap_vert' : ($sorted->sorted === 'asc' ? 'arrow_upward' : 'arrow_downward')) }}{{ $sorted?->label ?? __('duo::tables.sort') }}</button></x-slot:trigger>
+                    {{-- What <x-duo::menu> draws, written out: with many columns that is several times faster. --}}
+                    <div class="duo-menu-anchor" data-duo-menu>
+                        <button type="button" class="duo-button is-text is-sm" aria-label="{{ __('duo::tables.sort') }}{{ $sorted ? ': '.$sorted->label.', '.__($sorted->sorted === 'asc' ? 'duo::tables.sort_ascending' : 'duo::tables.sort_descending') : '' }}">{{ Icon::svg($sorted === null ? 'swap_vert' : ($sorted->sorted === 'asc' ? 'arrow_upward' : 'arrow_downward')) }}{{ $sorted?->label ?? __('duo::tables.sort') }}</button>
+                        <div popover="manual" role="menu" class="duo-menu" aria-label="{{ __('duo::tables.sort') }}">
                         @foreach ($sorts as $column)
-                            <x-duo::menu-item role="menuitemradio" :aria-checked="$column->sorted ? 'true' : 'false'" :icon="$column->sorted === null ? null : ($column->sorted === 'asc' ? 'arrow_upward' : 'arrow_downward')" wire:click="{{ $column->sortClick }}">{{ $column->label }}</x-duo::menu-item>
+                            <button type="button" class="duo-menu-item" role="menuitemradio" tabindex="-1" aria-checked="{{ $column->sorted ? 'true' : 'false' }}" wire:click="{{ $column->sortClick }}">{{ Icon::svg($column->sorted === null ? null : ($column->sorted === 'asc' ? 'arrow_upward' : 'arrow_downward')) }}<span>{{ $column->label }}</span></button>
                         @endforeach
-                    </x-duo::menu>
+                        </div>
+                    </div>
                 @endif
             </div>
         @endif

@@ -53,6 +53,8 @@ it('makes a table from what is in the database', function () {
         ->toContain("YesNoFilter::make('is_active'),")
         ->toContain('TrashedFilter::make(),')
         ->toContain('use '.ClientKind::class.';')
+        // On a phone the first column is the heading.
+        ->toMatch("/columns\(\[\s+TextColumn::make\('name'\)/")
         // A number that means nothing, and JSON that nobody can read.
         ->not->toContain('doctor_id')->not->toContain("'id'")->not->toContain('settings');
 

@@ -8,8 +8,11 @@ use Duo\Tables\Actions\DeleteBulkAction;
 use Duo\Tables\Columns\TextColumn;
 use Duo\Tables\Columns\ToggleColumn;
 use Duo\Tables\Filters\SelectFilter;
+use Duo\Tables\PageMode;
 use Duo\Tables\Table;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Pagination\Cursor;
+use Illuminate\Support\Facades\DB;
 use Workbench\App\Models\Client;
 use Workbench\App\Models\Doctor;
 
@@ -52,6 +55,24 @@ it('needs three questions for a list with one relationship', function (): void {
     manyClients(30);
 
     expect(queries(fn () => table(fn (Table $table) => $table->query(Client::class)->columns([TextColumn::make('name'), TextColumn::make('doctor.name')]))))->toBe(3);
+});
+
+it('starts each page of a very long table at the right place in the index', function (): void {
+    manyClients(30);
+    $page = table(fn (Table $table) => $table->query(Client::class)->pages(PageMode::Cursor)->perPage(10)->columns([TextColumn::make('name')->sortable(), TextColumn::make('doctor.name')]));
+    choose($page, 'sort', 'name');
+    $last = Client::query()->where('name', 'Client 15')->sole();
+    $asked = [];
+    DB::listen(function ($query) use (&$asked): void {
+        $asked[] = $query->sql;
+    });
+    choose($page, 'page', (new Cursor(['clients.name' => $last->name, 'clients.id' => $last->id]))->encode());
+    $clients = array_filter($asked, fn (string $sql): bool => str_contains($sql, 'limit'));
+
+    // Those with the same name, and those after it. An "or" would make the database read everything before them.
+    expect($clients)->toHaveCount(2)->and(implode($clients))->not->toContain(' or ')
+        ->and(array_filter($asked, fn (string $sql): bool => str_contains($sql, 'doctors')))->toHaveCount(1)
+        ->and(column($page)[0])->toBe('Client 16');
 });
 
 it('sends a small reply when someone searches', function () use ($table): void {
